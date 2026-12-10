@@ -4539,6 +4539,44 @@ t6:sumStep('最後，記住這些重要的話。',['分母不一樣，要*先通
 });
 
 
+
+/* ===== 2026-12：1 → 10 → 100 → 1000 一步一步變出來（JS 計時，iPhone 也會動） ===== */
+const BC={o:'#4dabf7',t:'#fcc419',h:'#ff922b',k:'#9775fa'};
+function bsc(step){const W=520,H=340;let s='';
+  const R=(x,y,w,h,f,cls='',st='',ex='')=>`<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${f}" stroke="#343a40" stroke-width="1.3" style="${st}" ${ex}/>`;
+  const Tx=(x,y,t,fs,col,cls='',st='')=>`<text class="${cls}" x="${x}" y="${y}" font-size="${fs}" font-weight="900" fill="${col}" text-anchor="middle" dominant-baseline="central" style="${st}">${t}</text>`;
+  const hide='opacity:0;transition:opacity .35s';
+  if(step===1){s+=R(220,110,80,80,BC.o);s+=Tx(260,150,'1',40,'#fff');s+=Tx(260,230,'1個小方塊＝1',24,'#1864ab')}
+  if(step===2||step===3){const c=26,x=247,y0=30;
+    for(let i=0;i<10;i++){s+=`<g class="seqi" style="${step===2?hide:''}">${R(x,y0+i*c,c,c,BC.o,'mrg','transition:fill .8s','data-to="'+BC.t+'"')}${Tx(x+c/2,y0+i*c+c/2,i+1,13,'#fff')}${Tx(x-22,y0+i*c+c/2,i+1,13,'#495057')}</g>`}
+    s+=Tx(x+c/2,y0-14,'1條',16,'#495057');
+    s+=Tx(390,170,'10個1',26,'#1864ab','late',step===2?hide:'');
+    if(step===3)s+=Tx(390,215,'＝1個10',26,'#e67700','late2',hide)}
+  if(step===4||step===5){const c=21,x0=150,y0=50;
+    for(let j=0;j<10;j++){let g='';for(let i=0;i<10;i++)g+=R(x0+j*c,y0+i*c,c,c,BC.t,'mrg','transition:fill .8s','data-to="'+BC.h+'"');
+      g+=Tx(x0+j*c+c/2,y0-14,j+1,13,'#c92a2a');s+=`<g class="seqi" style="${step===4?hide:''}">${g}</g>`}
+    for(let i=0;i<10;i++)s+=Tx(x0-14,y0+i*c+c/2,i+1,12,'#495057');
+    s+=Tx(x0+105,y0-34,'上面：第幾條10　左邊：每條有10格',14,'#495057');
+    s+=Tx(440,140,'10個10',24,'#1864ab','late',step===4?hide:'');
+    if(step===5)s+=Tx(440,185,'＝1個100',24,'#e67700','late2',hide)}
+  if(step===6||step===7){const x0=170,w=180,h=16,y0=280;
+    for(let i=0;i<10;i++){const y=y0-i*(h+4);s+=`<g class="seqi" style="${step===6?hide:''}">${R(x0,y,w,h,BC.h,'mrg','transition:fill .8s','data-to="'+BC.k+'"')}${Tx(x0+w/2,y+h/2,'100',12,'#fff')}${Tx(x0-24,y+h/2,'第'+(i+1)+'片',12,'#495057')}</g>`}
+    s+=Tx(x0+w/2,y0-10*(h+4)-6,'一片一片往上疊',15,'#495057');
+    s+=Tx(440,150,'10個100',24,'#1864ab','late',step===6?hide:'');
+    if(step===7)s+=Tx(440,195,'＝1個1000',24,'#e67700','late2',hide)}
+  if(step===8){const cols=[['千位','1000',BC.k,70,70],['百位','100',BC.h,70,14],['十位','10',BC.t,14,70],['個位','1',BC.o,14,14]];
+    cols.forEach(([nm,v,f,w,h],i)=>{const cx=70+i*125;s+=`<rect x="${cx-55}" y="30" width="110" height="250" rx="10" fill="#fff" stroke="#adb5bd" stroke-width="2"/>`+Tx(cx,52,nm,20,'#343a40');
+      s+=`<g class="seqi" style="${hide}">${R(cx-w/2,150-h/2,w,h,f)}${Tx(cx,245,v,24,'#1864ab')}</g>`})}
+  const VB={1:'170 100 180 150',2:'200 10 260 300',3:'200 10 260 300',4:'110 6 390 268',5:'110 6 390 268',6:'110 70 390 235',7:'110 70 390 235',8:'8 24 470 262'}[step]||`0 0 ${W} ${H}`;
+  return `<svg viewBox="${VB}" class="ag" style="width:100%;height:100%">${s}</svg>`}
+function bscGo(r){const tok=(window.__bTok=(window.__bTok||0)+1);
+  later(()=>{if(tok!==window.__bTok)return;const v=r.querySelector('svg');if(!v)return;const G=[...v.querySelectorAll('.seqi')].filter(g=>g.style.opacity==='0'),n=G.length,iv=n?Math.min(380,2600/n):0;
+    G.forEach((g,k)=>later(()=>{if(tok!==window.__bTok)return;g.style.opacity='1';try{SFX.tap()}catch(e){}},200+k*iv));
+    const t1=200+n*iv+300;
+    later(()=>{if(tok!==window.__bTok)return;v.querySelectorAll('.late').forEach(e=>e.style.opacity='1');
+      v.querySelectorAll('.mrg').forEach(e=>{if(!e.closest('.seqi')||1){const to=e.getAttribute('data-to');if(to&&v.querySelector('.late2'))e.style.fill=to}})},t1);
+    later(()=>{if(tok!==window.__bTok)return;v.querySelectorAll('.late2').forEach(e=>e.style.opacity='1');if(v.querySelector('.late2')){try{SFX.swap()}catch(e){}}},t1+900)},60)}
+const BSAY=(t,step,e)=>({t,gap:3400,on:(r,eq)=>{S_.stage(bsc(step));bscGo(lstg());if(e)eq(e)}});
 /* ================= 名師教室：10000以內的數（從「千百十一」開始） ================= */
 Object.keys(LES_SET).filter(k=>/^lv/.test(k)).forEach(k=>delete LES_SET[k]);
 Object.assign(KEYS,{
@@ -4554,13 +4592,18 @@ Object.assign(KEYS,{
 const lsWait=(S,say,opts,hint,ok)=>{S.say('考考你！');const Q=S.q({say,opts,hint,good(){S.sp([{t:ok}],()=>S.ready())}});S.wait(()=>Q.read(),300)};
 Object.assign(LSTEP,{
 w1:{q:true,f:S=>{
-  S.prob('10個百是多少？10個千是多少？');S.stage(numBlk([[1000,'1000']]));
-  lsRun(S,[{t:'藍色小方塊是1，10個1排成一條，是黃色的10。',on:(r,eq)=>eq('10個一＝1個十＝10')},
-    {t:'10條10排成一片，是橘色的100。',on:(r,eq)=>eq('10個十＝1個百＝100')},
-    {t:'10片100疊起來，是紫色的大方塊，就是1000，讀作一千。',on:(r,eq)=>{colGlow(r,3);eq('10個百＝1個千＝1000')}},
+  S.prob('10個100是多少？10個1000是多少？');S.stage(bsc(1));window.S_=S;
+  lsRun(S,[BSAY('這是一個藍色小方塊，代表1。',1,'1個小方塊＝1'),
+    BSAY('我們一個一個排：1、2、3，一直排到10，10個小方塊排成一條。',2),
+    BSAY('10個小方塊黏在一起，變成一條黃色的長條，就是10。10個1，換成1個10。',3,'10個1＝1個10＝10'),
+    BSAY('再來，一條一條並排：1條、2條，一直排到10條。',4),
+    BSAY('10條長條拼成一片，變成橘色的方片，就是100。10個10，換成1個100。',5,'10個10＝1個100＝100'),
+    BSAY('再來，一片一片往上疊：1片、2片，一直疊到10片。',6),
+    BSAY('10片方片疊起來，變成紫色的大方塊，就是1000，讀作一千。10個100，換成1個1000。',7,'10個100＝1個1000＝1000'),
+    BSAY('我們把它們放回定位板：1000在千位，100在百位，10在十位，1在個位。',8,'千位1000　百位100　十位10　個位1'),
     {t:'一千一千數：1000、2000、3000，一直數到9000。',gap:1200,on:(r,eq)=>{S.prob('一千一千數：5000→6000→7000→8000→9000→（？）');S.stage(seqFig([5000,6000,7000,8000,9000,10000],[5],1000));cfShow(lstg(),'.ar');eq('每次＋1000')}},
-    {t:'9000再加1000，是10個千，寫成10000，讀作一萬。',on:(r,eq)=>{fillBv(lstg(),5,10000);eq('10個千＝1個萬＝<b>10000</b>')}},
-    K0('u_ten')],()=>lsWait(S,'10個百是多少？',['1000','100','10000'],'10個百換成1個千。','對！10個百是1000。'));
+    {t:'9000再加1000，是10個1000，寫成10000，讀作一萬。',on:(r,eq)=>{fillBv(lstg(),5,10000);eq('10個1000＝1個10000＝<b>10000</b>')}},
+    K0('u_ten')],()=>lsWait(S,'10個100是多少？',['1000','100','10000'],'10個100換成1個1000。','對！10個100是1000。'));
 }},
 w2:{q:true,f:S=>{
   S.prob('4235是幾個千、幾個百、幾個十、幾個一？');S.stage(pvBoard([[4235,'4235']]));
@@ -4568,7 +4611,7 @@ w2:{q:true,f:S=>{
     {t:'千位是4，有4個千，就是4000。',on:(r,eq)=>{pvGlow(r,3);eq('千位4＝4000')}},
     {t:'百位是2，有2個百，就是200。',on:(r,eq)=>{pvGlow(r,2);eq('百位2＝200')}},
     {t:'十位是3，有3個十，就是30。個位是5，有5個一，就是5。',on:(r,eq)=>{pvGlow(r,1);pvGlow(r,0);eq('十位3＝30，個位5＝5')}},
-    {t:'美國小學會寫成「展開式」：4235等於4000加200加30加5。',on:(r,eq)=>eq('4235＝4000＋200＋30＋5')},
+    {t:'也可以寫成「展開式」：4235等於4000加200加30加5。',on:(r,eq)=>eq('4235＝4000＋200＋30＋5')},
     K0('u_place')],()=>lsWait(S,'7374中，左邊的7表示多少？',['7000','7','70'],'左邊的7在千位。','對！千位的7是7個千，就是7000。'));
 }},
 w3:{f:S=>{
@@ -4625,7 +4668,7 @@ w8:{q:true,f:S=>{
     {t:'所以第3格是450。',on:(r,eq)=>{fillBv(r,3,450);eq('150＋150＋150＝<b>450</b>')}},
     {t:'青蛙停在8，往右跳6格。',gap:900,on:(r,eq)=>{S.prob('青蛙停在8，往右跳6格，會到哪一個數字？');S.stage(nlFig({a:0,st:1,n:16,from:8,em:'🐸',hops:[[8,14]]}));eq('從8，往右6格')}},
     {t:'一格一格數：1、2、3、4、5、6，到了14。往右變大，用加法：8加6，等於14。',gap:3000,on:(r,eq)=>{hopGo(lstg(),0,6);eq('8＋6＝<b>14</b>')}},
-    {t:'往左跳就是變小，用減法。這叫「數線上往前數、往後數」，美國小學很常用。',on:(r,eq)=>eq('往右＋，往左－')},
+    {t:'往左跳就是變小，用減法。這叫「數線上往前數、往後數」。',on:(r,eq)=>eq('往右＋，往左－')},
     K0('u_nl')],()=>lsWait(S,'從11往左移6格，到哪裡？',['5','17','6'],'往左變小，用減法：11－6。','對！11減6等於5。'));
 }},
 w9:{q:true,f:S=>{
@@ -5408,6 +5451,16 @@ if(GEN==='C'&&typeof txtHtml==='function'&&typeof fracHTML==='function'){
 })();
 </script>
 
+<style id="lesWide">
+/* 2026-12：電腦寬螢幕時，算式移到右邊，讓左邊的圖有空間放大 */
+@media (min-aspect-ratio:13/10){
+ .les>.les-stage{grid-row:2/5!important}
+ .les>.les-eq{grid-column:2!important;grid-row:3!important;align-self:center;max-height:calc(var(--u)*10)!important}
+}
+@media (max-aspect-ratio:13/10){.les-eq.eqlog{max-height:calc(var(--u)*4.6)!important}.les>.les-stage{min-height:29vh!important}.les>.les-q:empty,.les>.les-q:has(>.opts[style*="visibility:hidden"]){display:none!important}}
+/* 算式記錄：最上面被捲掉一半的那行淡出，不會只露出半個數字 */
+.les-eq.eqlog{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 1.4em);mask-image:linear-gradient(to bottom,transparent 0,#000 1.4em)}
+</style>
 <!-- ===== 2026-12 名師教室：Google 錄好的語音（audio-math）＋首頁名師教室大按鈕 ===== -->
 <style id="gvMathCss">
 #home .mstBig{display:flex;justify-content:center;margin:calc(var(--u,10px)*.35) auto calc(var(--u,10px)*.15);width:100%;flex:0 0 auto}
