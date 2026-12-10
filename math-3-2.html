@@ -4575,6 +4575,26 @@ t6:sumStep('最後，記住這些重要的話。',['分母不一樣，要*先通
 });
 
 
+/* ===== 2026-12：定位板直式 ===== */
+function pvGrid(rows,o){o=o||{};const hi=[].concat(o.hi==null?[]:o.hi),cw=74,hh=40,rh=44,x0=Math.max(70,...rows.map(r=>r.lab?String(r.lab).length*16+(r.op?52:18):0));let y=hh,body='';
+  const nRow=rows.length,H=hh+rows.reduce((a,r)=>a+(r.line?10:rh),0)+8,W=x0+cw*4+10;
+  let s=`<rect x="${x0}" y="2" width="${cw*4}" height="${H-6}" rx="10" fill="#fff" stroke="#adb5bd" stroke-width="2"/>`;
+  hi.forEach(c=>s+=`<rect x="${x0+c*cw+2}" y="4" width="${cw-4}" height="${H-10}" rx="8" fill="#fff3b0"/>`);
+  ['千位','百位','十位','個位'].forEach((t,i)=>{s+=`<text x="${x0+i*cw+cw/2}" y="26" font-size="19" font-weight="900" text-anchor="middle" fill="#495057">${t}</text>`;if(i)s+=`<line x1="${x0+i*cw}" y1="4" x2="${x0+i*cw}" y2="${H-6}" stroke="#dee2e6" stroke-width="2"/>`});
+  s+=`<line x1="${x0}" y1="${hh}" x2="${x0+cw*4}" y2="${hh}" stroke="#adb5bd" stroke-width="2"/>`;
+  rows.forEach(r=>{if(r.line){s+=`<line x1="${x0-40}" y1="${y+5}" x2="${x0+cw*4-6}" y2="${y+5}" stroke="#343a40" stroke-width="3"/>`;y+=10;return}
+    const cy=y+rh/2;if(r.lab)s+=`<text x="${x0-(r.op?40:8)}" y="${cy}" font-size="15" font-weight="900" text-anchor="end" dominant-baseline="central" fill="#868e96">${r.lab}</text>`;
+    if(r.op)s+=`<text x="${x0-18}" y="${cy}" font-size="26" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#343a40">${r.op}</text>`;
+    r.cells.forEach((c,i)=>{if(c==='')return;const big=String(c).length>2;s+=`<text x="${x0+i*cw+cw/2}" y="${cy}" font-size="${big?22:30}" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${r.red&&r.red.includes(i)?'#e03131':(r.bold?'#1864ab':'#212529')}">${c}</text>`});
+    if(r.cls==='new')s=s;y+=rh});
+  return `<svg viewBox="0 0 ${W} ${H}" class="ag" style="width:100%;height:100%">${s}</svg>`}
+/*lsWait*/
+const lsWait=(S,say,opts,hint,ok,fq,fa)=>{const ans=String(ok).replace(/^對！/,'');
+  lsRun(S,[{t:'考考你！'+say,gap:2300,on:(r,eq)=>{try{S.prob('考考你：'+say)}catch(x){}if(fq){S.stage(fq.f);if(fq.go)fq.go()}}},
+    {t:hint,on:(r,eq)=>{if(fa){S.stage(fa.f);if(fa.go)fa.go()}eq(hint)}},
+    {t:ans,on:(r,eq)=>eq('答：'+ans)}],()=>S.ready())};
+const PVF=(rows,hi)=>({f:pvGrid(rows,{hi})});
+const PV=(t,rows,hi,e,pb)=>({t,gap:1600,on:(r,eq)=>{if(pb)S_.prob(pb);S_.stage(pvGrid(rows,{hi}));try{SFX.tap()}catch(x){}if(e)eq(e)}});
 /* ================= 名師教室：四位數的加減（從「千百十一」開始） ================= */
 Object.keys(LES_SET).filter(k=>/^lv/.test(k)).forEach(k=>delete LES_SET[k]);
 Object.assign(KEYS,{
@@ -4589,17 +4609,18 @@ Object.assign(KEYS,{
 const lsC=(S,a,b,op)=>colSteps(a,b,op).map(x=>({t:x.t,gap:1100,on:()=>x.on&&x.on(lstg(),S.eq)}));
 Object.assign(LSTEP,{
 v1:{q:true,f:S=>{
+  window.S_=S;const R0={lab:'1633',cells:['1','6','3','3']},A=[R0,{line:1}],r1={lab:'千位1',cells:['1','0','0','0']},r6={lab:'百位6',op:'＋',cells:['','6','0','0']},r3={lab:'十位3',op:'＋',cells:['','','3','0']},r0={lab:'個位3',op:'＋',cells:['','','','3']};
+  const BV=(t,rows,hi,col,e)=>PV(t,rows,hi,e);
   S.prob('1633是幾個千、幾個百、幾個十、幾個一？');S.stage(numBlk([[1633,'1633']]));
   lsRun(S,[{t:'用積木表示數：紫色是千，橘色是百，黃色是十，藍色是一。',on:(r,eq)=>eq('千｜百｜十｜一')},
-    {t:'1633：千位是1，有1個千。',on:(r,eq)=>{colGlow(r,3);eq('千位1：1個千＝1000')}},
-    {t:'百位是6，有6個百，就是600。',on:(r,eq)=>{colGlow(r,2);eq('百位6：6個百＝600')}},
-    {t:'十位是3，有3個十，就是30；個位是3，有3個一，就是3。',on:(r,eq)=>{colGlow(r,1);colGlow(r,0);eq('十位3＝30，個位3＝3')}},
-    {t:'合起來：1000加600加30加3，等於1633。',on:(r,eq)=>eq('1000＋600＋30＋3＝1633')},
+    BV('把1633寫進定位板，從右邊開始：個位、十位、百位、千位。',[R0],[],null,'千位｜百位｜十位｜個位'),
+    BV('1633：千位是1，有1個千，就是1000。',[...A,r1],[0],3,'千位1：1個千＝1000'),
+    BV('百位是6，有6個百，就是600。',[...A,r1,r6],[1],2,'百位6：6個百＝600'),
+    BV('十位是3，有3個十，就是30。',[...A,r1,r6,r3],[2],1,'十位3：3個十＝30'),
+    BV('個位是3，有3個一，就是3。',[...A,r1,r6,r3,r0],[3],0,'個位3：3個一＝3'),
+    BV('用直式加起來：1000加600加30加3，等於1633。',[...A,r1,r6,r3,r0,{line:1},{lab:'合起來',cells:['1','6','3','3'],bold:1}],[],null,'1000＋600＋30＋3＝1633'),
     {t:'10個一換成1個十，10個十換成1個百，10個百換成1個千。',on:(r,eq)=>eq('10個一＝1個十，10個十＝1個百，10個百＝1個千')},
-    K0('v_place')],()=>{
-    S.say('考考你！');
-    const Q=S.q({say:'5326的百位是3，代表多少？',opts:['300','3','30'],hint:'百位的3，是3個百。',good(){S.sp([{t:'對！3個百，就是300。'}],()=>S.ready())}});
-    S.wait(()=>Q.read(),300)});
+    K0('v_place')],()=>lsWait(S,'5326的百位是3，代表多少？',['300','3','30'],'百位的3，是3個百。','對！3個百，就是300。',PVF([{lab:'5326',cells:['5','3','2','6']}],[]),PVF([{lab:'5326',cells:['5','3','2','6'],red:[1]},{line:1},{lab:'百位3',cells:['','3','0','0'],bold:1}],[1])));
 }},
 v2:{f:S=>{
   S.prob('全票891元，孩童票446元，共要付多少元？（891＋446）');S.stage(numBlk([[891,'891'],[446,'446']]));
@@ -4613,10 +4634,7 @@ v2:{f:S=>{
 }},
 v3:{q:true,f:S=>{
   S.prob('網路賣出626張門票，現場賣出4374張，共賣出幾張？（626＋4374）');S.stage(colVert(626,4374,'+'));
-  lsRun(S,[...lsC(S,626,4374,'+'),K0('v_align')],()=>{
-    S.say('考考你！');
-    const Q=S.q({say:'寫2926＋75的直式，75的5要對齊哪一位？',opts:['2926的個位6','2926的千位2','2926的十位2'],hint:'個位對齊個位。',good(){S.sp([{t:'對！個位對齊個位。'}],()=>S.ready())}});
-    S.wait(()=>Q.read(),300)});
+  lsRun(S,[...lsC(S,626,4374,'+'),K0('v_align')],()=>lsWait(S,'寫2926＋75的直式，75的5要對齊哪一位？',['2926的個位6','2926的千位2','2926的十位2'],'個位對齊個位。','對！個位對齊個位。'));
 }},
 v4:{f:S=>{
   S.prob('彥辰帶了345元，鑰匙圈花了88元，還剩多少元？（345－88）');S.stage(numBlk([[345,'345']]));
@@ -4632,10 +4650,7 @@ v5:{q:true,f:S=>{
   S.prob('思妤有500元，買了247元的拼圖，還剩多少元？（500－247）');S.stage(colVert(500,247,'-'));
   lsRun(S,[...lsC(S,500,247,'-'),K0('v_zero'),
     {t:'還有一個好方法：往上數。從247數到250，加3；250數到300，加50；300數到500，加200。',gap:1200,on:(r,eq)=>eq('247→250→300→500')},
-    {t:'3加50加200，等於253，和直式一樣！',on:(r,eq)=>eq('3＋50＋200＝253')}],()=>{
-    S.say('考考你！');
-    const Q=S.q({say:'600減215，十位的0不夠借，要先向哪一位借？',opts:['百位','個位','千位'],hint:'十位是0，要再往前一位借。',good(){S.sp([{t:'對！向百位借，百位6變成5，十位變成9，個位變成10。'}],()=>S.ready())}});
-    S.wait(()=>Q.read(),300)});
+    {t:'3加50加200，等於253，和直式一樣！',on:(r,eq)=>eq('3＋50＋200＝253')}],()=>lsWait(S,'600減215，十位的0不夠借，要先向哪一位借？',['百位','個位','千位'],'十位是0，要再往前一位借。','對！向百位借，百位6變成5，十位變成9，個位變成10。'));
 }},
 v6:{f:S=>{
   S.prob('大賣場昨天賣3010瓶鮮乳，今天賣1947瓶，相差幾瓶？（3010－1947）');S.stage(colVert(3010,1947,'-'));
@@ -4648,17 +4663,14 @@ v7:{f:S=>{
   lsRun(S,[{t:'1699很接近1700，只差1。',on:(r,eq)=>{cfShow(r,'.ar');eq('1699＝1700－1')}},
     {t:'先加1700：1323加1700，等於3023。',on:(r,eq)=>eq('1323＋1700＝3023')},
     {t:'多加了1，再減1：3023減1，等於3022。',on:(r,eq)=>eq('3023－1＝<b>3022</b>')},
-    {t:'用直式算，也是3022。這個「湊整數」的方法，美國小學也常用。',gap:1200,on:()=>{S.stage(colVert(1323,1699,'+'));cfShow(lstg(),'.r,.c')}}],()=>S.ready());
+    {t:'用直式算，也是3022。這個方法叫做「湊整數」。',gap:1200,on:()=>{S.stage(colVert(1323,1699,'+'));cfShow(lstg(),'.r,.c')}}],()=>S.ready());
 }},
 v8:{q:true,f:S=>{
   S.prob('服飾店衣服508元，褲子比衣服便宜139元，褲子多少元？');S.stage(barPW(508,139,'-','衣服','便宜的',''));
   lsRun(S,[{t:'畫線段圖：衣服是508元，褲子比較便宜，少了139元。',on:(r,eq)=>eq('衣服：508元')},
     {t:'知道全部，拿走一部分，求剩下的部分，用減法：508減139。',on:(r,eq)=>{cfShow(r,'.ans');eq('508－139')}},
     {t:'508減139，等於369元。',on:(r,eq)=>eq('508－139＝<b>369</b>')},
-    K0('v_bar')],()=>{
-    S.say('考考你！');
-    const Q=S.q({say:'兩天參觀的人數合起來是多少，要用什麼方法？',opts:['加法','減法'],hint:'合起來，求全部。',good(){S.sp([{t:'對！合起來求全部，用加法。'}],()=>S.ready())}});
-    S.wait(()=>Q.read(),300)});
+    K0('v_bar')],()=>lsWait(S,'兩天參觀的人數合起來是多少，要用什麼方法？',['加法','減法'],'合起來，求全部。','對！合起來求全部，用加法。'));
 }},
 v9:{q:true,f:S=>{
   S.prob('用1000元買599元的汽車和306元的排球，夠不夠？');S.stage(estFig2(599,100));
@@ -4666,10 +4678,7 @@ v9:{q:true,f:S=>{
     {t:'306比較接近300，大約是300元。',gap:1300,on:(r,eq)=>{S.stage(estFig2(306,100));cfShow(lstg(),'.ar');eq('306 → 大約300')}},
     {t:'600加300，大約是900元，比1000元少，所以夠。',on:(r,eq)=>eq('600＋300＝900＜1000 → 夠')},
     {t:'大的數也一樣：3852公尺，比較接近4000，大約是4000公尺。',gap:1300,on:(r,eq)=>{S.stage(estFig2(3852,1000));cfShow(lstg(),'.ar');eq('3852 → 大約4000')}},
-    K0('v_est')],()=>{
-    S.say('考考你！');
-    const Q=S.q({say:'618加792，大約是多少？',opts:['1400','1300','1500'],hint:'618大約600，792大約800。',good(){S.sp([{t:'對！600加800等於1400。'}],()=>S.ready())}});
-    S.wait(()=>Q.read(),300)});
+    K0('v_est')],()=>lsWait(S,'618加792，大約是多少？',['1400','1300','1500'],'618大約600，792大約800。','對！600加800等於1400。'));
 }},
 v10:sumStep('最後，記住這些重要的話。',['數字在*哪一位*，就代表幾個*千、百、十、一*','直式：*個位對齊*，從*個位*開始算','加法：*滿10進位*，記得加上進位的1','減法：*不夠減就借1換10*；遇到0*再往前借*','減完*加回去驗算*；*線段圖*幫忙選加減','估一估：想成*整百、整千*'])
 });
@@ -5445,6 +5454,23 @@ if(GEN==='C'&&typeof txtHtml==='function'&&typeof fracHTML==='function'){
 })();
 </script>
 
+<style id="probTop">
+/* 題目框不蓋住圖：題目在上，圖在下 */
+.les .les-stage:has(>.lprob){flex-direction:column;justify-content:flex-start;align-items:stretch;padding:2% 3%;gap:2%}
+.les .les-stage>.lprob{position:relative!important;top:auto!important;left:auto!important;right:auto!important;flex:none;font-size:calc(var(--u)*.95)}
+.les .les-stage:has(>.lprob)>svg,.les .les-stage:has(>.lprob)>.stk2,.les .les-stage:has(>.lprob)>div:not(.lprob){position:relative!important;top:auto!important;left:auto!important;width:100%!important;height:auto!important;flex:1 1 0!important;min-height:0!important;transform:none!important}
+.les .les-stage:has(>.lprob)>.swap svg{max-height:100%}
+</style>
+<style id="lesWide">
+/* 2026-12：電腦寬螢幕時，算式移到右邊，讓左邊的圖有空間放大 */
+@media (min-aspect-ratio:13/10){
+ .les>.les-stage{grid-row:2/5!important}
+ .les>.les-eq{grid-column:2!important;grid-row:3!important;align-self:center;max-height:calc(var(--u)*10)!important}
+}
+@media (max-aspect-ratio:13/10){.les-eq.eqlog{max-height:calc(var(--u)*4.6)!important}}
+/* 算式記錄：最上面被捲掉一半的那行淡出，不會只露出半個數字 */
+.les-eq.eqlog{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 1.4em);mask-image:linear-gradient(to bottom,transparent 0,#000 1.4em)}
+</style>
 <!-- ===== 2026-12 名師教室：Google 錄好的語音（audio-math）＋首頁名師教室大按鈕 ===== -->
 <style id="gvMathCss">
 #home .mstBig{display:flex;justify-content:center;margin:calc(var(--u,10px)*.35) auto calc(var(--u,10px)*.15);width:100%;flex:0 0 auto}

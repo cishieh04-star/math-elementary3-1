@@ -1191,9 +1191,10 @@ function convTable(v,o={}){const s=String(v).padStart(4,'0').split(''),cw=46,x0=
   const row=(y,head)=>{let h='';if(head==='LM'){h+=`<rect x="${x0}" y="${y}" width="${cw}" height="24" fill="#ffe8cc" stroke="#495057"/>`+T(x0+cw/2,y+12,'公升',{fs:12,sw:0})+`<rect x="${x0+cw}" y="${y}" width="${cw*3}" height="24" fill="#d0ebff" stroke="#495057"/>`+T(x0+cw*2.5,y+12,'毫升',{fs:12,sw:0})}
     else h+=`<rect x="${x0}" y="${y}" width="${cw*4}" height="24" fill="#d0ebff" stroke="#495057"/>`+T(x0+cw*2,y+12,'毫升',{fs:12,sw:0});
     s.forEach((d,i)=>{h+=`<rect x="${x0+i*cw}" y="${y+24}" width="${cw}" height="38" fill="#fff" stroke="#495057"/>`+(o.blank&&o.blank.includes(i)?'':`<g class="${o.anim?'cpop':''}"${o.anim?DL(i*.35):''}>${T(x0+i*cw+cw/2,y+43,d,{fs:22,col:i===0?'#d9480f':'#1864ab'})}</g>`)});return h};
-  r+=row(6,o.mode==='m'?'M':'LM');
-  if(o.both){r+=`<g class="cpop"${DL(1.6)}>${T(x0+cw*2,86,'⬇',{fs:16,sw:0,col:'#e03131'})}</g><g class="sld"${DL(1.9)}>${row(98,o.mode==='m'?'LM':'M')}</g>`}
-  return `<svg class="cvt" viewBox="0 0 ${x0*2+cw*4} ${o.both?166:74}">${r}</svg>`}
+  ['千位','百位','十位','個位'].forEach((t,i)=>r+=T(x0+i*cw+cw/2,10,t,{fs:11,sw:0,col:'#868e96'}));
+  r+=row(22,o.mode==='m'?'M':'LM');
+  if(o.both){r+=`<g class="cpop"${DL(1.6)}>${T(x0+cw*2,102,'⬇',{fs:16,sw:0,col:'#e03131'})}</g><g class="sld"${DL(1.9)}>${row(114,o.mode==='m'?'LM':'M')}</g>`}
+  return `<svg class="cvt" viewBox="0 0 ${x0*2+cw*4} ${o.both?182:90}">${r}</svg>`}
 /* 一般直式：rows(2個數)，op，st={k:已算到第幾位(從右邊),car,brw,lab} */
 function vcalcSVG(a,b,op,st={}){const res=op==='+'?a+b:a-b,W=Math.max(String(a).length,String(b).length,String(res).length),cw=30,x0=40,R=x0+W*cw;let r='';
   const dig=(n,y,col,from)=>{const s=String(n);[...s].forEach((d,i)=>{const c=s.length-1-i;r+=T(R-c*cw-cw/2,y,d,{fs:22,col:(st.hi===c)?'#e03131':(col||'#1864ab')})})};
@@ -1453,10 +1454,26 @@ function teachCalc(a,b,op,o={}){const res=op==='+'?a+b:a-b;const items=()=>[
   ...vSteps(a,b,op,'毫升'),
   {t:`兩種方法答案一樣：${res}毫升＝${fmtLM(res)}。`,on:(r,eq)=>eq(`${res}毫升＝${fmtLM(res)}`)},...(o.post||[])];
   return {fig:SW(lmBoard(a,b,op,{})),items}}
+/* ===== 2026-12：定位板直式（共用） ===== */
+function pvG(rows,o){o=o||{};const heads=o.heads||['千位','百位','十位','個位'],N=heads.length,hi=[].concat(o.hi==null?[]:o.hi),cw=o.cw||74,hh=40,rh=44,dot=o.dot,x0=Math.max(70,...rows.map(r=>r.lab?String(r.lab).length*16+(r.op?52:18):0));let y=hh;
+  const H=hh+rows.reduce((a,r)=>a+(r.line?10:rh),0)+8,W=x0+cw*N+10;
+  let s=`<rect x="${x0}" y="2" width="${cw*N}" height="${H-6}" rx="10" fill="#fff" stroke="#adb5bd" stroke-width="2"/>`;
+  hi.forEach(c=>s+=`<rect x="${x0+c*cw+2}" y="4" width="${cw-4}" height="${H-10}" rx="8" fill="#fff3b0"/>`);
+  heads.forEach((t,i)=>{s+=`<text x="${x0+i*cw+cw/2}" y="26" font-size="${t.length>2?16:19}" font-weight="900" text-anchor="middle" fill="#495057">${t}</text>`;if(i)s+=`<line x1="${x0+i*cw}" y1="4" x2="${x0+i*cw}" y2="${H-6}" stroke="#dee2e6" stroke-width="2"/>`});
+  s+=`<line x1="${x0}" y1="${hh}" x2="${x0+cw*N}" y2="${hh}" stroke="#adb5bd" stroke-width="2"/>`;
+  rows.forEach(r=>{if(r.line){s+=`<line x1="${x0-40}" y1="${y+5}" x2="${x0+cw*N-6}" y2="${y+5}" stroke="#343a40" stroke-width="3"/>`;y+=10;return}
+    const cy=y+rh/2;if(r.lab)s+=`<text x="${x0-(r.op?40:8)}" y="${cy}" font-size="15" font-weight="900" text-anchor="end" dominant-baseline="central" fill="#868e96">${r.lab}</text>`;
+    if(r.op)s+=`<text x="${x0-18}" y="${cy}" font-size="26" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#343a40">${r.op}</text>`;
+    r.cells.forEach((c,i)=>{if(c==='')return;s+=`<text x="${x0+i*cw+cw/2}" y="${cy}" font-size="${String(c).length>2?22:30}" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${r.red&&r.red.includes(i)?'#e03131':(r.bold?'#1864ab':'#212529')}">${c}</text>`});
+    if(dot!=null&&r.cells.some(c=>c!==''))s+=`<circle cx="${x0+dot*cw}" cy="${cy+12}" r="4" fill="#212529"/>`;
+    y+=rh});
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%">${s}</svg>`}
+function cmpV(a,b,hi){const A=String(a).padStart(4,' ').split('').map(c=>c===' '?'':c),B=String(b).padStart(4,' ').split('').map(c=>c===' '?'':c);return pvG([{lab:'第一個',cells:A,red:hi!=null&&A[hi]!==B[hi]?[hi]:[]},{lab:'第二個',cells:B,red:hi!=null&&A[hi]!==B[hi]?[hi]:[]}],{hi:hi==null?[]:[hi]})}
 function teachCmp(a,b){return {fig:SW(convTable(a,{mode:'m'})),items:()=>[
   {t:'容量的寫法不一樣，先全部換成毫升，再比。',gap:900},
   {t:`第一個是${a}毫升，第二個是${b}毫升。`,gap:1100,on:(r,eq)=>{swapTo(r,`<div class="two">${convTable(a,{mode:'m',anim:1})}${convTable(b,{mode:'m',anim:1})}</div>`);eq(`${a}毫升 和 ${b}毫升`)}},
-  {t:a===b?'兩個一樣多。':`從千位開始，一位一位比，${Math.max(a,b)}比較大。`,gap:1100,on:(r,eq)=>eq(a===b?`${a}＝${b}`:`${a}${a>b?'＞':'＜'}${b}`)},
+  {t:'寫成直式，個位對齊個位，上下一位一位比。',gap:1300,on:(r,eq)=>{swapTo(r,cmpV(a,b));eq('個位對齊')}},
+  {t:a===b?'兩個一樣多。':`從千位開始，一位一位比，${Math.max(a,b)}比較大。`,gap:1100,on:(r,eq)=>{const A=String(a).padStart(4,'0'),B=String(b).padStart(4,'0');let k=0;while(k<3&&A[k]===B[k])k++;swapTo(r,cmpV(a,b,a===b?null:k));eq(a===b?`${a}＝${b}`:`${a}${a>b?'＞':'＜'}${b}`)}},
   {t:a===b?'所以用「＝」。':`所以${a>b?'第一個':'第二個'}的容量比較多。開口朝向比較大的那一邊。`}]}}
 /* ================= 第1站：認識毫升 ================= */
 function A_read(){const cup=pick(CUPS.filter(c=>c.cap<=1000)),k=rnd(1,Math.round(cup.cap/cup.minor)),v=k*cup.minor,t=teachRead(cup,v);
@@ -1979,6 +1996,23 @@ function init(){
 }
 init();
 </script>
+<style id="probTop">
+/* 題目框不蓋住圖：題目在上，圖在下 */
+.les .les-stage:has(>.lprob){flex-direction:column;justify-content:flex-start;align-items:stretch;padding:2% 3%;gap:2%}
+.les .les-stage>.lprob{position:relative!important;top:auto!important;left:auto!important;right:auto!important;flex:none;font-size:calc(var(--u)*.95)}
+.les .les-stage:has(>.lprob)>svg,.les .les-stage:has(>.lprob)>.stk2,.les .les-stage:has(>.lprob)>div:not(.lprob){position:relative!important;top:auto!important;left:auto!important;width:100%!important;height:auto!important;flex:1 1 0!important;min-height:0!important;transform:none!important}
+.les .les-stage:has(>.lprob)>.swap svg{max-height:100%}
+</style>
+<style id="lesWide">
+/* 2026-12：電腦寬螢幕時，算式移到右邊，讓左邊的圖有空間放大 */
+@media (min-aspect-ratio:13/10){
+ .les>.les-stage{grid-row:2/5!important}
+ .les>.les-eq{grid-column:2!important;grid-row:3!important;align-self:center;max-height:calc(var(--u)*10)!important}
+}
+@media (max-aspect-ratio:13/10){.les-eq.eqlog{max-height:calc(var(--u)*4.6)!important}}
+/* 算式記錄：最上面被捲掉一半的那行淡出，不會只露出半個數字 */
+.les-eq.eqlog{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 1.4em);mask-image:linear-gradient(to bottom,transparent 0,#000 1.4em)}
+</style>
 <!-- ===== 2026-12 名師教室：Google 錄好的語音（audio-math）＋首頁名師教室大按鈕 ===== -->
 <style id="gvMathCss">
 #home .mstBig{display:flex;justify-content:center;margin:calc(var(--u,10px)*.35) auto calc(var(--u,10px)*.15);width:100%;flex:0 0 auto}
