@@ -4623,6 +4623,22 @@ function xGo(r,after){const tok=(window.__xTok=(window.__xTok||0)+1);
     later(()=>{if(tok!==window.__xTok)return;v.querySelectorAll('.xbox').forEach(e=>e.style.opacity='0');const n=v.querySelector('.xn');if(n)n.style.transform=`translate(${n.dataset.dx}px,${n.dataset.dy}px)`},2300);
     later(()=>{if(tok!==window.__xTok)return;(after||[]).forEach(([col,t])=>{const e=v.querySelector('.xl[data-col="'+col+'"]');if(e){e.textContent=t;e.setAttribute('fill','#e03131')}});try{SFX.tap()}catch(e){}},3900)},60)}
 const XS=(t,cnt,o,after,e)=>({t,gap:after?4600:1600,on:(r,eq)=>{S_.stage(xScene(cnt,o));if(after)xGo(lstg(),after);if(e)eq(e)}});
+
+/* ===== 2026-12：存錢——一枚一枚加上去，箭頭和錢幣一個一個出現 ===== */
+function addFig(vals,labs,done){const n=vals.length,w=520/n,H=210;let s='';
+  vals.forEach((v,i)=>{const x=i*w;s+=`<rect x="${x+4}" y="130" width="${w-8}" height="44" rx="9" fill="${i===n-1?'#fff3bf':'#e7f5ff'}" stroke="${i===n-1?'#e8590c':'#1864ab'}" stroke-width="2.5"/><text x="${x+w/2}" y="153" font-size="${w>80?20:16}" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#212529">${v}</text>`});
+  labs.forEach((l,i)=>{const x1=i*w+w/2,x2=(i+1)*w+w/2,mx=(x1+x2)/2,show=i<done,bill=l==='100';
+    s+=`<g class="${show?'':'adq'}" style="${show?'':'opacity:0;'}transition:opacity .4s"><path d="M${x1+6} 126 Q${mx} 84 ${x2-6} 126" fill="none" stroke="${bill?'#e03131':'#1864ab'}" stroke-width="2.5"/>`+
+      (bill?`<rect x="${mx-26}" y="40" width="52" height="26" rx="4" fill="#ffc9c9" stroke="#c92a2a" stroke-width="2"/><text x="${mx}" y="54" font-size="15" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#c92a2a">100</text>`
+           :`<circle cx="${mx}" cy="58" r="16" fill="#dee2e6" stroke="#495057" stroke-width="2"/><text x="${mx}" y="59" font-size="13" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#495057">10</text>`)+
+      `<text x="${mx}" y="${bill?28:30}" font-size="14" font-weight="900" text-anchor="middle" fill="${bill?'#c92a2a':'#1864ab'}">＋${l}</text></g>`});
+  return `<svg viewBox="0 0 520 ${H}" class="ag" style="width:100%;height:100%">${s}</svg>`}
+function adGo(r){const tok=(window.__adTok=(window.__adTok||0)+1);later(()=>{if(tok!==window.__adTok)return;const v=r.querySelector('svg');if(!v)return;[...v.querySelectorAll('.adq')].forEach((g,k)=>later(()=>{if(tok!==window.__adTok)return;g.style.opacity='1';try{SFX.tap()}catch(e){}},300+k*700))},60)}
+function sumCoins(){let s='';for(let i=0;i<5;i++)s+=`<g class="adq" style="opacity:0;transition:opacity .4s"><circle cx="${40+i*50}" cy="60" r="20" fill="#dee2e6" stroke="#495057" stroke-width="2"/><text x="${40+i*50}" y="61" font-size="15" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#495057">10</text><text x="${40+i*50}" y="100" font-size="13" font-weight="900" text-anchor="middle" fill="#868e96">${(i+1)*10}元</text></g>`;
+  s+=`<g class="adq" style="opacity:0;transition:opacity .4s"><text x="288" y="61" font-size="28" font-weight="900" text-anchor="middle" dominant-baseline="central">＋</text><rect x="312" y="42" width="70" height="36" rx="5" fill="#ffc9c9" stroke="#c92a2a" stroke-width="2"/><text x="347" y="61" font-size="18" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#c92a2a">100</text></g>`;
+  s+=`<g class="adq" style="opacity:0;transition:opacity .4s"><text x="452" y="61" font-size="26" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#e03131">＝150元</text><text x="140" y="140" font-size="16" font-weight="900" text-anchor="middle" fill="#495057">5個10元＝50元</text><text x="347" y="140" font-size="16" font-weight="900" text-anchor="middle" fill="#495057">1張100元</text></g>`;
+  return `<svg viewBox="0 0 520 160" class="ag" style="width:100%;height:100%">${s}</svg>`}
+function cashFocus(r,keep){const v=r.querySelector('svg');if(!v)return;v.querySelectorAll('.mg').forEach(g=>{const on=keep.some(k=>g.classList.contains('mg'+k));g.style.transition='opacity .4s';g.style.opacity=on?'1':'.25'})}
 /* ================= 名師教室：10000以內的數（從「千百十一」開始） ================= */
 Object.keys(LES_SET).filter(k=>/^lv/.test(k)).forEach(k=>delete LES_SET[k]);
 Object.assign(KEYS,{
@@ -4694,14 +4710,15 @@ w4:{q:true,f:S=>{
 w5:{f:S=>{
   S.prob('買4235元的腳踏車，要怎麼付錢才剛好？');S.stage(cashFig([4,2,3,5]));
   lsRun(S,[{t:'4235是4個千、2個百、3個十、5個一。',on:(r,eq)=>eq('4235＝4000＋200＋30＋5')},
-    {t:'4個千，付4張1000元。',on:(r,eq)=>{cfGlow(r,'.mg3');eq('4張1000元＝4000元')}},
-    {t:'2個百，付2張100元。',on:(r,eq)=>{cfGlow(r,'.mg2');eq('2張100元＝200元')}},
-    {t:'3個十，付3個10元。',on:(r,eq)=>{cfGlow(r,'.mg1');eq('3個10元＝30元')}},
-    {t:'5個一，付5個1元。',on:(r,eq)=>{cfGlow(r,'.mg0');eq('5個1元＝5元')}},
+    {t:'4個千，付4張1000元。',on:(r,eq)=>{cfGlow(r,'.mg3');cashFocus(r,[3]);eq('4張1000元＝4000元')}},
+    {t:'2個百，付2張100元。',on:(r,eq)=>{cfGlow(r,'.mg2');cashFocus(r,[3,2]);eq('2張100元＝200元')}},
+    {t:'3個十，付3個10元。',on:(r,eq)=>{cfGlow(r,'.mg1');cashFocus(r,[3,2,1]);eq('3個10元＝30元')}},
+    {t:'5個一，付5個1元。合起來剛好是4235元。',on:(r,eq)=>{cfGlow(r,'.mg0');cashFocus(r,[3,2,1,0]);eq('4000＋200＋30＋5＝4235元')}},
     {t:'有2850元，要存到3000元，最少還要再存多少？',gap:1300,on:(r,eq)=>{S.prob('有2850元，最少還要再存多少，才有3000元？');S.stage(cashFig([2,8,5,0]));eq('2850→？→3000')}},
-    {t:'先十個十個數：2860、2870、2880、2890、2900，加了5個10元。',gap:1500,on:(r,eq)=>{S.stage(seqFig([2850,2860,2870,2880,2890,2900],[],10));cfShow(lstg(),'.ar');eq('2850→2900：5個10元＝50元')}},
-    {t:'再一百一百數：2900到3000，加了1張100元。',gap:1500,on:(r,eq)=>{S.stage(seqFig([2850,2900,3000],[],100));cfShow(lstg(),'.ar1');eq('2900→3000：1張100元＝100元')}},
-    {t:'5個10元加1張100元，一共要再存150元。',on:(r,eq)=>eq('50＋100＝<b>150</b>元')},
+    {t:'先十個十個數：2860、2870、2880、2890、2900，加了5個10元。',gap:2600,on:(r,eq)=>{S.stage(addFig([2850,2860,2870,2880,2890,2900],['10','10','10','10','10'],0));adGo(lstg());eq('2850→2900：5個10元＝50元')}},
+    {t:'再一百一百數：2900到3000，加了1張100元。',gap:1800,on:(r,eq)=>{S.stage(addFig([2850,2860,2870,2880,2890,2900,3000],['10','10','10','10','10','100'],5));adGo(lstg());eq('2900→3000：1張100元＝100元')}},
+    {t:'把加上去的錢放在一起：5個10元是50元，再加1張100元，一共要再存150元。',gap:2600,on:(r,eq)=>{S.stage(sumCoins());adGo(lstg());eq('50＋100＝<b>150</b>元')}},
+    {t:'回到付錢：4235元，千位是4，用4張1000元；百位是2，用2張100元。',on:(r,eq)=>{S.prob('買4235元的腳踏車，要怎麼付錢才剛好？');S.stage(cashFig([4,2,3,5]));cashFocus(lstg(),[3,2]);eq('千位4→4張1000元，百位2→2張100元')}},
     K0('u_money')],()=>S.ready());
 }},
 w6:{q:true,f:S=>{
