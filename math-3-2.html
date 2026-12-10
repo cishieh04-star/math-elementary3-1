@@ -4633,6 +4633,37 @@ function psFig(a,b,k){const cw=78,x0=150,hh=38,rh=42,N=4,col=['千位','百位',
     s+=`<text class="psn" style="animation-delay:.3s" x="${x0-50}" y="${y}" font-size="22" font-weight="900" text-anchor="end" dominant-baseline="central" fill="#868e96">合起來</text>`+dig(String(a+b).padStart(4,' '),y,'#2b8a3e',true,1);
     s+=`<text class="psn" style="animation-delay:2.4s" x="${x0+cw*N+14}" y="${y}" font-size="24" font-weight="900" dominant-baseline="central" fill="#2b8a3e">← 三行加起來</text>`}
   return `<svg viewBox="0 0 ${W} ${H}" class="ag" style="width:100%;height:100%">${s}</svg>`}
+/* ===== 2026-12：課本的直式（進位、退位一步一步慢慢出現） ===== */
+const PS_CSS2=`<style>.psf{animation:psFly 1.3s ease-in-out forwards}@keyframes psFly{from{transform:translate(var(--dx),var(--dy));opacity:.2}to{transform:translate(0,0);opacity:1}}</style>`;
+function stdFig(a,b,op,k,still){const cw=78,x0=120,N=4,heads=['千位','百位','十位','個位'],hh=38;
+  const yC=hh+24,yA=yC+40,yB=yA+46,yL=yB+28,yR=yL+32,H=yR+30,W=x0+cw*N+20,X=i=>x0+i*cw+cw/2;
+  const A=String(a).padStart(N,' ').split(''),B=String(b).padStart(N,' ').split(''),L=Math.max(String(a).length,String(b).length);
+  const top=Array(N).fill(null),strike=Array(N).fill(false),res=Array(N).fill(null),news={top:{},strike:{},res:{},fly:{}};
+  const cur=A.map(c=>c===' '?0:+c);let carry=0;
+  for(let s=1;s<=Math.min(k,L);s++){const c=N-s,nw=s===k,db=B[c]===' '?0:+B[c];
+    if(op==='+'){const sum=cur[c]+db+carry;carry=0;
+      if(s===L){const t=String(sum).padStart(2,' ');res[c]=t[1];if(nw)news.res[c]=1;if(t[0]!==' '){res[c-1]=t[0];if(nw)news.res[c-1]=2}}
+      else{res[c]=String(sum%10);if(nw)news.res[c]=1;if(sum>=10){carry=1;top[c-1]='1';if(nw)news.fly[c-1]=1}}}
+    else{if(cur[c]<db){let j=c-1;cur[j]-=1;strike[j]=true;top[j]=String(cur[j]);cur[c]+=10;top[c]=String(cur[c]);if(nw){news.strike[j]=1;news.top[j]=1;news.top[c]=2}}
+      res[c]=String(cur[c]-db);if(nw)news.res[c]=3}}
+  const hc=k>=1&&k<=L?N-k:null,D=d=>still?'':`class="psn" style="animation-delay:${d}s"`;
+  let s=PS_CSS+PS_CSS2+`<rect x="${x0}" y="2" width="${cw*N}" height="${H-6}" rx="10" fill="#fff" stroke="#adb5bd" stroke-width="2"/>`;
+  if(hc!=null&&!still)s+=`<rect x="${x0+hc*cw+2}" y="4" width="${cw-4}" height="${H-10}" rx="8" fill="#fff3b0"/>`;
+  heads.forEach((t,i)=>{s+=`<text x="${X(i)}" y="26" font-size="20" font-weight="900" text-anchor="middle" fill="#495057">${t}</text>`;if(i)s+=`<line x1="${x0+i*cw}" y1="4" x2="${x0+i*cw}" y2="${H-6}" stroke="#dee2e6" stroke-width="2"/>`});
+  s+=`<line x1="${x0}" y1="${hh}" x2="${x0+cw*N}" y2="${hh}" stroke="#adb5bd" stroke-width="2"/>`;
+  A.forEach((c,i)=>{if(c===' ')return;s+=`<text x="${X(i)}" y="${yA}" font-size="34" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${hc===i?'#e03131':'#212529'}">${c}</text>`;
+    if(strike[i])s+=`<line ${news.strike[i]&&!still?'class="psl" pathLength="1" style="animation-delay:.2s"':''} x1="${X(i)-16}" y1="${yA+14}" x2="${X(i)+16}" y2="${yA-14}" stroke="#e03131" stroke-width="4"/>`});
+  B.forEach((c,i)=>{if(c===' ')return;s+=`<text x="${X(i)}" y="${yB}" font-size="34" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${hc===i?'#e03131':'#212529'}">${c}</text>`});
+  s+=`<text x="${x0-30}" y="${yB}" font-size="32" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#343a40">${op==='+'?'＋':'－'}</text>`;
+  s+=`<line x1="${x0-50}" y1="${yL}" x2="${x0+cw*N-6}" y2="${yL}" stroke="#343a40" stroke-width="3"/>`;
+  top.forEach((t,i)=>{if(t==null)return;const nw=!still&&(news.top[i]||news.fly[i]);
+    if(news.fly[i]&&!still)s+=`<text class="psf" style="--dx:${cw}px;--dy:${yR-yC}px;opacity:.2;animation-delay:1.4s" x="${X(i)}" y="${yC}" font-size="24" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#e03131">${t}</text>`;
+    else s+=`<text ${nw?D(news.top[i]===2?1.8:1):''} x="${X(i)}" y="${yC}" font-size="24" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#e03131">${t}</text>`});
+  res.forEach((t,i)=>{if(t==null)return;const nw=!still&&news.res[i];s+=`<text ${nw?D(news.res[i]===2?1.2:news.res[i]===3?2.8:.4):''} x="${X(i)}" y="${yR}" font-size="34" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${k>L||still?'#2b8a3e':'#1864ab'}">${t}</text>`});
+  return `<svg viewBox="0 0 ${W} ${H}" class="ag" style="width:100%;height:100%">${s}</svg>`}
+/* 兩種方法並排 */
+function twoWay(left,lt,right,rt){const still=x=>x.replace(/class="ps[nlf]"/g,'');
+  return `<div style="display:flex;width:100%;height:100%;gap:3%;align-items:stretch">${[[left,lt,'#1864ab'],[right,rt,'#2b8a3e']].map(([f,t,c])=>`<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column"><div style="text-align:center;font-weight:900;color:${c};font-size:calc(var(--u,8px)*1.5);white-space:nowrap;line-height:1.3">${t}</div><div style="flex:1 1 0;min-height:0">${still(f)}</div></div>`).join('')}</div>`}
 /* 往上數：stops＝[88,90,100,345]，k＝已經跳了幾次 */
 function upFig(stops,k){const n=stops.length,W=640,H=230,y=170,xs=[60,190,330,580].slice(0,n);let s=PS_CSS;
   s+=`<line x1="30" y1="${y}" x2="${W-20}" y2="${y}" stroke="#343a40" stroke-width="3"/><path d="M${W-20} ${y-8}L${W-6} ${y}L${W-20} ${y+8}Z" fill="#343a40"/>`;
@@ -4662,13 +4693,21 @@ v2:{f:S=>{
   S.prob('全票891元，孩童票446元，共要付多少元？');S.stage(psFig(891,446,-1));
   lsRun(S,[{t:'全票891元，孩童票446元，共要付多少元？',on:(r,eq)=>{S.stage(psFig(891,446,-1));eq('')}},
     {t:'兩種票合起來，用加法：891加446。',on:(r,eq)=>{S.stage(psFig(891,446,-1));eq('891＋446')}},
+    {t:'這一題，我們用兩種方法來算。第一種，是美國小學常用的「拆開加」。',gap:1600,on:(r,eq)=>{S.stage(psFig(891,446,-1));eq('方法一：美國小學的「拆開加」')}},
     P('先寫成直式，個位對齊個位。',0,'個位對齊個位',4200),
     P('先加百位：800加400，等於1200。',1,'百位：800＋400＝1200'),
     P('再加十位：90加40，等於130。',2,'十位：90＋40＝130'),
     P('再加個位：1加6，等於7。',3,'個位：1＋6＝7'),
     P('最後把三行合起來：1200加130加7，等於1337。',4,'1200＋130＋7＝<b>1337</b>',3800),
     {t:'答：共要付1337元。',on:(r,eq)=>eq('答：1337元')},
-    K0('v_ps')],()=>S.ready());
+    K0('v_ps'),
+    {t:'第二種，是我們課本用的直式：從個位先算，滿10就要「進位」。用同一題再算一次。',gap:2000,on:(r,eq)=>{S.stage(stdFig(891,446,'+',0));eq('方法二：課本的直式')}},
+    {t:'先算個位：1加6，等於7，在個位寫7。',gap:2400,on:(r,eq)=>{S.stage(stdFig(891,446,'+',1));eq('個位：1＋6＝7')}},
+    {t:'再算十位：9加4，等於13。13個十，就是1個百和3個十。十位寫3，在百位的上面寫一個小小的1，這就叫做「進位」。',gap:3200,on:(r,eq)=>{S.stage(stdFig(891,446,'+',2));eq('十位：9＋4＝13，寫3，進位1')}},
+    {t:'再算百位：8加4，再加上進位的1，等於13。13個百，就是1個千和3個百。百位寫3，千位寫1。',gap:3000,on:(r,eq)=>{S.stage(stdFig(891,446,'+',3));eq('百位：8＋4＋1＝13，寫3，千位寫1')}},
+    {t:'答案也是1337，和拆開加一樣。',gap:1600,on:(r,eq)=>{S.stage(stdFig(891,446,'+',4));eq('891＋446＝<b>1337</b>')}},
+    {t:'兩種方法比一比：拆開加，每一位分開寫，不用記進位，比較好懂；課本的直式，從個位算，寫起來比較短。',gap:2200,on:(r,eq)=>{S.stage(twoWay(psFig(891,446,4),'美國小學：拆開加',stdFig(891,446,'+',4,1),'課本：直式'));eq('兩種方法，答案一樣')}},
+    {t:'兩種方法的答案一定一樣。小朋友可以兩種都試試看，看看哪一種比較適合你。',gap:1800,on:(r,eq)=>eq('選一個適合你的方法')}],()=>S.ready());
 }},
 v3:{q:true,f:S=>{
   S.prob('網路賣出626張門票，現場賣出4374張，共賣出幾張？（626＋4374）');S.stage(colVert(626,4374,'+'));
@@ -4679,13 +4718,20 @@ v4:{f:S=>{
   S.prob('彥辰帶了345元，鑰匙圈花了88元，還剩多少元？');S.stage(upFig(ST,0));
   lsRun(S,[{t:'彥辰帶了345元，鑰匙圈花了88元，還剩多少元？',on:(r,eq)=>eq('')},
     {t:'花掉，用減法：345減88。',on:(r,eq)=>eq('345－88')},
-    U('用「往上數」：從88開始，一跳一跳數到345，看看一共跳了多少。',0,'從88數到345'),
+    {t:'這一題，我們也用兩種方法來算。第一種，是美國小學常用的「往上數」。',gap:1600,on:(r,eq)=>{S.stage(upFig(ST,0));eq('方法一：美國小學的「往上數」')}},
+    U('從88開始，一跳一跳數到345，看看一共跳了多少。',0,'從88數到345'),
     U('88加2，是90。',1,'88＋2＝90'),
     U('90加10，是100。',2,'90＋10＝100'),
     U('100加245，是345。',3,'100＋245＝345'),
     {t:'把跳的加起來：2加10加245，等於257。',gap:1800,on:(r,eq)=>eq('2＋10＋245＝<b>257</b>')},
     {t:'答：還剩257元。',on:(r,eq)=>eq('345－88＝<b>257</b>')},
-    K0('v_up')],()=>S.ready());
+    K0('v_up'),
+    {t:'第二種，是我們課本用的直式：從個位開始減，不夠減就要「退位」。',gap:2000,on:(r,eq)=>{S.stage(stdFig(345,88,'-',0));eq('方法二：課本的直式')}},
+    {t:'個位：5減8，不夠減。向十位借1個十，1個十是10個一。10加5是15，15減8，等於7。十位的4被借走1，剩下3。',gap:3600,on:(r,eq)=>{S.stage(stdFig(345,88,'-',1));eq('個位：15－8＝7，十位4→3')}},
+    {t:'十位：3減8，又不夠減。向百位借1個百，1個百是10個十。10加3是13，13減8，等於5。百位的3被借走1，剩下2。',gap:3600,on:(r,eq)=>{S.stage(stdFig(345,88,'-',2));eq('十位：13－8＝5，百位3→2')}},
+    {t:'百位：2減0，等於2。答案是257，和往上數一樣。',gap:2400,on:(r,eq)=>{S.stage(stdFig(345,88,'-',3));eq('百位：2－0＝2')}},
+    {t:'兩種方法比一比：往上數，只要會加法就算得出來，比較好想；課本的直式，要退位，寫起來比較短。',gap:2200,on:(r,eq)=>{S.stage(twoWay(upFig(ST,3),'美國小學：往上數',stdFig(345,88,'-',4,1),'課本：直式'));eq('兩種方法，答案一樣')}},
+    {t:'算完以後，可以用加法檢查：257加88，等於345，答案是對的。小朋友可以兩種都試試看，看看哪一種比較適合你。',gap:1800,on:(r,eq)=>eq('檢查：257＋88＝345 ✔')}],()=>S.ready());
 }},
 v5:{q:true,f:S=>{
   S.prob('思妤有500元，買了247元的拼圖，還剩多少元？（500－247）');S.stage(colVert(500,247,'-'));
