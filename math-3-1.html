@@ -4591,7 +4591,7 @@ function pvGrid(rows,o){o=o||{};const hi=[].concat(o.hi==null?[]:o.hi),cw=74,hh=
     r.cells.forEach((c,i)=>{if(c==='')return;const big=String(c).length>2;s+=`<text x="${x0+i*cw+cw/2}" y="${cy}" font-size="${big?22:30}" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${r.red&&r.red.includes(i)?'#e03131':(r.bold?'#1864ab':'#212529')}">${c}</text>`});
     if(r.cls==='new')s=s;y+=rh});
   return `<svg viewBox="0 0 ${W} ${H}" class="ag" style="width:100%;height:100%">${s}</svg>`}
-const PV=(t,rows,hi,e)=>({t,gap:1600,on:(r,eq)=>{S_.stage(pvGrid(rows,{hi}));try{SFX.tap()}catch(x){}if(e)eq(e)}});
+const PV=(t,rows,hi,e,pb)=>({t,gap:1600,on:(r,eq)=>{if(pb)S_.prob(pb);S_.stage(pvGrid(rows,{hi}));try{SFX.tap()}catch(x){}if(e)eq(e)}});
 
 /* ===== 2026-12：換一換——10個合成1個、飛到左邊一位，一步一步看得到 ===== */
 const XC={k:'#9775fa',h:'#ff922b',t:'#fcc419',o:'#4dabf7'};
@@ -4688,7 +4688,7 @@ w4:{q:true,f:S=>{
     PV('個位7，讀七。4067讀作四千零六十七。',[A4([3])],[3],'4067：<b>四千零六十七</b>'),
     PV('再看7060：千位7讀七千，百位0讀零，十位6讀六十。',[B7([0,1,2])],[0,1,2],'七千零六十'),
     PV('個位的0在最後面，不用讀。7060讀作七千零六十。',[B7([3])],[3],'7060：<b>七千零六十</b>'),
-    PV('反過來，「五千二百七十四」寫成數字：千位5、百位2、十位7、個位4，就是5274。',[{lab:'五千二百七十四',cells:['5','2','7','4'],bold:1}],[0,1,2,3],'五千二百七十四＝5274'),
+    PV('反過來，「五千二百七十四」寫成數字：千位5、百位2、十位7、個位4，就是5274。',[{lab:'五千二百七十四',cells:['5','2','7','4'],bold:1}],[0,1,2,3],'五千二百七十四＝5274','「五千二百七十四」寫成數字是多少？'),
     K0('u_read')],()=>lsWait(S,'「七千八百三十一」寫成數字是多少？',['7831','78031','7813'],'七千、八百、三十、一。','對！寫成7831。',PVF([{lab:'七千八百三十一',cells:['?','?','?','?']}],[]),PVF([{lab:'寫成數字',cells:['7','8','3','1'],bold:1}],[0,1,2,3])));
 }},
 w5:{f:S=>{
@@ -4732,7 +4732,7 @@ w8:{q:true,f:S=>{
     {t:'所以第3格是450。',on:(r,eq)=>{fillBv(r,3,450);eq('150＋150＋150＝<b>450</b>')}},
     {t:'青蛙停在8，往右跳6格。',gap:900,on:(r,eq)=>{S.prob('青蛙停在8，往右跳6格，會到哪一個數字？');S.stage(nlFig({a:0,st:1,n:16,from:8,em:'🐸',hops:[[8,14]]}));eq('從8，往右6格')}},
     {t:'一格一格數：1、2、3、4、5、6，到了14。往右變大，用加法：8加6，等於14。',gap:3000,on:(r,eq)=>{hopGo(lstg(),0,6);eq('8＋6＝<b>14</b>')}},
-    {t:'往左跳就是變小，用減法：青蛙從14往左跳6格，回到8，14減6等於8。',gap:3000,on:(r,eq)=>{S.stage(nlFig({a:0,st:1,n:16,from:14,em:'🐸',hops:[[14,8]]}));hopGo(lstg(),0,6);eq('14－6＝8　往右＋，往左－')}},
+    {t:'往左跳就是變小，用減法：青蛙從14往左跳6格，回到8，14減6等於8。',gap:3000,on:(r,eq)=>{S.prob('青蛙停在14，往左跳6格，會到哪一個數字？');S.stage(nlFig({a:0,st:1,n:16,from:14,em:'🐸',hops:[[14,8]]}));hopGo(lstg(),0,6);eq('14－6＝8　往右＋，往左－')}},
     K0('u_nl')],()=>lsWait(S,'從11往左移6格，到哪裡？',['5','17','6'],'往左變小，用減法：11－6。','對！11減6等於5。',{f:nlFig({a:0,st:1,n:16,from:11,em:'🐸',hops:[[11,5]]})},{f:nlFig({a:0,st:1,n:16,from:11,em:'🐸',hops:[[11,5]]}),go:()=>hopGo(lstg(),0,6)}));
 }},
 w9:{q:true,f:S=>{
