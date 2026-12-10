@@ -4599,6 +4599,8 @@ const PV=(t,rows,hi,e,pb)=>({t,gap:1600,on:(r,eq)=>{if(pb)S_.prob(pb);S_.stage(p
 Object.keys(LES_SET).filter(k=>/^lv/.test(k)).forEach(k=>delete LES_SET[k]);
 Object.assign(KEYS,{
   v_place:'數字在哪一位，就代表幾個千、幾個百、幾個十、幾個一',
+  v_ps:'拆開加：百位加百位、十位加十位、個位加個位，最後合起來',
+  v_up:'往上數：從小的數一跳一跳數到大的數，跳了多少，就是相差多少',
   v_align:'直式：個位對齊個位，從個位開始算',
   v_carry:'加法：滿10個，換成1個大一級，往前進位',
   v_borrow:'減法：不夠減，向前一位借1，換成10',
@@ -4606,6 +4608,39 @@ Object.assign(KEYS,{
   v_check:'減法算完，把答案加回去驗算',
   v_bar:'線段圖：求全部用加法，求一部分用減法',
   v_est:'估一估：想成接近的整百、整千'});
+/* ===== 2026-12：拆開加（直式）、往上數（數線）——每一步慢慢出現 ===== */
+const PS_CSS=`<style>.psn{opacity:0;animation:psIn .7s ease-out forwards}.psl{stroke-dasharray:1;stroke-dashoffset:1;animation:psDraw 1.4s ease-in-out forwards}
+@keyframes psIn{from{opacity:0}to{opacity:1}}@keyframes psDraw{to{stroke-dashoffset:0}}</style>`;
+/* a＋b 拆開加：k＝已經出現幾行（0：只有題目；1：百；2：十；3：個；4：合起來） */
+function psFig(a,b,k){const cw=78,x0=150,hh=38,rh=42,N=4,col=['千位','百位','十位','個位'];
+  const A=String(a).padStart(4,' '),B=String(b).padStart(4,' ');
+  const parts=[[1,Math.floor(a/100)*100,Math.floor(b/100)*100],[2,Math.floor(a/10)%10*10,Math.floor(b/10)%10*10],[3,a%10,b%10]];
+  const H=hh+2*rh+8+3*rh+8+rh+8,W=x0+cw*N+200;
+  const hc=k>=1&&k<=3?parts[k-1][0]:null,newC=(i)=>`class="psn" style="animation-delay:${(.3+i*.5).toFixed(1)}s"`;
+  let s=PS_CSS+`<rect x="${x0}" y="2" width="${cw*N}" height="${H-6}" rx="10" fill="#fff" stroke="#adb5bd" stroke-width="2"/>`;
+  if(hc!=null)s+=`<rect x="${x0+hc*cw+2}" y="4" width="${cw-4}" height="${H-10}" rx="8" fill="#fff3b0"/>`;
+  col.forEach((t,i)=>{s+=`<text x="${x0+i*cw+cw/2}" y="26" font-size="20" font-weight="900" text-anchor="middle" fill="#495057">${t}</text>`;if(i)s+=`<line x1="${x0+i*cw}" y1="4" x2="${x0+i*cw}" y2="${H-6}" stroke="#dee2e6" stroke-width="2"/>`});
+  s+=`<line x1="${x0}" y1="${hh}" x2="${x0+cw*N}" y2="${hh}" stroke="#adb5bd" stroke-width="2"/>`;
+  const dig=(str,y,color,anim,base)=>{let t='';let j=0;[...str].forEach((c,i)=>{if(c===' ')return;const red=hc===i&&!anim;t+=`<text ${anim?newC(base+j):''} x="${x0+i*cw+cw/2}" y="${y}" font-size="34" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${red?'#e03131':color}">${c}</text>`;j++});return t};
+  let y=hh+rh/2;const first=k===0;
+  s+=dig(A,y,'#212529',first,0);y+=rh;
+  s+=`<text ${first?newC(3):''} x="${x0-24}" y="${y}" font-size="32" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#343a40">＋</text>`+dig(B,y,'#212529',first,4);
+  s+=`<line ${first?newC(7):''} x1="${x0-44}" y1="${y+rh/2+5}" x2="${x0+cw*N-6}" y2="${y+rh/2+5}" stroke="#343a40" stroke-width="3"/>`;y+=rh+8;
+  for(let r=0;r<Math.min(k,3);r++){const [c,pa,pb]=parts[r],v=pa+pb,isNew=r===k-1&&k<=3,str=String(v).padStart(4,' ');
+    s+=dig(str,y,isNew?'#c2255c':'#1864ab',isNew,0);
+    s+=`<text ${isNew?newC(String(v).length):''} x="${x0+cw*N+14}" y="${y}" font-size="26" font-weight="900" dominant-baseline="central" fill="#868e96">← ${pa}＋${pb}</text>`;y+=rh}
+  if(k>=4){s+=`<line class="psn" x1="${x0-44}" y1="${y-rh/2+7}" x2="${x0+cw*N-6}" y2="${y-rh/2+7}" stroke="#343a40" stroke-width="3"/>`;y+=8;
+    s+=`<text class="psn" style="animation-delay:.3s" x="${x0-50}" y="${y}" font-size="22" font-weight="900" text-anchor="end" dominant-baseline="central" fill="#868e96">合起來</text>`+dig(String(a+b).padStart(4,' '),y,'#2b8a3e',true,1);
+    s+=`<text class="psn" style="animation-delay:2.4s" x="${x0+cw*N+14}" y="${y}" font-size="24" font-weight="900" dominant-baseline="central" fill="#2b8a3e">← 三行加起來</text>`}
+  return `<svg viewBox="0 0 ${W} ${H}" class="ag" style="width:100%;height:100%">${s}</svg>`}
+/* 往上數：stops＝[88,90,100,345]，k＝已經跳了幾次 */
+function upFig(stops,k){const n=stops.length,W=640,H=230,y=170,xs=[60,190,330,580].slice(0,n);let s=PS_CSS;
+  s+=`<line x1="30" y1="${y}" x2="${W-20}" y2="${y}" stroke="#343a40" stroke-width="3"/><path d="M${W-20} ${y-8}L${W-6} ${y}L${W-20} ${y+8}Z" fill="#343a40"/>`;
+  stops.forEach((v,i)=>{if(i>k)return;const nw=i===k&&k>0;s+=`<g ${nw?'class="psn" style="animation-delay:1.5s"':''}><line x1="${xs[i]}" y1="${y-10}" x2="${xs[i]}" y2="${y+10}" stroke="#343a40" stroke-width="3"/><text x="${xs[i]}" y="${y+34}" font-size="26" font-weight="900" text-anchor="middle" fill="${i===0?'#1864ab':i===n-1?'#e03131':'#212529'}">${v}</text></g>`});
+  for(let i=1;i<=k;i++){const x1=xs[i-1],x2=xs[i],mx=(x1+x2)/2,top=y-60-(x2-x1)*.12,nw=i===k,d=stops[i]-stops[i-1];
+    s+=`<path ${nw?'class="psl" pathLength="1"':''} d="M${x1} ${y-6} Q${mx} ${top-30} ${x2-4} ${y-8}" fill="none" stroke="#e8590c" stroke-width="4"/>`;
+    s+=`<g ${nw?'class="psn" style="animation-delay:1.3s"':''}><rect x="${mx-38}" y="${top-38}" width="76" height="34" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="${mx}" y="${top-20}" font-size="22" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#d9480f">＋${d}</text></g>`}
+  return `<svg viewBox="0 0 ${W} ${H}" class="ag" style="width:100%;height:100%">${s}</svg>`}
 const lsC=(S,a,b,op)=>colSteps(a,b,op).map(x=>({t:x.t,gap:1100,on:()=>x.on&&x.on(lstg(),S.eq)}));
 Object.assign(LSTEP,{
 v1:{q:true,f:S=>{
@@ -4623,32 +4658,38 @@ v1:{q:true,f:S=>{
     K0('v_place')],()=>lsWait(S,'5326的百位是3，代表多少？',['300','3','30'],'百位的3，是3個百。','對！3個百，就是300。',PVF([{lab:'5326',cells:['5','3','2','6']}],[]),PVF([{lab:'5326',cells:['5','3','2','6'],red:[1]},{line:1},{lab:'百位3',cells:['','3','0','0'],bold:1}],[1])));
 }},
 v2:{f:S=>{
-  S.prob('全票891元，孩童票446元，共要付多少元？（891＋446）');S.stage(numBlk([[891,'891'],[446,'446']]));
-  lsRun(S,[{t:'把891和446用積木排好，一樣的積木放在一起數。',on:(r,eq)=>eq('891＋446')},
-    {t:'一：1個加6個，是7個一。',on:(r,eq)=>{colGlow(r,0);eq('一：1＋6＝7')}},
-    {t:'十：9個加4個，是13個十。10個十換成1個百，剩下3個十。',on:(r,eq)=>{colGlow(r,1);eq('十：9＋4＝13，10個十→1個百，剩3個十')}},
-    {t:'百：8個加4個，再加換來的1個，是13個百。10個百換成1個千，剩下3個百。',on:(r,eq)=>{colGlow(r,2);eq('百：8＋4＋1＝13，10個百→1個千，剩3個百')}},
-    {t:'所以是1個千、3個百、3個十、7個一，就是1337元。',on:(r,eq)=>eq('891＋446＝<b>1337</b>')},
-    {t:'再用直式算一次。',gap:900,on:()=>S.stage(colVert(891,446,'+'))},...lsC(S,891,446,'+').slice(1),
-    K0('v_carry')],()=>S.ready());
+  const P=(t,k,e,gap)=>({t,gap:gap||2600,on:(r,eq)=>{S.stage(psFig(891,446,k));if(e)eq(e)}});
+  S.prob('全票891元，孩童票446元，共要付多少元？');S.stage(numBlk([[891,'891'],[446,'446']]));
+  lsRun(S,[{t:'全票891元，孩童票446元，共要付多少元？',on:(r,eq)=>eq('')},
+    {t:'兩種票合起來，用加法：891加446。',on:(r,eq)=>eq('891＋446')},
+    P('先寫成直式，個位對齊個位。',0,'個位對齊個位',4200),
+    P('先加百位：800加400，等於1200。',1,'百位：800＋400＝1200'),
+    P('再加十位：90加40，等於130。',2,'十位：90＋40＝130'),
+    P('再加個位：1加6，等於7。',3,'個位：1＋6＝7'),
+    P('最後把三行合起來：1200加130加7，等於1337。',4,'1200＋130＋7＝<b>1337</b>',3800),
+    {t:'答：共要付1337元。',on:(r,eq)=>eq('答：1337元')},
+    K0('v_ps')],()=>S.ready());
 }},
 v3:{q:true,f:S=>{
   S.prob('網路賣出626張門票，現場賣出4374張，共賣出幾張？（626＋4374）');S.stage(colVert(626,4374,'+'));
-  lsRun(S,[...lsC(S,626,4374,'+'),K0('v_align')],()=>lsWait(S,'寫2926＋75的直式，75的5要對齊哪一位？',['2926的個位6','2926的千位2','2926的十位2'],'個位對齊個位。','對！個位對齊個位。'));
+  lsRun(S,[...lsC(S,626,4374,'+'),K0('v_align'),K0('v_carry')],()=>lsWait(S,'寫2926＋75的直式，75的5要對齊哪一位？',['2926的個位6','2926的千位2','2926的十位2'],'個位對齊個位。','對！個位對齊個位。'));
 }},
 v4:{f:S=>{
-  S.prob('彥辰帶了345元，鑰匙圈花了88元，還剩多少元？（345－88）');S.stage(numBlk([[345,'345']]));
-  lsRun(S,[{t:'345是3個百、4個十、5個一，要拿走88。',on:(r,eq)=>eq('345－88')},
-    {t:'一：5個一不夠拿走8個。把1個十換成10個一，變成15個一，十剩下3個。',on:(r,eq)=>{colGlow(r,0);colGlow(r,1);eq('1個十→10個一：5＋10＝15')}},
-    {t:'15個一拿走8個，剩7個一。',on:(r,eq)=>eq('15－8＝7')},
-    {t:'十：3個十不夠拿走8個。把1個百換成10個十，變成13個十，百剩下2個。',on:(r,eq)=>{colGlow(r,2);eq('1個百→10個十：3＋10＝13')}},
-    {t:'13個十拿走8個，剩5個十。百位還有2個百。答案是257。',on:(r,eq)=>eq('13－8＝5；345－88＝<b>257</b>')},
-    {t:'用直式寫一次。',gap:900,on:()=>S.stage(colVert(345,88,'-'))},...lsC(S,345,88,'-').slice(1),
-    K0('v_borrow')],()=>S.ready());
+  const ST=[88,90,100,345],U=(t,k,e)=>({t,gap:3000,on:(r,eq)=>{S.stage(upFig(ST,k));if(e)eq(e)}});
+  S.prob('彥辰帶了345元，鑰匙圈花了88元，還剩多少元？');S.stage(upFig(ST,0));
+  lsRun(S,[{t:'彥辰帶了345元，鑰匙圈花了88元，還剩多少元？',on:(r,eq)=>eq('')},
+    {t:'花掉，用減法：345減88。',on:(r,eq)=>eq('345－88')},
+    U('用「往上數」：從88開始，一跳一跳數到345，看看一共跳了多少。',0,'從88數到345'),
+    U('88加2，是90。',1,'88＋2＝90'),
+    U('90加10，是100。',2,'90＋10＝100'),
+    U('100加245，是345。',3,'100＋245＝345'),
+    {t:'把跳的加起來：2加10加245，等於257。',gap:1800,on:(r,eq)=>eq('2＋10＋245＝<b>257</b>')},
+    {t:'答：還剩257元。',on:(r,eq)=>eq('345－88＝<b>257</b>')},
+    K0('v_up')],()=>S.ready());
 }},
 v5:{q:true,f:S=>{
   S.prob('思妤有500元，買了247元的拼圖，還剩多少元？（500－247）');S.stage(colVert(500,247,'-'));
-  lsRun(S,[...lsC(S,500,247,'-'),K0('v_zero'),
+  lsRun(S,[...lsC(S,500,247,'-'),K0('v_borrow'),K0('v_zero'),
     {t:'還有一個好方法：往上數。從247數到250，加3；250數到300，加50；300數到500，加200。',gap:1200,on:(r,eq)=>eq('247→250→300→500')},
     {t:'3加50加200，等於253，和直式一樣！',on:(r,eq)=>eq('3＋50＋200＝253')}],()=>lsWait(S,'600減215，十位的0不夠借，要先向哪一位借？',['百位','個位','千位'],'十位是0，要再往前一位借。','對！向百位借，百位6變成5，十位變成9，個位變成10。'));
 }},
