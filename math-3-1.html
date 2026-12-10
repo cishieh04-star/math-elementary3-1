@@ -4577,6 +4577,21 @@ function bscGo(r){const tok=(window.__bTok=(window.__bTok||0)+1);
       v.querySelectorAll('.mrg').forEach(e=>{if(!e.closest('.seqi')||1){const to=e.getAttribute('data-to');if(to&&v.querySelector('.late2'))e.style.fill=to}})},t1);
     later(()=>{if(tok!==window.__bTok)return;v.querySelectorAll('.late2').forEach(e=>e.style.opacity='1');if(v.querySelector('.late2')){try{SFX.swap()}catch(e){}}},t1+900)},60)}
 const BSAY=(t,step,e)=>({t,gap:3400,on:(r,eq)=>{S_.stage(bsc(step));bscGo(lstg());if(e)eq(e)}});
+
+/* ===== 2026-12：定位板＋直式，一步一步加上去 ===== */
+function pvGrid(rows,o){o=o||{};const hi=[].concat(o.hi==null?[]:o.hi),cw=74,x0=96,hh=40,rh=44;let y=hh,body='';
+  const nRow=rows.length,H=hh+rows.reduce((a,r)=>a+(r.line?10:rh),0)+8,W=x0+cw*4+10;
+  let s=`<rect x="${x0}" y="2" width="${cw*4}" height="${H-6}" rx="10" fill="#fff" stroke="#adb5bd" stroke-width="2"/>`;
+  hi.forEach(c=>s+=`<rect x="${x0+c*cw+2}" y="4" width="${cw-4}" height="${H-10}" rx="8" fill="#fff3b0"/>`);
+  ['千位','百位','十位','個位'].forEach((t,i)=>{s+=`<text x="${x0+i*cw+cw/2}" y="26" font-size="19" font-weight="900" text-anchor="middle" fill="#495057">${t}</text>`;if(i)s+=`<line x1="${x0+i*cw}" y1="4" x2="${x0+i*cw}" y2="${H-6}" stroke="#dee2e6" stroke-width="2"/>`});
+  s+=`<line x1="${x0}" y1="${hh}" x2="${x0+cw*4}" y2="${hh}" stroke="#adb5bd" stroke-width="2"/>`;
+  rows.forEach(r=>{if(r.line){s+=`<line x1="${x0-40}" y1="${y+5}" x2="${x0+cw*4-6}" y2="${y+5}" stroke="#343a40" stroke-width="3"/>`;y+=10;return}
+    const cy=y+rh/2;if(r.lab)s+=`<text x="${x0-(r.op?40:8)}" y="${cy}" font-size="15" font-weight="900" text-anchor="end" dominant-baseline="central" fill="#868e96">${r.lab}</text>`;
+    if(r.op)s+=`<text x="${x0-18}" y="${cy}" font-size="26" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#343a40">${r.op}</text>`;
+    r.cells.forEach((c,i)=>{if(c==='')return;const big=String(c).length>2;s+=`<text x="${x0+i*cw+cw/2}" y="${cy}" font-size="${big?22:30}" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${r.red&&r.red.includes(i)?'#e03131':(r.bold?'#1864ab':'#212529')}">${c}</text>`});
+    if(r.cls==='new')s=s;y+=rh});
+  return `<svg viewBox="0 0 ${W} ${H}" class="ag" style="width:100%;height:100%">${s}</svg>`}
+const PV=(t,rows,hi,e)=>({t,gap:1600,on:(r,eq)=>{S_.stage(pvGrid(rows,{hi}));try{SFX.tap()}catch(x){}if(e)eq(e)}});
 /* ================= 名師教室：10000以內的數（從「千百十一」開始） ================= */
 Object.keys(LES_SET).filter(k=>/^lv/.test(k)).forEach(k=>delete LES_SET[k]);
 Object.assign(KEYS,{
@@ -4606,23 +4621,26 @@ w1:{q:true,f:S=>{
     K0('u_ten')],()=>lsWait(S,'10個100是多少？',['1000','100','10000'],'10個100換成1個1000。','對！10個100是1000。'));
 }},
 w2:{q:true,f:S=>{
-  S.prob('4235是幾個千、幾個百、幾個十、幾個一？');S.stage(pvBoard([[4235,'4235']]));
-  lsRun(S,[{t:'把4235放進定位板，從右邊開始：個位、十位、百位、千位。',on:(r,eq)=>eq('千位｜百位｜十位｜個位')},
-    {t:'千位是4，有4個千，就是4000。',on:(r,eq)=>{pvGlow(r,3);eq('千位4＝4000')}},
-    {t:'百位是2，有2個百，就是200。',on:(r,eq)=>{pvGlow(r,2);eq('百位2＝200')}},
-    {t:'十位是3，有3個十，就是30。個位是5，有5個一，就是5。',on:(r,eq)=>{pvGlow(r,1);pvGlow(r,0);eq('十位3＝30，個位5＝5')}},
-    {t:'也可以寫成「展開式」：4235等於4000加200加30加5。',on:(r,eq)=>eq('4235＝4000＋200＋30＋5')},
+  window.S_=S;const R0={lab:'4235',cells:['4','2','3','5']},A=[R0,{line:1}],r4={lab:'千位4',cells:['4','0','0','0']},r2={lab:'百位2',op:'＋',cells:['','2','0','0']},r3={lab:'十位3',op:'＋',cells:['','','3','0']},r5={lab:'個位5',op:'＋',cells:['','','','5']};
+  S.prob('4235是幾個千、幾個百、幾個十、幾個一？');S.stage(pvGrid([R0]));
+  lsRun(S,[PV('把4235放進定位板，從右邊開始：個位、十位、百位、千位。',[R0],[],'千位｜百位｜十位｜個位'),
+    PV('千位是4，有4個千，就是4000。',[...A,r4],[0],'千位4＝4000'),
+    PV('百位是2，有2個百，就是200。',[...A,r4,r2],[1],'百位2＝200'),
+    PV('十位是3，有3個十，就是30。',[...A,r4,r2,r3],[2],'十位3＝30'),
+    PV('個位是5，有5個一，就是5。',[...A,r4,r2,r3,r5],[3],'個位5＝5'),
+    PV('用直式加起來：4000加200加30加5，等於4235。這叫做「展開式」。',[...A,r4,r2,r3,r5,{line:1},{lab:'合起來',cells:['4','2','3','5'],bold:1}],[],'4235＝4000＋200＋30＋5'),
     K0('u_place')],()=>lsWait(S,'7374中，左邊的7表示多少？',['7000','7','70'],'左邊的7在千位。','對！千位的7是7個千，就是7000。'));
 }},
 w3:{f:S=>{
-  S.prob('2個千、12個百、9個十和19個一，合起來是多少？');S.stage(pvBoard([[3309,'合起來']]));
-  lsRun(S,[{t:'百、一都超過10個，要先換一換。',on:(r,eq)=>eq('2個千、12個百、9個十、19個一')},
-    {t:'19個一：10個一換成1個十，還剩9個一。',on:(r,eq)=>eq('19個一＝1個十＋9個一')},
-    {t:'十：原來9個十，加上換來的1個十，變成10個十，又換成1個百，十剩下0個。',on:(r,eq)=>eq('9個十＋1個十＝10個十＝1個百')},
-    {t:'12個百：10個百換成1個千，還剩2個百；再加上換來的1個百，是3個百。',on:(r,eq)=>eq('12個百＝1個千＋2個百；2＋1＝3個百')},
-    {t:'千：2個千加上換來的1個千，是3個千。',on:(r,eq)=>eq('2個千＋1個千＝3個千')},
-    {t:'所以是3個千、3個百、0個十、9個一，就是3309。',on:(r,eq)=>{pvGlow(r,3);eq('<b>3309</b>')}},
-    {t:'也可以直接加：2000加1200加90加19，等於3309。',on:(r,eq)=>eq('2000＋1200＋90＋19＝3309')},
+  window.S_=S;const C=(c,red,bold)=>[{lab:'個數',cells:c,red,bold}];
+  S.prob('2個千、12個百、9個十和19個一，合起來是多少？');S.stage(pvGrid(C(['2','12','9','19'],[1,3])));
+  lsRun(S,[PV('先把它們放進定位板：千位2個，百位12個，十位9個，個位19個。百和一都超過10個，要先換一換。',C(['2','12','9','19'],[1,3]),[1,3],'2個千、12個百、9個十、19個一'),
+    PV('19個一：10個一換成1個十，還剩9個一。換來的1個十，送到十位。',C(['2','12','9＋1','9'],[2,3]),[3,2],'19個一＝1個十＋9個一'),
+    PV('十：原來9個十，加上換來的1個十，變成10個十，又換成1個百，十剩下0個。換來的1個百，送到百位。',C(['2','12＋1','0','9'],[1,2]),[2,1],'9個十＋1個十＝10個十＝1個百'),
+    PV('12個百：10個百換成1個千，還剩2個百；再加上換來的1個百，是3個百。換來的1個千，送到千位。',C(['2＋1','3','0','9'],[0,1]),[1,0],'12個百＝1個千＋2個百；2＋1＝3個百'),
+    PV('千：2個千加上換來的1個千，是3個千。',C(['3','3','0','9'],[0]),[0],'2個千＋1個千＝3個千'),
+    PV('所以是3個千、3個百、0個十、9個一，就是3309。',C(['3','3','0','9'],[],1),[],'<b>3309</b>'),
+    PV('也可以用直式直接加：2000加1200加90加19，等於3309。',[{lab:'2個千',cells:['2','0','0','0']},{lab:'12個百',op:'＋',cells:['1','2','0','0']},{lab:'9個十',op:'＋',cells:['','','9','0']},{lab:'19個一',op:'＋',cells:['','','1','9']},{line:1},{lab:'合起來',cells:['3','3','0','9'],bold:1}],[],'2000＋1200＋90＋19＝3309'),
     K0('u_trade')],()=>S.ready());
 }},
 w4:{q:true,f:S=>{
