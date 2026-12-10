@@ -4592,6 +4592,37 @@ function pvGrid(rows,o){o=o||{};const hi=[].concat(o.hi==null?[]:o.hi),cw=74,x0=
     if(r.cls==='new')s=s;y+=rh});
   return `<svg viewBox="0 0 ${W} ${H}" class="ag" style="width:100%;height:100%">${s}</svg>`}
 const PV=(t,rows,hi,e)=>({t,gap:1600,on:(r,eq)=>{S_.stage(pvGrid(rows,{hi}));try{SFX.tap()}catch(x){}if(e)eq(e)}});
+
+/* ===== 2026-12：換一換——10個合成1個、飛到左邊一位，一步一步看得到 ===== */
+const XC={k:'#9775fa',h:'#ff922b',t:'#fcc419',o:'#4dabf7'};
+function xSlot(col,k){const X=70+col*124,Y=56;
+  if(col===0)return {x:X+8+(k%3)*36,y:Y+Math.floor(k/3)*38,w:32,h:32,f:XC.k};
+  if(col===1)return {x:X+6+(k%5)*22,y:Y+Math.floor(k/5)*24,w:20,h:20,f:XC.h};
+  if(col===2)return {x:X+4+(k%10)*11,y:Y+Math.floor(k/10)*70,w:9,h:64,f:XC.t};
+  return {x:X+12+(k%5)*20,y:Y+Math.floor(k/5)*20,w:17,h:17,f:XC.o}}
+function xScene(cnt,o){o=o||{};const W=70+124*4+6,H=300;let s='';
+  ['千位','百位','十位','個位'].forEach((t,i)=>{const X=70+i*124;const hi=(o.hi||[]).includes(i);
+    s+=`<rect x="${X}" y="4" width="118" height="${H-8}" rx="10" fill="${hi?'#fff3b0':'#fff'}" stroke="#adb5bd" stroke-width="2"/>`;
+    s+=`<text x="${X+59}" y="28" font-size="19" font-weight="900" text-anchor="middle" fill="#495057">${t}</text>`});
+  cnt.forEach((n,col)=>{for(let k=0;k<n;k++){const p=xSlot(col,k),g=o.from===col&&k<10;
+    s+=`<g class="${g?'xg':''}" style="transition:opacity .5s"><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="2" fill="${p.f}" stroke="#343a40" stroke-width="1"/>`;
+    if(o.from===col){const tx=p.x+p.w/2,ty=col===2?p.y-7:p.y+p.h/2;s+=`<text x="${tx}" y="${ty}" font-size="${col===2?9:10}" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${col===2?'#495057':'#fff'}">${k+1}</text>`}
+    s+='</g>'}});
+  if(o.from!=null){const a=xSlot(o.from,0),b=xSlot(o.from,9),x1=Math.min(a.x,b.x)-4,y1=a.y-4,x2=Math.max(a.x+a.w,b.x+b.w)+4,y2=b.y+b.h+4;
+    s+=`<rect class="xbox" x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" rx="6" fill="none" stroke="#e03131" stroke-width="3" stroke-dasharray="7 4" style="opacity:0;transition:opacity .4s"/>`;
+    s+=`<text class="xbox" x="${(x1+x2)/2}" y="${y1-(o.from===2?16:7)}" font-size="14" font-weight="900" text-anchor="middle" fill="#e03131" style="opacity:0;transition:opacity .4s">10個</text>`;
+    const to=o.from-1,t=xSlot(to,cnt[to]),sx=(x1+x2)/2-t.w/2,sy=(y1+y2)/2-t.h/2;
+    s+=`<rect class="xn" x="${sx}" y="${sy}" width="${t.w}" height="${t.h}" rx="2" fill="${t.f}" stroke="#e03131" stroke-width="3" data-dx="${t.x-sx}" data-dy="${t.y-sy}" style="opacity:0;transition:opacity .5s,transform 1.4s ease-in-out"/>`}
+  (o.lab||cnt.map(String)).forEach((t,col)=>{const X=70+col*124;s+=`<text class="xl" data-col="${col}" x="${X+59}" y="${H-24}" font-size="${String(t).length>3?22:28}" font-weight="900" text-anchor="middle" fill="${(o.red||[]).includes(col)?'#e03131':(o.bold?'#1864ab':'#212529')}">${t}</text>`});
+  s+=`<text x="34" y="${H-24}" font-size="15" font-weight="900" text-anchor="middle" fill="#868e96">個數</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="ag" style="width:100%;height:100%">${s}</svg>`}
+function xGo(r,after){const tok=(window.__xTok=(window.__xTok||0)+1);
+  later(()=>{if(tok!==window.__xTok)return;const v=r.querySelector('svg');if(!v)return;
+    later(()=>{if(tok!==window.__xTok)return;v.querySelectorAll('.xbox').forEach(e=>e.style.opacity='1');try{SFX.tap()}catch(e){}},300);
+    later(()=>{if(tok!==window.__xTok)return;v.querySelectorAll('.xg').forEach(e=>e.style.opacity='0');const n=v.querySelector('.xn');if(n)n.style.opacity='1';try{SFX.swap()}catch(e){}},1500);
+    later(()=>{if(tok!==window.__xTok)return;v.querySelectorAll('.xbox').forEach(e=>e.style.opacity='0');const n=v.querySelector('.xn');if(n)n.style.transform=`translate(${n.dataset.dx}px,${n.dataset.dy}px)`},2300);
+    later(()=>{if(tok!==window.__xTok)return;(after||[]).forEach(([col,t])=>{const e=v.querySelector('.xl[data-col="'+col+'"]');if(e){e.textContent=t;e.setAttribute('fill','#e03131')}});try{SFX.tap()}catch(e){}},3900)},60)}
+const XS=(t,cnt,o,after,e)=>({t,gap:after?4600:1600,on:(r,eq)=>{S_.stage(xScene(cnt,o));if(after)xGo(lstg(),after);if(e)eq(e)}});
 /* ================= 名師教室：10000以內的數（從「千百十一」開始） ================= */
 Object.keys(LES_SET).filter(k=>/^lv/.test(k)).forEach(k=>delete LES_SET[k]);
 Object.assign(KEYS,{
@@ -4639,12 +4670,12 @@ w2:{q:true,f:S=>{
 w3:{f:S=>{
   window.S_=S;const C=(c,red,bold)=>[{lab:'個數',cells:c,red,bold}];
   S.prob('2個千、12個百、9個十和19個一，合起來是多少？');S.stage(pvGrid(C(['2','12','9','19'],[1,3])));
-  lsRun(S,[PV('先把它們放進定位板：千位2個，百位12個，十位9個，個位19個。百和一都超過10個，要先換一換。',C(['2','12','9','19'],[1,3]),[1,3],'2個千、12個百、9個十、19個一'),
-    PV('19個一：10個一換成1個十，還剩9個一。換來的1個十，送到十位。',C(['2','12','9＋1','9'],[2,3]),[3,2],'19個一＝1個十＋9個一'),
-    PV('十：原來9個十，加上換來的1個十，變成10個十，又換成1個百，十剩下0個。換來的1個百，送到百位。',C(['2','12＋1','0','9'],[1,2]),[2,1],'9個十＋1個十＝10個十＝1個百'),
-    PV('12個百：10個百換成1個千，還剩2個百；再加上換來的1個百，是3個百。換來的1個千，送到千位。',C(['2＋1','3','0','9'],[0,1]),[1,0],'12個百＝1個千＋2個百；2＋1＝3個百'),
-    PV('千：2個千加上換來的1個千，是3個千。',C(['3','3','0','9'],[0]),[0],'2個千＋1個千＝3個千'),
-    PV('所以是3個千、3個百、0個十、9個一，就是3309。',C(['3','3','0','9'],[],1),[],'<b>3309</b>'),
+  lsRun(S,[XS('先把它們放進定位板：千位2個，百位12個，十位9個，個位19個。百和一都超過10個，要先換一換。',[2,12,9,19],{red:[1,3],hi:[1,3]},null,'2個千、12個百、9個十、19個一'),
+    XS('19個一：先圈出10個一，10個一黏成1條十，送到十位。個位還剩9個一。',[2,12,9,19],{from:3,hi:[3,2]},[[3,'9'],[2,'9＋1']],'19個一＝1個十＋9個一'),
+    XS('十位：原來9個十，加上送來的1個十，變成10個十。圈出10個十，黏成1片百，送到百位。十位剩下0個。',[2,12,10,9],{from:2,hi:[2,1],lab:['2','12','10','9']},[[2,'0'],[1,'12＋1']],'9個十＋1個十＝10個十＝1個百'),
+    XS('百位：原來12個百，加上送來的1個百，是13個百。圈出10個百，疊成1個千，送到千位。百位還剩3個百。',[2,13,0,9],{from:1,hi:[1,0],lab:['2','13','0','9']},[[1,'3'],[0,'2＋1']],'12個百＋1個百＝13個百＝1個千＋3個百'),
+    XS('千位：原來2個千，加上送來的1個千，是3個千。',[3,3,0,9],{hi:[0],red:[0]},null,'2個千＋1個千＝3個千'),
+    XS('所以是3個千、3個百、0個十、9個一，就是3309。',[3,3,0,9],{bold:1},null,'<b>3309</b>'),
     PV('也可以用直式直接加：2000加1200加90加19，等於3309。',[{lab:'2個千',cells:['2','0','0','0']},{lab:'12個百',op:'＋',cells:['1','2','0','0']},{lab:'9個十',op:'＋',cells:['','','9','0']},{lab:'19個一',op:'＋',cells:['','','1','9']},{line:1},{lab:'合起來',cells:['3','3','0','9'],bold:1}],[],'2000＋1200＋90＋19＝3309'),
     K0('u_trade')],()=>S.ready());
 }},
