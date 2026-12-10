@@ -3057,14 +3057,19 @@ function coinGo(r,ms){const sv=r&&r.querySelector&&(r.matches&&r.matches('svg.co
 /* ---- 拆開來乘（面積模型） ---- */
 function partsOf(a){const D=dg(a),P=[];for(let i=D.length-1;i>=0;i--)if(D[i])P.push(D[i]*Math.pow(10,i));return P}
 function areaFig(a,b){
-  const P=partsOf(a),cols=['#ffd8a8','#ffe066','#d0ebff'],H=Math.min(120,40+b*12),y=50;let ws=P.map(p=>Math.max(52,230*p/a));const sc=Math.min(1,240/ws.reduce((x,y)=>x+y,0));ws=ws.map(w=>w*sc);
-  let s='',x=50;P.forEach((p,k)=>{const w=ws[k],c=cols[(dg(a).length-String(p).length+3)%3];s+=`<rect class="ap ap${k}" x="${f1(x)}" y="${y}" width="${f1(w)}" height="${H}" fill="${['#ffd8a8','#ffe066','#d0ebff'][String(p).length-1]}" stroke="${CC.ink}" stroke-width="2.5"/>`+cfLab(x+w/2,y-10,String(p),{fs:17})+`<g class="hid pp${k}">${cfLab(x+w/2,y+H/2+6,p*b+'',{fs:p*b>=1000?14:17,col:CC.red})}</g>`;x+=w});
-  s+=cfLab(36,y+H/2+6,String(b),{fs:18,a:'end'})+`<g class="hid sum">${cfLab(50+(x-50)/2,y+H+32,P.map(p=>p*b).join('＋')+'＝'+a*b,{fs:17,col:CC.red})}</g>`;
-  return cfSvg(Math.max(300,x+20),y+H+46,s,'area');
+  const P=partsOf(a),H=Math.min(120,40+b*12),y=50,rows=b<=9?b:1,rh=H/rows;let ws=P.map(p=>Math.max(52,230*p/a));const sc=Math.min(1,240/ws.reduce((x,y)=>x+y,0));ws=ws.map(w=>w*sc);
+  let s='',x=50;P.forEach((p,k)=>{const w=ws[k];s+=`<rect class="ap ap${k}" x="${f1(x)}" y="${y}" width="${f1(w)}" height="${H}" fill="${['#ffd8a8','#ffe066','#d0ebff'][String(p).length-1]}" stroke="${CC.ink}" stroke-width="2.5"/>`+cfLab(x+w/2,y-10,String(p),{fs:17});
+    for(let i=1;i<rows;i++)s+=`<line x1="${f1(x)}" y1="${f1(y+i*rh)}" x2="${f1(x+w)}" y2="${f1(y+i*rh)}" stroke="${CC.ink}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+    if(rows>1)for(let i=0;i<rows;i++)s+=`<g class="hid rw rw${k}" style="transition-delay:${(i*.6).toFixed(1)}s">${cfLab(x+w/2,y+i*rh+rh/2+5,String(p),{fs:Math.min(15,rh*.62),col:'#495057'})}</g>`;
+    s+=`<g class="hid pp${k}" style="transition-delay:${(rows>1?rows*.6+.2:0).toFixed(1)}s">${cfLab(x+w/2,y+H+20,p*b+'',{fs:p*b>=1000?14:17,col:CC.red})}</g>`;x+=w});
+  if(rows>1)for(let i=0;i<rows;i++)s+=cfLab(40,y+i*rh+rh/2+5,`第${i+1}行`,{fs:Math.min(11,rh*.5),a:'end',col:'#868e96'});
+  else s+=cfLab(36,y+H/2+6,String(b),{fs:18,a:'end'});
+  s+=cfLab(18,y+H/2+6,rows>1?'':'',{fs:1})+`<g class="hid sum">${cfLab(50+(x-50)/2,y+H+46,P.map(p=>p*b).join('＋')+'＝'+a*b,{fs:17,col:CC.red})}</g>`;
+  return cfSvg(Math.max(300,x+20),y+H+60,s,'area');
 }
 function areaLines(a,b){const P=partsOf(a);if(P.length<2)return [{t:`${a}×${b}＝${a*b}。`,on:(r,eq)=>{cfShow(r,'.pp0');cfShow(r,'.sum');eq(`${a}×${b}＝${a*b}`)}}];
   return [{t:`把${a}拆開，變成${P.join('和')}，像長方形切成${P.length}塊。`,on:r=>cfGlow(r,'.ap')}]
-  .concat(P.map((p,k)=>({t:`${p}乘以${b}，是${p*b}。`,on:(r,eq)=>{cfGlow(r,'.ap'+k);cfShow(r,'.pp'+k);eq(`${p}×${b}＝${p*b}`)}})))
+  .concat(P.map((p,k)=>({t:`${p}乘以${b}：${b}行，每一行都是${p}，就是${b}個${p}，是${p*b}。`,gap:Math.max(1300,b*600+900),on:(r,eq)=>{cfGlow(r,'.ap'+k);cfShow(r,'.rw'+k);cfShow(r,'.pp'+k);eq(`${b}個${p}：${p}×${b}＝${p*b}`)}})))
   .concat([{t:`合起來：${P.map(p=>p*b).join('加')}，等於${a*b}。`,on:(r,eq)=>{cfShow(r,'.sum');eq(`${P.map(p=>p*b).join('＋')}＝${a*b}`)}}])}
 /* ---- 直式：一位一位乘，滿十進位 ---- */
 function vertFig(a,b,o){
@@ -3094,7 +3099,8 @@ function ppFig(a,b,k,still){const P=partsOf(a).slice().reverse(),N=Math.max(Stri
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%">${s}</svg>`}
 /* 長方形（左）＋直式（右）；k：0 只有拆開，1 個位，2 十位…，P.length+1 合起來 */
 function mulFig(a,b,k){const P=partsOf(a),n=P.length;let ar=areaFig(a,b);
-  for(let j=0;j<Math.min(k,n);j++)ar=ar.replace(`class="hid pp${n-1-j}"`,`class="pp${n-1-j}"`);if(k>n)ar=ar.replace('class="hid sum"','class="sum"');
+  for(let j=0;j<Math.min(k,n);j++){const ix=n-1-j,nw=j===k-1;ar=ar.replace(new RegExp(`class="hid (rw rw${ix}|pp${ix})" style="transition-delay:([0-9.]+)s"`,'g'),(m,c,d)=>nw?`class="psn ${c}" style="animation-delay:${d}s"`:`class="${c}"`)}
+  if(k>n)ar=ar.replace('class="hid sum"','class="psn sum"');ar=PS_CSS+ar;
   return `<div style="display:flex;width:100%;height:100%;gap:2%;align-items:center"><div style="flex:1 1 46%;height:100%;min-width:0">${ar}</div><div style="flex:1 1 54%;height:100%;min-width:0">${ppFig(a,b,k)}</div></div>`}
 const lsWait=(S,say,opts,hint,ok,fq,fa)=>{const ans=String(ok).replace(/^對！/,'');
   lsRun(S,[{t:'考考你！'+say,gap:2300,on:(r,eq)=>{try{S.prob('考考你：'+say)}catch(x){}if(fq){S.stage(fq.f);if(fq.go)fq.go()}}},
