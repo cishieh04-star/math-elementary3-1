@@ -4598,6 +4598,25 @@ Object.assign(KEYS,{
   m_sub:'毫米不夠減，借1公分＝10毫米',
   m_bench:'選單位：先想一想實際有多長'});
 const ls2=(S,a,b,op)=>{const L=cmSteps(a,b,op);return L.map(x=>({t:x.t,gap:1100,on:(r,eq)=>x.on&&x.on(lstg(),S.eq)}))};
+/* ===== 2026-12：定位板直式（共用） ===== */
+function pvG(rows,o){o=o||{};const heads=o.heads||['千位','百位','十位','個位'],N=heads.length,hi=[].concat(o.hi==null?[]:o.hi),cw=o.cw||74,hh=40,rh=44,dot=o.dot,x0=Math.max(70,...rows.map(r=>r.lab?String(r.lab).length*16+(r.op?52:18):0));let y=hh;
+  const H=hh+rows.reduce((a,r)=>a+(r.line?10:rh),0)+8,W=x0+cw*N+10;
+  let s=`<rect x="${x0}" y="2" width="${cw*N}" height="${H-6}" rx="10" fill="#fff" stroke="#adb5bd" stroke-width="2"/>`;
+  hi.forEach(c=>s+=`<rect x="${x0+c*cw+2}" y="4" width="${cw-4}" height="${H-10}" rx="8" fill="#fff3b0"/>`);
+  heads.forEach((t,i)=>{s+=`<text x="${x0+i*cw+cw/2}" y="26" font-size="${t.length>2?16:19}" font-weight="900" text-anchor="middle" fill="#495057">${t}</text>`;if(i)s+=`<line x1="${x0+i*cw}" y1="4" x2="${x0+i*cw}" y2="${H-6}" stroke="#dee2e6" stroke-width="2"/>`});
+  s+=`<line x1="${x0}" y1="${hh}" x2="${x0+cw*N}" y2="${hh}" stroke="#adb5bd" stroke-width="2"/>`;
+  rows.forEach(r=>{if(r.line){s+=`<line x1="${x0-40}" y1="${y+5}" x2="${x0+cw*N-6}" y2="${y+5}" stroke="#343a40" stroke-width="3"/>`;y+=10;return}
+    const cy=y+rh/2;if(r.lab)s+=`<text x="${x0-(r.op?40:8)}" y="${cy}" font-size="15" font-weight="900" text-anchor="end" dominant-baseline="central" fill="#868e96">${r.lab}</text>`;
+    if(r.op)s+=`<text x="${x0-18}" y="${cy}" font-size="26" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#343a40">${r.op}</text>`;
+    r.cells.forEach((c,i)=>{if(c==='')return;s+=`<text x="${x0+i*cw+cw/2}" y="${cy}" font-size="${String(c).length>2?22:30}" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${r.red&&r.red.includes(i)?'#e03131':(r.bold?'#1864ab':'#212529')}">${c}</text>`});
+    if(dot!=null&&r.cells.some(c=>c!==''))s+=`<circle cx="${x0+dot*cw}" cy="${cy+12}" r="4" fill="#212529"/>`;
+    y+=rh});
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%">${s}</svg>`}
+const lsWait=(S,say,opts,hint,ok,fq,fa)=>{const ans=String(ok).replace(/^對！/,'');
+  lsRun(S,[{t:'考考你！'+say,gap:2300,on:(r,eq)=>{try{S.prob('考考你：'+say)}catch(x){}if(fq){S.stage(fq.f);if(fq.go)fq.go()}}},
+    {t:hint,on:(r,eq)=>{if(fa){S.stage(fa.f);if(fa.go)fa.go()}eq(hint)}},
+    {t:ans,on:(r,eq)=>eq('答：'+ans)}],()=>S.ready())};
+const PG=(rows,hi,heads)=>pvG(rows,{hi,heads:heads||['十位','個位'],cw:90});
 Object.assign(LSTEP,{
 p1:{q:true,f:S=>{
   S.prob('尺上一小格的長，是多少？');S.stage(rulerFig(0,{max:3,hl:[0,1]}));
@@ -4606,10 +4625,7 @@ p1:{q:true,f:S=>{
     {t:'一小格的長，叫做1毫米。毫米的英文，寫成mm。',on:(r,eq)=>eq('1小格＝1毫米（mm）')},
     {t:'1毫米很短很短，大約是一張厚紙板的厚度。',on:(r,eq)=>eq('1毫米很短')},
     {t:'看紅色變長，有4小格，就是4毫米。',gap:1200,on:(r,eq)=>{S.stage(rulerFig(0,{max:3,hl:[0,4]}));eq('4小格＝4毫米')}},
-    K0('m_one')],()=>{
-    S.say('考考你！');
-    const Q=S.q({say:'尺上9小格的長，是幾毫米？',opts:['9毫米','9公分','90毫米'],hint:'一小格是1毫米。',good(){S.sp([{t:'對！9小格就是9毫米。'}],()=>S.ready())}});
-    S.wait(()=>Q.read(),300)});
+    K0('m_one')],()=>lsWait(S,'尺上9小格的長，是幾毫米？',['9毫米','9公分','90毫米'],'一小格是1毫米。','對！9小格就是9毫米。'));
 }},
 p2:{q:true,f:S=>{
   S.prob('1公分是幾毫米？5公分是幾毫米？');S.stage(rulerFig(10,{max:3,col:'#ffd43b',name:'1公分'}));
@@ -4618,10 +4634,7 @@ p2:{q:true,f:S=>{
     {t:'就像10個一，合起來是1個十；10個1毫米，合起來是1公分。',on:(r,eq)=>eq('10個1毫米＝1公分')},
     {t:'5公分呢？藍色一大格是10毫米，數一數，有5大格。',gap:2800,on:(r,eq)=>{S.stage(rulerFig(50,{max:6,col:'#ffd43b',name:'5公分'}));later(()=>grpGo(lstg(),450),200);eq('5公分：5個10毫米')}},
     {t:'5個10毫米：5乘以10，等於50毫米。',on:(r,eq)=>eq('5×10＝50（毫米）')},
-    K0('m_ten')],()=>{
-    S.say('考考你！');
-    const Q=S.q({say:'3公分是幾毫米？',opts:['30毫米','3毫米','300毫米'],hint:'1公分是10毫米。',good(){S.sp([{t:'對！3個10毫米，3乘以10等於30毫米。'}],()=>S.ready())}});
-    S.wait(()=>Q.read(),300)});
+    K0('m_ten')],()=>lsWait(S,'3公分是幾毫米？',['30毫米','3毫米','300毫米'],'1公分是10毫米。','對！3個10毫米，3乘以10等於30毫米。'));
 }},
 p3:{q:true,f:S=>{
   S.prob('量量看，橡皮擦有多長？');S.stage(rulerFig(45,{name:'橡皮擦',emoji:'🧽',grow:1,col:'#ffc9c9'}));
@@ -4632,41 +4645,33 @@ p3:{q:true,f:S=>{
     {t:'4公分是40毫米，加5毫米，也可以說是45毫米。',on:(r,eq)=>eq('40＋5＝45（毫米）')},
     {t:'如果沒有對齊0呢？這條緞帶從2公分量到6公分5毫米。',gap:1300,on:(r,eq)=>{S.stage(rulerFig(45,{start:20,name:'緞帶',col:'#b197fc'}));eq('從2公分開始量')}},
     {t:'用結束的地方減開始的地方：65毫米減20毫米，等於45毫米。也可以一格一格數。',gap:2400,on:(r,eq)=>{grpGo(lstg(),450);eq('65－20＝45（毫米）')}},
-    K0('m_read')],()=>{
-    S.say('考考你！');
-    const Q=S.q({say:'鉛筆從0量到11公分又5小格，鉛筆長多少？',opts:['11公分5毫米','115公分','11公分'],hint:'先數公分，再數小格。',good(){S.sp([{t:'對！11公分5毫米，也就是115毫米。'}],()=>S.ready())}});
-    S.wait(()=>Q.read(),300)});
+    K0('m_read')],()=>lsWait(S,'鉛筆從0量到11公分又5小格，鉛筆長多少？',['11公分5毫米','115公分','11公分'],'先數公分，再數小格。','對！11公分5毫米，也就是115毫米。'));
 }},
 p4:{q:true,f:S=>{
   S.prob('4公分3毫米是幾毫米？62毫米是幾公分幾毫米？');S.stage(rulerFig(43,{max:6,col:'#8ce99a',name:'4公分3毫米'}));
   lsRun(S,[...toMM(43).map(x=>Object.assign({gap:1300},x,{on:(r,eq)=>x.on(lstg(),S.eq)})),
+    {t:'寫成直式：4公分是4個10毫米，十位寫4；3毫米，個位寫3。合起來是43毫米。',gap:1500,on:(r,eq)=>{S.stage(PG([{lab:'4公分',cells:['4','0']},{lab:'3毫米',op:'＋',cells:['','3']},{line:1},{lab:'合起來',cells:['4','3'],bold:1}],[0,1]));eq('40＋3＝43（毫米）')}},
     {t:'反過來，62毫米是幾公分幾毫米？',gap:1200,on:(r,eq)=>{S.stage(rulerFig(62,{max:8,col:'#ffd43b',name:'62毫米'}));eq('62毫米＝？公分？毫米')}},
     ...toCM(62).map(x=>Object.assign({gap:1300},x,{on:(r,eq)=>x.on(lstg(),S.eq)})),
-    {t:'大的數也一樣：234毫米，裡面有23個10，就是23公分4毫米。不是2公分34毫米喔！',gap:1300,on:(r,eq)=>{S.stage(splitFig(234));cfShow(lstg(),'.sp');eq('234毫米＝23公分4毫米')}},
-    K0('m_conv')],()=>{
-    S.say('考考你！');
-    const Q=S.q({say:'7公分4毫米是幾毫米？',opts:['74毫米','704毫米','11毫米'],hint:'7公分是70毫米。',good(){S.sp([{t:'對！70加4等於74毫米。'}],()=>S.ready())}});
-    S.wait(()=>Q.read(),300)});
+    {t:'62寫進定位板：十位是6，6個10毫米，就是6公分；個位是2，就是2毫米。',gap:1500,on:(r,eq)=>{S.stage(PG([{lab:'62毫米',cells:['6','2']},{line:1},{lab:'6個十',cells:['6','0'],red:[0]},{lab:'2個一',op:'＋',cells:['','2']}],[0]));eq('6個10毫米＝6公分，2毫米')}},
+    {t:'大的數也一樣：234毫米寫進定位板，百位是2，十位是3，個位是4。',gap:1500,on:(r,eq)=>{S.stage(PG([{lab:'234毫米',cells:['2','3','4']}],[],['百位','十位','個位']));eq('234毫米')}},
+    {t:'百位和十位合起來看，是23個十。23個10毫米，就是23公分。',gap:1500,on:(r,eq)=>{S.stage(PG([{lab:'234毫米',cells:['2','3','4']},{line:1},{lab:'23個十',cells:['2','3','0'],red:[0,1]}],[0,1],['百位','十位','個位']));eq('23個10毫米＝23公分')}},
+    {t:'個位的4，就是4毫米。所以234毫米是23公分4毫米，不是2公分34毫米喔！',gap:1500,on:(r,eq)=>{S.stage(PG([{lab:'234毫米',cells:['2','3','4']},{line:1},{lab:'23個十',cells:['2','3','0']},{lab:'4個一',op:'＋',cells:['','','4'],red:[2]}],[2],['百位','十位','個位']));eq('234毫米＝23公分4毫米')}},
+    K0('m_conv')],()=>lsWait(S,'7公分4毫米是幾毫米？',['74毫米','704毫米','11毫米'],'7公分是70毫米。','對！70加4等於74毫米。',{f:PG([{lab:'7公分',cells:['?','?']},{lab:'4毫米',op:'＋',cells:['','?']}],[])},{f:PG([{lab:'7公分',cells:['7','0']},{lab:'4毫米',op:'＋',cells:['','4']},{line:1},{lab:'合起來',cells:['7','4'],bold:1}],[0,1])}));
 }},
 p5:{q:true,f:S=>{
   S.prob('53毫米和3公分5毫米，哪一個比較長？');S.stage(cmpFig([['甲',53,'53毫米'],['乙',35,'3公分5毫米']]));
   lsRun(S,[{t:'單位不一樣，不能只看數字。先都換成毫米。',on:(r,eq)=>eq('先換成一樣的單位')},
     {t:'3公分5毫米，是30加5，等於35毫米。',on:(r,eq)=>{cfShow(r,'.m');eq('3公分5毫米＝35毫米')}},
     {t:'53毫米比35毫米長，所以53毫米比較長。',on:(r,eq)=>eq('53＞35 → 53毫米 ＞ 3公分5毫米')},
-    K0('m_cmp')],()=>{
-    S.say('考考你！');
-    const Q=S.q({say:'7公分和70毫米，哪一個比較長？',opts:['一樣長','7公分','70毫米'],hint:'7公分是幾毫米？',good(){S.sp([{t:'對！7公分就是70毫米，一樣長。'}],()=>S.ready())}});
-    S.wait(()=>Q.read(),300)});
+    K0('m_cmp')],()=>lsWait(S,'7公分和70毫米，哪一個比較長？',['一樣長','7公分','70毫米'],'7公分是幾毫米？','對！7公分就是70毫米，一樣長。'));
 }},
 p6:{q:true,f:S=>{
   S.prob('一粒米的長大約是6（　），要填毫米、公分，還是公尺？');S.stage(unitFig('🍚','一粒米大約長6（　）'));
   lsRun(S,[{t:'先記住身邊的長度：十元硬幣大約厚2毫米，指甲大約寬1公分，一大步大約1公尺。',on:(r,eq)=>{cfShow(r,'.bm');eq('2毫米：硬幣厚｜1公分：指甲寬｜1公尺：一大步')}},
     {t:'一粒米很小，比指甲還小，所以是6毫米。',on:(r,eq)=>eq('一粒米：6毫米')},
     {t:'數學課本的長大約26公分；課本的厚度大約6毫米。',gap:1200,on:(r,eq)=>{S.stage(unitFig('📘','課本長26公分，厚6毫米'));eq('長：公分｜厚：毫米')}},
-    K0('m_bench')],()=>{
-    S.say('考考你！');
-    const Q=S.q({say:'手機的厚度大約是8（　），要填什麼？',opts:['毫米','公分','公尺'],hint:'手機很薄。',good(){S.sp([{t:'對！手機大約8毫米厚。'}],()=>S.ready())}});
-    S.wait(()=>Q.read(),300)});
+    K0('m_bench')],()=>lsWait(S,'手機的厚度大約是8（　），要填什麼？',['毫米','公分','公尺'],'手機很薄。','對！手機大約8毫米厚。'));
 }},
 p7:{f:S=>{
   S.prob('6公分4毫米＋18毫米＝？');S.stage(cmVert(64,18,'+'));
