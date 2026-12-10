@@ -3078,6 +3078,30 @@ function vertFig(a,b,o){
   if(o.wrong!=null){const W=String(o.wrong);s=s.replace(/<g class="(hid )?r r\d+">[\s\S]*?<\/g>/g,'');for(let i=0;i<W.length;i++)s+=cfLab(X(i),194,W[W.length-1-i],{fs:32,col:CC.red})}
   return cfSvg(300,214,s,'vert');
 }
+
+/* ===== 2026-12：美國小學的「拆開乘」：長方形＋直式，一行一行慢慢出現 ===== */
+const PS_CSS=`<style>.psn{opacity:0;animation:psIn .7s ease-out forwards}@keyframes psIn{from{opacity:0}to{opacity:1}}</style>`;
+function ppFig(a,b,k,still){const P=partsOf(a).slice().reverse(),N=Math.max(String(a*b).length,String(a).length,2),H0=['千位','百位','十位','個位'].slice(4-N),cw=72,x0=60,hh=36,rh=40,X=i=>x0+i*cw+cw/2;
+  const H=hh+2*rh+8+P.length*rh+8+rh+8,W=x0+cw*N+170,an=i=>still?'':`class="psn" style="animation-delay:${(.3+i*.5).toFixed(1)}s"`;
+  let s=PS_CSS+`<rect x="${x0}" y="2" width="${cw*N}" height="${H-6}" rx="10" fill="#fff" stroke="#adb5bd" stroke-width="2"/>`;
+  H0.forEach((t,i)=>{s+=`<text x="${X(i)}" y="25" font-size="19" font-weight="900" text-anchor="middle" fill="#495057">${t}</text>`;if(i)s+=`<line x1="${x0+i*cw}" y1="4" x2="${x0+i*cw}" y2="${H-6}" stroke="#dee2e6" stroke-width="2"/>`});
+  s+=`<line x1="${x0}" y1="${hh}" x2="${x0+cw*N}" y2="${hh}" stroke="#adb5bd" stroke-width="2"/>`;
+  const row=(str,y,col,anim)=>{let t='',j=0;String(str).padStart(N,' ').split('').forEach((c,i)=>{if(c===' ')return;t+=`<text ${anim?an(j):''} x="${X(i)}" y="${y}" font-size="32" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${col}">${c}</text>`;j++});return t};
+  let y=hh+rh/2;s+=row(a,y,'#212529');y+=rh;s+=`<text x="${x0-26}" y="${y}" font-size="30" font-weight="900" text-anchor="middle" dominant-baseline="central">×</text>`+row(b,y,'#212529');
+  s+=`<line x1="${x0-44}" y1="${y+rh/2+4}" x2="${x0+cw*N-6}" y2="${y+rh/2+4}" stroke="#343a40" stroke-width="3"/>`;y+=rh+8;
+  P.forEach((p,i)=>{if(i>=k)return;const nw=i===k-1&&!still;s+=row(p*b,y,nw?'#c2255c':'#1864ab',nw)+`<text ${nw?an(3):''} x="${x0+cw*N+12}" y="${y}" font-size="22" font-weight="900" dominant-baseline="central" fill="#868e96">← ${p}×${b}</text>`;y+=rh});
+  if(k>P.length){s+=`<line ${still?'':an(0)} x1="${x0-44}" y1="${y-rh/2+6}" x2="${x0+cw*N-6}" y2="${y-rh/2+6}" stroke="#343a40" stroke-width="3"/>`;y+=8;s+=row(a*b,y,'#2b8a3e',!still)+`<text ${still?'':an(3)} x="${x0+cw*N+12}" y="${y}" font-size="22" font-weight="900" dominant-baseline="central" fill="#2b8a3e">← 加起來</text>`}
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%">${s}</svg>`}
+/* 長方形（左）＋直式（右）；k：0 只有拆開，1 個位，2 十位…，P.length+1 合起來 */
+function mulFig(a,b,k){const P=partsOf(a),n=P.length;let ar=areaFig(a,b);
+  for(let j=0;j<Math.min(k,n);j++)ar=ar.replace(`class="hid pp${n-1-j}"`,`class="pp${n-1-j}"`);if(k>n)ar=ar.replace('class="hid sum"','class="sum"');
+  return `<div style="display:flex;width:100%;height:100%;gap:2%;align-items:center"><div style="flex:1 1 46%;height:100%;min-width:0">${ar}</div><div style="flex:1 1 54%;height:100%;min-width:0">${ppFig(a,b,k)}</div></div>`}
+const lsWait=(S,say,opts,hint,ok,fq,fa)=>{const ans=String(ok).replace(/^對！/,'');
+  lsRun(S,[{t:'考考你！'+say,gap:2300,on:(r,eq)=>{try{S.prob('考考你：'+say)}catch(x){}if(fq){S.stage(fq.f);if(fq.go)fq.go()}}},
+    {t:hint,on:(r,eq)=>eq(hint)},
+    {t:ans,on:(r,eq)=>{if(fa){S.stage(fa.f);if(fa.go)fa.go()}eq('答：'+ans)}}],()=>S.ready())};
+function twoWayM(a,b){const st=x=>x.replace(/class="psn"[^>]*?style="[^"]*"/g,'');
+  return `<div style="display:flex;width:100%;height:100%;gap:3%"><div style="flex:1;min-width:0;display:flex;flex-direction:column"><div style="text-align:center;font-weight:900;color:#1864ab;font-size:calc(var(--u,8px)*1.4)">美國小學：拆開乘</div><div style="flex:1;min-height:0">${ppFig(a,b,9,1)}</div></div><div style="flex:1;min-width:0;display:flex;flex-direction:column"><div style="text-align:center;font-weight:900;color:#2b8a3e;font-size:calc(var(--u,8px)*1.4)">課本：直式</div><div style="flex:1;min-height:0">${vertFig(a,b,{done:1}).replace(/<g class="hid c c1">/,'<g class="c c1">').replace('>0</text>','>'+Math.floor((a%10)*b/10)+'</text>')}</div></div></div>`}
 function vertSteps(a,b){
   const D=dg(a),n=D.length,L=[];let c=0;
   L.push({t:`把${a}和${b}的個位對齊，寫成直式，從個位開始乘。`,on:(r,eq)=>eq(`${a}×${b}`)});
@@ -4692,21 +4716,30 @@ qx3:{f:S=>{
     {t:'十元硬幣：每份有4個，有2份，所以4乘以2，是8個十元，就是80元。',on:(r,eq)=>{cfGlow(r,'.cT');eq('4個十元×2＝8個十元＝80')}},
     {t:'一元硬幣：每份有3個，有2份，所以3乘以2，是6個一元，就是6元。',on:(r,eq)=>{cfGlow(r,'.cU');eq('3個一元×2＝6')}},
     {t:'80元加6元，等於86元。',on:(r,eq)=>eq('80＋6＝86')},
-    {t:'把它畫成長方形，就是「拆開來乘」。',gap:1200,on:()=>S.stage(areaFig(43,2))},
+    {t:'把它畫成長方形，就是「拆開來乘」，這是美國小學常用的方法。',gap:1400,on:()=>S.stage(areaFig(43,2))},
     ...areaLines(43,2).map(x=>Object.assign({gap:1100},x)),
     K0('x_split')],()=>S.ready());
 }},
 qx4:{q:true,f:S=>{
-  S.prob('一串烤肉賣36元，老闆賣出4串，可以收到多少元？（36×4）');S.stage(vertFig(36,4));
-  lsRun(S,vertSteps(36,4).map(x=>Object.assign({gap:1300},x)).concat([K0('x_vert'),K0('x_carry','')]),()=>{
-    S.say('考考你！');
-    const Q=S.q({say:'個位算出來是24，個位要寫幾？',opts:['寫4，進位2','寫2，進位4','寫24'],hint:'24是2個十和4個一。',good(){S.sp([{t:'對！個位寫4，2個十進位到十位。'}],()=>S.ready())}});
-    S.wait(()=>Q.read(),300)});
+  S.prob('一串烤肉賣36元，老闆賣出4串，可以收到多少元？');S.stage(mulFig(36,4,0));
+  const M=(t,k,e,gap)=>({t,gap:gap||2600,on:(r,eq)=>{S.stage(mulFig(36,4,k));if(e)eq(e)}});
+  lsRun(S,[{t:'一串烤肉賣36元，老闆賣出4串，可以收到多少元？',on:(r,eq)=>eq('')},
+    {t:'4串，就是4個36元，用乘法：36乘以4。',on:(r,eq)=>eq('4個36 → 36×4')},
+    M('這一題，我們用兩種方法來算。第一種，是美國小學常用的「拆開乘」。',0,'方法一：美國小學的「拆開乘」',1800),
+    M('先把36拆開：36就是30和6，像長方形切成兩塊。',0,'36＝30＋6',2200),
+    M('先算個位：6乘以4，等於24。',1,'6×4＝24'),
+    M('再算十位：30乘以4。因為是4個30，3乘以4等於12，所以30乘以4等於120。',2,'30×4＝120',3200),
+    M('最後合起來：120加24，等於144。',3,'120＋24＝<b>144</b>',3400),
+    {t:'第二種，是我們課本用的直式，也是從個位算，但是要「進位」。',gap:1500,on:(r,eq)=>{S.stage(vertFig(36,4));eq('方法二：課本的直式')}},
+    ...vertSteps(36,4).slice(1).map(x=>Object.assign({gap:1500},x)),
+    {t:'兩種方法比一比：拆開乘，每一位分開乘，不用記進位，比較好懂；課本的直式，寫起來比較短。',gap:2400,on:(r,eq)=>{S.stage(twoWayM(36,4));eq('兩種方法，答案一樣')}},
+    {t:'小朋友可以兩種都試試看，看看哪一種比較適合你。後面的題目，也可以用自己喜歡的方法算算看。',gap:1800,on:(r,eq)=>eq('用你喜歡的方法')},
+    K0('x_vert'),K0('x_carry','')],()=>lsWait(S,'個位算出來是24，個位要寫幾？',['寫4，進位2','寫2，進位4','寫24'],'24是2個十和4個一。','對！個位寫4，2個十進位到十位。',{f:vertFig(36,4)},{f:vertFig(36,4,{done:1})}));
 }},
 qx5:{f:S=>{
-  S.prob('一瓶蜂蜜賣115元，買4瓶要多少元？（115×4）');S.stage(areaFig(115,4));
-  lsRun(S,[{t:'一瓶115元，買4瓶，就是4個115：115乘以4。先拆開來算。',gap:900,on:(r,eq)=>eq('4個115 → 115×4')},...areaLines(115,4).map(x=>Object.assign({gap:1000},x)),
-    {t:'再用直式算一次，答案一樣。',gap:1200,on:()=>{S.stage(vertFig(115,4));S.eq('直式：115×4')}},...vertSteps(115,4).slice(1).map(x=>Object.assign({gap:1200},x))],()=>S.ready());
+  S.prob('一瓶蜂蜜賣115元，買4瓶要多少元？（115×4）');S.stage(vertFig(115,4));
+  lsRun(S,[{t:'一瓶115元，買4瓶，就是4個115：115乘以4。這一段的重點：三位數乘以一位數，個位、十位、百位都要乘。',gap:1600,on:(r,eq)=>eq('4個115 → 115×4')},
+    ...vertSteps(115,4).map(x=>Object.assign({gap:1300},x))],()=>S.ready());
 }},
 qx6:{q:true,f:S=>{
   S.prob('王叔叔一排插205株秧苗，插了8排，共插了多少株？（205×8）');S.stage(vertFig(205,8));
