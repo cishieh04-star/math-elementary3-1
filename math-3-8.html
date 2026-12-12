@@ -984,7 +984,9 @@ function spoken(s){
   s=String(s==null?'':s).replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ');
   s=s.replace(/[\[\]]/g,'').replace(/☆/g,'星星').replace(/♥/g,'愛心').replace(/\*/g,'').replace(/\{([A-Z])([A-Z])\}/g,'$1到$2這一段').replace(/\{([^}]+)\}/g,'$1');
   // 破音字：量（ㄌㄧㄤˊ，量長度）、數（ㄕㄨˇ，數一數）
+  s=s.replace(/的量(?![杯角尺])/g,'的§');
   s=s.replace(/(數|重|容|份|力|測|水|用|液|食|飯|酒|雨|油)?量(販)?/g,(m,p,q)=>q?m:p?(p==='測'?'測梁':m):'梁');
+  s=s.replace(/§/g,'量');
   s=s.replace(/(校|班|家|組|隊|市|縣|部|院|局|社|首|成|生)長|長(大|輩|官|老|子)/g,m=>m.replace('長','掌')).replace(/長/g,'常');
   s=s.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').replace(/一(個|隻|條|格|片|張|塊|圈|顆)一\1數/g,'一$1一$1鼠').replace(/(\d+)(個|條|顆|元|張)(、?)\1\2數/g,'$1$2$3$1$2鼠').replace(/數(錯|漏|起|清|完|好)/g,'鼠$1').replace(/怎麼數/g,'怎麼鼠').replace(/(來|往上|往下|一起|慢慢)數/g,'$1鼠').replace(/唱數/g,'唱鼠').replace(/(個一|個十|5個一|10個一)數/g,'$1鼠').replace(/(\d)\s*mL/g,'$1毫升').replace(/(\d)\s*L(?![a-zA-Z])/g,'$1公升').replace(/被/g,'背').replace(/當作/g,'噹作').replace(/當單位/g,'噹單位').replace(/(?<!一(格|片|張|個)一)(格|片|張|個)數(?!一)/g,'$2樹');s=s.replace(/露出/g,'漏出').replace(/重疊/g,'蟲疊').replace(/空隙/g,'控隙').replace(/(還|只|就)差/g,'$1岔').replace(/扠/g,'眨').replace(/釘入/g,'定入').replace(/釘進/g,'定進').replace(/釘在/g,'定在');
   s=s.replace(/數一數/g,'鼠一鼠').replace(/數數看/g,'鼠鼠看').replace(/數格子/g,'鼠格子').replace(/數出/g,'鼠出').replace(/數到/g,'鼠到').replace(/來數/g,'來鼠').replace(/再數/g,'再鼠').replace(/數一下/g,'鼠一下').replace(/一格一格數/g,'一格一格鼠');
@@ -1658,14 +1660,14 @@ function scrubSet(i){const opt=LES.opt;const r=lq('#lsScrub');const n=LES.steps.
 const KEYS={full:'容器裝滿的量，叫做容量',ml:'1毫升又稱1毫公升，英文記作mL',read:'讀量杯：先看一小格是多少，再看水面對到哪裡',l:'1公升＝1000毫升，英文記作L',conv:'公升換毫升：毫升寫成三位數，不夠前面補0',cmp:'比容量：先全部換成毫升，再比',add:'毫升滿1000，換成1公升',sub:'毫升不夠減，借1公升換成1000毫升'};
 const keyH=k=>`<span class="keyp">🔑 ${KEYS[k]}</span>`;
 const keyLine=k=>({t:'記住這句重要的話：'+KEYS[k]+'。',gap:1500,on:(r,eq)=>{eq(keyH(k));try{SFX.ok()}catch(e){}}});
-const think=(q,ans,onQ,onA)=>[{t:'想一想：'+q,on:onQ},{t:'',gap:2200},{t:'答案是：'+ans,on:onA}];
+const think=(q,ans,onQ,onA,w)=>[{t:(w||'想一想')+'：'+q,on:onQ},{t:'',gap:2200},{t:'答案是：'+ans,on:onA}];
 const LT=(name,t,prob,pre,post)=>LS(name,t.fig,()=>[...(pre||[]),...t.items(),...(post||[])],prob);
 const C3=l=>SW(`<div class="cups">${[1,2,3].map((i,j)=>`<div class="cup">${beakerSVG({cap:300,major:100,minor:100,level:l[j],from:0,W:70,H:110,hand:false,lab:false})}<b>${'甲乙丙'[j]}杯</b></div>`).join('')}</div>`);
 const LESSON=[
  {k:'c1',name:'什麼是容量',steps:[
   LS('哪一個杯子裝滿了',C3([300,150,220]),()=>[
    {t:'三個一樣大的杯子，都倒了果汁。看看水面。',gap:1600,on:r=>swapTo(r,C3([300,150,220]))},
-   ...think('哪一個杯子已經裝滿，不能再裝了？','甲杯，果汁已經到杯子最上面了。'),
+   ...think('哪一個杯子已經裝滿，不能再裝了？','甲杯，果汁已經到杯子最上面了。',null,null,'看一看'),
    {t:'一個容器裝滿的時候，能裝的量，就叫做這個容器的容量。',gap:900},keyLine('full')]),
   LS('用小杯子量一量',SW(`<div class="cups">${[1,2,3,4,5].map(i=>`<div class="cup pop1"${DL(i*.5)}>🥛<b>第${i}杯</b></div>`).join('')}</div>`),()=>[
    {t:'把一個水壺裡的水，倒進一樣大的小杯子，一杯一杯數：第1杯、第2杯、第3杯、第4杯、第5杯。',gap:3500},
