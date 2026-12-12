@@ -2072,15 +2072,27 @@ const mxSay=(n,d)=>n%d===0?String(n/d):n<d?`${d}分之${n}`:`${Math.floor(n/d)}�
 const imSay=(n,d)=>`${d}分之${n}`;
 /* ---- 披薩：k 個圓，每個平分成 d 片，塗 n 片 ---- */
 function pieFig(k,d,n,o){o=o||{};const per=Math.min(k,o.row||5),rows=Math.ceil(k/per),R=Math.min(44,150/per),W=per*(2*R+16)+10,H=rows*(2*R+16)+(o.lab===false?8:34);let s='';
-  const C=o.col||'#ffa94d';
+  const C=o.col||'#ffa94d',UC=o.uncut&&d>1;
   for(let i=0;i<k;i++){const cx=13+R+(i%per)*(2*R+16),cy=8+R+Math.floor(i/per)*(2*R+16);
-    s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#fff8e1" stroke="${K9.ink}" stroke-width="2"/>`;
-    for(let j=0;j<d;j++){const a1=-Math.PI/2+2*Math.PI*j/d,a2=-Math.PI/2+2*Math.PI*(j+1)/d,x1=cx+R*Math.cos(a1),y1=cy+R*Math.sin(a1),x2=cx+R*Math.cos(a2),y2=cy+R*Math.sin(a2),q=i*d+j;
-      const path=d===1?`<circle class="pz" data-q="${q}" cx="${cx}" cy="${cy}" r="${R-1}" fill="${q<n&&o.show?C:'#fff8e1'}" style="transition:fill .3s"/>`:`<path class="pz" data-q="${q}" d="M${f1(cx)} ${f1(cy)} L${f1(x1)} ${f1(y1)} A${R} ${R} 0 ${d===2?0:0} 1 ${f1(x2)} ${f1(y2)} Z" fill="${q<n&&o.show?C:'#fff8e1'}" stroke="${K9.ink}" stroke-width="1.3" style="transition:fill .3s"/>`;
-      s+=path}}
+    s+=`<circle class="pzb" cx="${cx}" cy="${cy}" r="${R}" fill="#fff8e1" stroke="${K9.ink}" stroke-width="2" stroke-dasharray="none" style="transition:fill .6s"/>`;
+    for(let j=0;j<d;j++){const a1=-Math.PI/2+2*Math.PI*j/d,a2=-Math.PI/2+2*Math.PI*(j+1)/d,am=(a1+a2)/2,x1=cx+R*Math.cos(a1),y1=cy+R*Math.sin(a1),x2=cx+R*Math.cos(a2),y2=cy+R*Math.sin(a2),q=i*d+j;
+      const path=d===1?`<circle class="pz" data-q="${q}" cx="${cx}" cy="${cy}" r="${R-1}" fill="${q<n&&o.show?C:'#fff8e1'}" style="transition:fill .3s"/>`:`<path class="pz" data-q="${q}" d="M${f1(cx)} ${f1(cy)} L${f1(x1)} ${f1(y1)} A${R} ${R} 0 0 1 ${f1(x2)} ${f1(y2)} Z" fill="${q<n&&o.show?C:'#fff8e1'}" stroke="${K9.ink}" stroke-width="1.3" style="transition:fill .3s,stroke-opacity .3s"${UC?' stroke-opacity="0"':''}/>`;
+      const rr=d<=2?R*.5:R*.62,fs=Math.max(8,Math.min(15,R*.95/Math.sqrt(d)+3));
+      const num=o.num&&d>1&&d<=12?`<text class="pzn" x="${f1(cx+rr*Math.cos(am))}" y="${f1(cy+rr*Math.sin(am))}" text-anchor="middle" dominant-baseline="central" font-size="${f1(fs)}" font-weight="900" fill="#c92a2a" stroke="#fff" stroke-width="2.5" paint-order="stroke" style="transition:opacity .6s"${UC?' opacity="0"':''}>${j+1}</text>`:'';
+      s+=`<g class="pzg" data-q="${q}" data-dx="${f1(R*.42*Math.cos(am))}" data-dy="${f1(R*.42*Math.sin(am))}" style="transition:transform 1.8s ease-in-out">${path}${num}</g>`}
+    if(UC)for(let j=0;j<d;j++){const a=-Math.PI/2+2*Math.PI*j/d,ex=cx+R*Math.cos(a),ey=cy+R*Math.sin(a);s+=`<line class="pcl" data-j="${j}" x1="${f1(cx)}" y1="${f1(cy)}" x2="${f1(ex)}" y2="${f1(ey)}" stroke="${K9.ink}" stroke-width="2" stroke-dasharray="${R}" stroke-dashoffset="${R}" style="transition:stroke-dashoffset .8s ease-in-out"/>`}}
   if(o.lab!==false)s+=`<g class="pzl"></g>`;
-  return svg8(W,H,s,'pie',` data-h="${H}" data-w="${W}"`);
+  return svg8(W,H,s,'pie',` data-h="${H}" data-w="${W}" style="overflow:visible"`);
 }
+/* 慢慢切：刀子一刀一刀切下去，切完再出現號碼 */
+function pieCut(r,ms,cb){const sv=sp8(r,'pie');if(!sv)return;const L=[...sv.querySelectorAll('.pcl')],st=ms||800;
+  L.forEach((l,i)=>later(()=>{l.style.strokeDashoffset='0';tap8()},i*st));
+  later(()=>{sv.querySelectorAll('.pz').forEach(e=>e.setAttribute('stroke-opacity','1'));sv.querySelectorAll('.pzn').forEach(e=>e.setAttribute('opacity','1'))},L.length*st+500);
+  later(()=>cb&&cb(),L.length*st+1100)}
+/* 拿出來：那一片慢慢移出來 */
+function pieOut(r,q,col){const sv=sp8(r,'pie');if(!sv)return;const g=sv.querySelector(`.pzg[data-q="${q}"]`);if(!g)return;
+  const e=g.querySelector('.pz');e&&e.setAttribute('fill',col||'#ffa94d');sv.querySelectorAll('.pzb').forEach(c=>c.setAttribute('fill','#fff'));g.parentNode.appendChild(g);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transform=`translate(${g.dataset.dx}px,${g.dataset.dy}px)`}));tap8()}
 function pieFill(r,from,to,ms,cb,col){const sv=sp8(r,'pie');if(!sv)return;const step=ms||220;
   for(let q=from;q<to;q++)later(()=>{const e=sv.querySelector(`.pz[data-q="${q}"]`);e&&e.setAttribute('fill',col||'#ffa94d');tap8()},(q-from)*step);
   later(()=>cb&&cb(),(to-from)*step+200)}
@@ -2096,8 +2108,13 @@ function stripFig(k,d,n,o){o=o||{};const W=360,bh=Math.min(30,150/k),x0=20,w=320
 /* ---- 一盒東西（離散量）：N 個，分成 g 份（每份一排），塗 k 份 ---- */
 function boxFig(N,g,k,e,o){o=o||{};const per=N/g,S=Math.min(34,300/per),W=per*S+30,H=g*(S+8)+(o.cap?30:12);let s=`<rect x="4" y="4" width="${W-8}" height="${g*(S+8)+4}" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2.5"/>`;
   for(let r=0;r<g;r++){s+=`<rect class="bx" data-r="${r}" x="10" y="${8+r*(S+8)}" width="${W-20}" height="${S+2}" rx="8" fill="${r<k&&o.show?'#ffd8a8':'none'}" stroke="${o.split===false?'none':'#adb5bd'}" stroke-dasharray="4 3" style="transition:fill .3s"/>`;
-    for(let i=0;i<per;i++)s+=emo(15+S/2+i*S,9+S/2+r*(S+8),e,S-6)}
+    for(let i=0;i<per;i++){const x=15+S/2+i*S,y=9+S/2+r*(S+8);s+=`<g class="bi" data-i="${r*per+i}" style="transform-box:fill-box;transform-origin:center;transition:opacity 1s,transform 1s"><circle class="bring" cx="${f1(x)}" cy="${f1(y)}" r="${f1(S/2)}" fill="none" stroke="#e03131" stroke-width="3" opacity="0" style="transition:opacity .5s"/>${emo(x,y,e,S-6)}</g>`}}
   if(o.cap)s+=tx(W/2,H-8,o.cap,{fs:14,col:'#1d2b3a',sw:3});return svg8(W,H,s,'box')}
+/* 圈出一個 */
+function boxRing(r,i){const sv=sp8(r,'box');if(!sv)return;const c=sv.querySelector(`.bi[data-i="${i}"] .bring`);c&&c.setAttribute('opacity','1');tap8()}
+/* 吃掉：一個一個慢慢變淡、變小 */
+function boxEat(r,n,ms){const sv=sp8(r,'box');if(!sv)return;sv.querySelectorAll('.bring').forEach(c=>c.setAttribute('opacity','0'));
+  for(let i=0;i<n;i++)later(()=>{const g=sv.querySelector(`.bi[data-i="${i}"]`);if(g){g.style.opacity='.15';g.style.transform='scale(.55)'}tap8()},i*(ms||900))}
 function boxFill(r,from,to,ms){const sv=sp8(r,'box');if(!sv)return;for(let q=from;q<to;q++)later(()=>{const e=sv.querySelector(`.bx[data-r="${q}"]`);e&&e.setAttribute('fill','#ffd8a8');tap8()},(q-from)*(ms||400))}
 /* ---- 分數數線：0 到 1，平分成 d 段，跳 k 次 ---- */
 function fnlFig(d,o){o=o||{};const W=380,L=26,u=(W-2*L)/d,Y=60;let s=`<line x1="${L-6}" y1="${Y}" x2="${W-L+8}" y2="${Y}" stroke="#1d2b3a" stroke-width="3"/>`;
@@ -2540,27 +2557,28 @@ Object.assign(KEYS,{
 const qStep39=(fig,prob,o)=>({q:true,f:S=>{S.stage(fig);if(prob)S.prob(prob);S.say('考考你！');const Q=S.q({say:o.say,opts:o.opts,hint:o.hint,good(){lsRun(S,o.good,()=>S.ready())}});S.wait(()=>Q.read(),500)}});
 Object.assign(LSTEP,{
 r1:{f:S=>{
-  S.stage(pieFig(1,4,0,{col:'#ffd8a8'}));
+  S.stage(pieFig(1,4,0,{col:'#ffd8a8',num:true,uncut:true}));
   S.prob('一張蔥油餅平分成4片，1片是多少張？');
-  lsRun(S,[{t:'一張蔥油餅，切成4片。每一片都一樣大，這叫做平分。',gap:600,on:(r,eq)=>eq(keyH('eq'))},
-    {t:'拿出其中1片。',gap:900,on:r=>pieFill(r,0,1,300,null,'#ffa94d')},
+  lsRun(S,[{t:'一張蔥油餅，切成4片。',gap:3200,on:r=>pieCut(r,800)},
+    {t:'每一片都一樣大，這叫做平分。',gap:600,on:(r,eq)=>eq(keyH('eq'))},
+    {t:'把第1片拿出來。',gap:2400,on:r=>pieOut(r,0,'#ffa94d')},
     {t:'平分成4片中的1片，叫做4分之1張。寫的時候，先畫一條橫線，下面寫4，上面寫1。',on:(r,eq)=>{pieLab(r,'[1/4]');eq(tokH('[1/4]張'))}},
     keyLine('one')],()=>S.ready());
 }},
 r2:{f:S=>{
-  S.stage(pieFig(1,8,0,{col:'#ffa94d'}));
+  S.stage(pieFig(1,8,0,{col:'#ffa94d',num:true}));
   S.prob('一個披薩平分成8片，宇翔吃了3片，吃了幾分之幾個？');
   lsRun(S,[{t:'一個披薩平分成8片，1片是8分之1個。',gap:600,on:(r,eq)=>eq(tokH('1片＝[1/8]個'))},
-    {t:'宇翔吃了3片：1個8分之1、2個8分之1、3個8分之1。',gap:1600,on:r=>pieFill(r,0,3,500)},
+    {t:'宇翔吃了3片：1個8分之1、2個8分之1、3個8分之1。',gap:1600,on:r=>pieFill(r,0,3,1100)},
     {t:'3個8分之1，合起來是8分之3個。',on:(r,eq)=>{pieLab(r,'[3/8]');eq(tokH('3個[1/8]＝[3/8]'))}},
     {t:'8在下面，叫做分母，表示平分成8片；3在上面，叫做分子，表示吃了3片。',on:(r,eq)=>eq(tokH('分子3：吃了3片　分母8：平分成8片'))},
     keyLine('dn')],()=>S.ready());
 }},
-r2q:qStep39(pieFig(1,6,4,{show:true,col:'#fcc2d7'}),'一個蛋糕平分成6塊，塗色的有4塊，是幾分之幾個？',{say:'一個蛋糕平分成6塊，塗色的有4塊，是幾分之幾個？',opts:['[4/6]個','[6/4]個','[4/10]個'],hint:'平分成幾塊是分母。',good:[{t:'對！平分成6塊，分母是6；塗了4塊，分子是4，是6分之4個。',on:(r,eq)=>eq(tokH('[4/6]個'))}]}),
+r2q:qStep39(pieFig(1,6,4,{show:true,col:'#fcc2d7',num:true}),'一個蛋糕平分成6塊，塗色的有4塊，是幾分之幾個？',{say:'一個蛋糕平分成6塊，塗色的有4塊，是幾分之幾個？',opts:['[4/6]個','[6/4]個','[4/10]個'],hint:'平分成幾塊是分母。',good:[{t:'對！平分成6塊，分母是6；塗了4塊，分子是4，是6分之4個。',on:(r,eq)=>eq(tokH('[4/6]個'))}]}),
 r3:{f:S=>{
-  S.stage(pieFig(1,5,0,{col:'#8ce99a'}));
+  S.stage(pieFig(1,5,0,{col:'#8ce99a',num:true}));
   S.prob('一個西瓜平分成5片，5片全部吃完，是幾分之幾個？');
-  lsRun(S,[{t:'一片一片吃：5分之1、5分之2、5分之3、5分之4、5分之5。',gap:3200,on:r=>pieFill(r,0,5,600,null,'#51cf66')},
+  lsRun(S,[{t:'一片一片吃：5分之1、5分之2、5分之3、5分之4、5分之5。',gap:3600,on:r=>pieFill(r,0,5,900,null,'#51cf66')},
     {t:'5片全部吃完，是5分之5個，就是一整個西瓜。',on:(r,eq)=>{pieLab(r,'[5/5]＝1');eq(tokH('[5/5]＝1'))}},
     keyLine('whole')],()=>S.ready());
 }},
@@ -2568,8 +2586,9 @@ r4:{f:S=>{
   S.stage(boxFig(6,1,0,'🍩',{cap:'一盒 6個 甜甜圈',split:false}));
   S.prob('一盒甜甜圈有6個，妹妹吃了1個，吃了幾分之幾盒？');
   lsRun(S,[{t:'一盒有6個甜甜圈。把一盒看成一整個，每1個就是一份，一盒平分成6份。',gap:600},
-    {t:'所以1個甜甜圈，是6分之1盒。',on:(r,eq)=>eq(tokH('1個＝[1/6]盒'))},
-    {t:'如果吃了5個，就是5個6分之1盒，是6分之5盒。',on:(r,eq)=>eq(tokH('5個＝[5/6]盒'))},
+    {t:'所以1個甜甜圈，是6分之1盒。',on:(r,eq)=>{boxRing(r,0);eq(tokH('1個＝[1/6]盒'))}},
+    {t:'如果吃了5個，一個、兩個、三個、四個、五個。',gap:1200,on:r=>boxEat(r,5,900)},
+    {t:'吃了5個，就是5個6分之1盒，是6分之5盒。',on:(r,eq)=>eq(tokH('5個＝[5/6]盒'))},
     keyLine('box')],()=>S.ready());
 }},
 r4b:{f:S=>{
@@ -2620,7 +2639,7 @@ function clsPie(st){
    <div>吃了<button class="btn b" data-k="-1">－</button><b id="cbK"></b>片<button class="btn r" data-k="1">＋</button></div></div>
    <div class="teq" id="cbEq"></div><div class="cbtns"><button class="btn g" id="cbGo">🔊 說說看</button></div><div class="clsbar2"></div></div></div>`;
   const say=()=>{const {d,k}=CPZ;return k===d?`平分成${d}片，全部吃完，是${d}分之${d}個，就是1個。`:`平分成${d}片，吃了${k}片，是${d}分之${k}個。分母${d}，分子${k}。`};
-  const draw=()=>{const {d,k}=CPZ;$('#cbD').textContent=d;$('#cbK').textContent=k;$('#cbFig').innerHTML=pieFig(1,d,k,{show:true});pieLab($('#cbFig'),k===d?`${im(d,d)}＝1`:im(k,d));$('#cbEq').innerHTML=tokH(`${im(k,d)}個`);$('#cbSay').innerHTML=tokH(say())};
+  const draw=()=>{const {d,k}=CPZ;$('#cbD').textContent=d;$('#cbK').textContent=k;$('#cbFig').innerHTML=pieFig(1,d,k,{show:true,num:true});pieLab($('#cbFig'),k===d?`${im(d,d)}＝1`:im(k,d));$('#cbEq').innerHTML=tokH(`${im(k,d)}個`);$('#cbSay').innerHTML=tokH(say())};
   $$('[data-d]',st).forEach(x=>x.onclick=()=>{if(!guard(120))return;CPZ.d=Math.max(2,Math.min(12,CPZ.d+(+x.dataset.d)));CPZ.k=Math.min(CPZ.k,CPZ.d);SFX.tap();TTS.stop();draw()});
   $$('[data-k]',st).forEach(x=>x.onclick=()=>{if(!guard(120))return;CPZ.k=Math.max(0,Math.min(CPZ.d,CPZ.k+(+x.dataset.k)));SFX.tap();TTS.stop();draw()});
   $('#cbGo').onclick=()=>{if(!guard(400))return;TTS.stop();draw();speakSeq([say()])};
