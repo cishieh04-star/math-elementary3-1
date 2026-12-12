@@ -948,7 +948,7 @@ svg.cf .dim{opacity:.25}
  </section>
 
  <section class="scr" id="class">
-  <div class="bar"><button class="btn" id="clsHome">回首頁</button><span class="sp"></span><button class="btn lfxbtn" onclick="toggleLfx()">🎵 音效：開</button><button class="btn vbtn"></button></div>
+  <div class="bar"><button class="btn" id="clsHome">回首頁</button><span class="sp"></span><button class="btn lfxbtn" onclick="toggleLfx()">🎵 音效：開／關</button><button class="btn vbtn"></button></div>
   <div class="seg" id="clsTabs" style="margin-top:calc(var(--u)*.5)"><button class="btn sel">完整課程</button><button class="btn">切披薩</button><button class="btn">比比看</button><button class="btn">關鍵字</button></div>
   <div class="stage" id="clsStage" style="margin-top:calc(var(--u)*.4)"></div>
  </section>
@@ -2121,7 +2121,7 @@ const lfx=(k,i)=>{if(!S.lfx){tap8();return}try{LFX[k](i)}catch(e){}};
 /* Safari／iPhone：聲音要在「點一下」的時候才能打開，所以每次點畫面都順便叫醒 */
 function lfxWake(){try{const c=ac();if(c&&c.state!=='running')c.resume();if(c&&!lfxWake.done){const b=c.createBuffer(1,1,22050),x=c.createBufferSource();x.buffer=b;x.connect(c.destination);x.start(0);lfxWake.done=1}}catch(e){}}
 ['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,lfxWake,true));
-function syncLfx(){$$('.lfxbtn').forEach(b=>b.textContent=S.lfx?'🎵 音效：開':'🔕 音效：關')}
+function syncLfx(){$$('.lfxbtn').forEach(b=>b.innerHTML=(S.lfx?'🎵':'🔕')+' 音效：'+(S.lfx?'<b style="color:#2b8a3e">開</b>／<span style="opacity:.35">關</span>':'<span style="opacity:.35">開</span>／<b style="color:#c92a2a">關</b>'))}
 function toggleLfx(){S.lfx=!S.lfx;try{localStorage.setItem('lfx39',S.lfx?'1':'0')}catch(e){}syncLfx();if(S.lfx)LFX.ding()}
 /* ---- 長條：一條一條（公尺、公升） ---- */
 function stripFig(k,d,n,o){o=o||{};const W=360,bh=Math.min(30,150/k),x0=20,w=320;let s='';
