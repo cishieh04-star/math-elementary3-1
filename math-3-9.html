@@ -2118,6 +2118,9 @@ const LFX={
   ring(){lt(988,0,.35,'sine',.08)}                                                   /* 圈起來 */
 };
 const lfx=(k,i)=>{if(!S.lfx){tap8();return}try{LFX[k](i)}catch(e){}};
+/* Safari／iPhone：聲音要在「點一下」的時候才能打開，所以每次點畫面都順便叫醒 */
+function lfxWake(){try{const c=ac();if(c&&c.state!=='running')c.resume();if(c&&!lfxWake.done){const b=c.createBuffer(1,1,22050),x=c.createBufferSource();x.buffer=b;x.connect(c.destination);x.start(0);lfxWake.done=1}}catch(e){}}
+['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,lfxWake,true));
 function syncLfx(){$$('.lfxbtn').forEach(b=>b.textContent=S.lfx?'🎵 音效：開':'🔕 音效：關')}
 function toggleLfx(){S.lfx=!S.lfx;try{localStorage.setItem('lfx39',S.lfx?'1':'0')}catch(e){}syncLfx();if(S.lfx)LFX.ding()}
 /* ---- 長條：一條一條（公尺、公升） ---- */
@@ -2552,7 +2555,7 @@ function clsTkw(st){
   });
   speakSeq(['關鍵字。題目裡的關鍵字，會告訴我們要怎麼想。點一個關鍵字，聽聽看。']);
 }
-function openClass(){syncLfx();go('class');CLS.scene=0;renderClass()}
+function openClass(){lfxWake();syncLfx();go('class');CLS.scene=0;renderClass()}
 function clsUnpause(){document.body.classList.remove('sp-paused');if(window.SP2&&SP2.paused){SP2.paused=false;clearInterval(SP2.iv);window.spSync2&&spSync2()}if(window.SP2&&SP2.frz){SP2.frz=false;CLK.paused=false;CLK.pend=[]}}
 function renderClass(){
   clsUnpause();
