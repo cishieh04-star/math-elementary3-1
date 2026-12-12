@@ -948,7 +948,7 @@ svg.cf .dim{opacity:.25}
  </section>
 
  <section class="scr" id="class">
-  <div class="bar"><button class="btn" id="clsHome">回首頁</button><span class="sp"></span><button class="btn vbtn"></button></div>
+  <div class="bar"><button class="btn" id="clsHome">回首頁</button><span class="sp"></span><button class="btn lfxbtn" onclick="toggleLfx()">🎵 音效：開</button><button class="btn vbtn"></button></div>
   <div class="seg" id="clsTabs" style="margin-top:calc(var(--u)*.5)"><button class="btn sel">完整課程</button><button class="btn">切披薩</button><button class="btn">比比看</button><button class="btn">關鍵字</button></div>
   <div class="stage" id="clsStage" style="margin-top:calc(var(--u)*.4)"></div>
  </section>
@@ -2086,18 +2086,40 @@ function pieFig(k,d,n,o){o=o||{};const per=Math.min(k,o.row||5),rows=Math.ceil(k
 }
 /* 慢慢切：刀子一刀一刀切下去，切完再出現號碼 */
 function pieCut(r,ms,cb){const sv=sp8(r,'pie');if(!sv)return;const L=[...sv.querySelectorAll('.pcl')],st=ms||800;
-  L.forEach((l,i)=>later(()=>{l.style.strokeDashoffset='0';tap8()},i*st));
+  L.forEach((l,i)=>later(()=>{l.style.strokeDashoffset='0';lfx('cut')},i*st));
   later(()=>{sv.querySelectorAll('.pz').forEach(e=>e.setAttribute('stroke-opacity','1'));sv.querySelectorAll('.pzn').forEach(e=>e.setAttribute('opacity','1'))},L.length*st+500);
   later(()=>cb&&cb(),L.length*st+1100)}
 /* 拿出來：那一片慢慢移出來 */
 function pieOut(r,q,col){const sv=sp8(r,'pie');if(!sv)return;const g=sv.querySelector(`.pzg[data-q="${q}"]`);if(!g)return;
   const e=g.querySelector('.pz');e&&e.setAttribute('fill',col||'#ffa94d');sv.querySelectorAll('.pzb').forEach(c=>c.setAttribute('fill','#fff'));g.parentNode.appendChild(g);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transform=`translate(${g.dataset.dx}px,${g.dataset.dy}px)`}));tap8()}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transform=`translate(${g.dataset.dx}px,${g.dataset.dy}px)`}));lfx('slide')}
 function pieFill(r,from,to,ms,cb,col){const sv=sp8(r,'pie');if(!sv)return;const step=ms||220;
-  for(let q=from;q<to;q++)later(()=>{const e=sv.querySelector(`.pz[data-q="${q}"]`);e&&e.setAttribute('fill',col||'#ffa94d');tap8()},(q-from)*step);
+  for(let q=from;q<to;q++)later(()=>{const e=sv.querySelector(`.pz[data-q="${q}"]`);e&&e.setAttribute('fill',col||'#ffa94d');lfx('pop',q-from)},(q-from)*step);
   later(()=>cb&&cb(),(to-from)*step+200)}
-function pieLab(r,tok){const sv=sp8(r,'pie');if(!sv)return;const g=sv.querySelector('.pzl');if(!g)return;const P=String(tok).split('＝'),W=+sv.dataset.w,y=+sv.dataset.h-16;if(P.length===1){g.innerHTML=svgTok(W/2,y,tok,{fs:19,col:K9.r});return}
+function pieLab(r,tok){const sv=sp8(r,'pie');if(!sv)return;lfx('ding');const g=sv.querySelector('.pzl');if(!g)return;const P=String(tok).split('＝'),W=+sv.dataset.w,y=+sv.dataset.h-16;if(P.length===1){g.innerHTML=svgTok(W/2,y,tok,{fs:19,col:K9.r});return}
   const gap=W/(P.length+1);g.innerHTML=P.map((p,i)=>svgTok(gap*(i+1),y,p,{fs:19,col:K9.r})+(i?`<text x="${f1(gap*(i+.5))}" y="${y+7}" text-anchor="middle" font-size="19" font-weight="900" fill="${K9.r}">＝</text>`:'')).join('')}
+
+/* ===== 名師教室動作音效（2026-12）：跟著動畫響，音量比說話小，可以關掉 ===== */
+S.lfx=true;try{if(localStorage.getItem('lfx39')==='0')S.lfx=false}catch(e){}
+function nsw(t0,d,vol,f1,f2,q){const c=ac();if(!c||!S.lfx)return;
+  const n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),da=b.getChannelData(0);for(let i=0;i<n;i++)da[i]=Math.random()*2-1;
+  const src=c.createBufferSource();src.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=q||1.2;const T=c.currentTime+t0;
+  f.frequency.setValueAtTime(f1,T);f.frequency.exponentialRampToValueAtTime(f2,T+d);
+  const g=c.createGain();g.gain.setValueAtTime(0.0001,T);g.gain.exponentialRampToValueAtTime(vol,T+d*.25);g.gain.exponentialRampToValueAtTime(0.0001,T+d);
+  src.connect(f);f.connect(g);g.connect(c.destination);src.start(T);src.stop(T+d+.05)}
+function lt(f,t0,d,type,vol,slide){if(!S.lfx)return;const o=S.sfx;S.sfx=true;try{tone(f,t0,d,type,vol,slide)}finally{S.sfx=o}}
+const LFX={
+  cut(){nsw(0,.32,.22,3500,700,1.5);lt(1800,.02,.06,'triangle',.04,900)},          /* 唰：切一刀 */
+  slide(){nsw(0,1.1,.12,350,1600,1);lt(330,0,1.0,'sine',.05,520)},                  /* 咻：慢慢滑出來 */
+  pop(i){const f=420*Math.pow(1.12,i||0);lt(f,0,.13,'sine',.12,f*1.7)},              /* 啵：塗一格，一格比一格高 */
+  hop(i){const f=300*Math.pow(1.12,i||0);lt(f,0,.22,'triangle',.12,f*1.5);lt(f*.5,.18,.1,'sine',.08,f*.4)}, /* 咚：跳一下 */
+  chomp(){lt(260,0,.09,'square',.05,170);nsw(0,.08,.12,900,500,2);lt(200,.14,.13,'square',.05,120);nsw(.14,.1,.12,700,400,2)}, /* 啊嗚：吃一口 */
+  ding(){lt(1319,0,.6,'sine',.09);lt(1760,.08,.7,'sine',.07)},                       /* 叮：答案出來 */
+  ring(){lt(988,0,.35,'sine',.08)}                                                   /* 圈起來 */
+};
+const lfx=(k,i)=>{if(!S.lfx){tap8();return}try{LFX[k](i)}catch(e){}};
+function syncLfx(){$$('.lfxbtn').forEach(b=>b.textContent=S.lfx?'🎵 音效：開':'🔕 音效：關')}
+function toggleLfx(){S.lfx=!S.lfx;try{localStorage.setItem('lfx39',S.lfx?'1':'0')}catch(e){}syncLfx();if(S.lfx)LFX.ding()}
 /* ---- 長條：一條一條（公尺、公升） ---- */
 function stripFig(k,d,n,o){o=o||{};const W=360,bh=Math.min(30,150/k),x0=20,w=320;let s='';
   for(let i=0;i<k;i++){const y=6+i*(bh+8);for(let j=0;j<d;j++){const q=i*d+j;s+=`<rect class="pz" data-q="${q}" x="${f1(x0+w*j/d)}" y="${y}" width="${f1(w/d)}" height="${bh}" fill="${q<n&&o.show?(o.col||'#74c0fc'):'#fff'}" stroke="${K9.ink}" stroke-width="1.4" style="transition:fill .3s"/>`}
@@ -2111,18 +2133,18 @@ function boxFig(N,g,k,e,o){o=o||{};const per=N/g,S=Math.min(34,300/per),W=per*S+
     for(let i=0;i<per;i++){const x=15+S/2+i*S,y=9+S/2+r*(S+8);s+=`<g class="bi" data-i="${r*per+i}" style="transform-box:fill-box;transform-origin:center;transition:opacity 1s,transform 1s"><circle class="bring" cx="${f1(x)}" cy="${f1(y)}" r="${f1(S/2)}" fill="none" stroke="#e03131" stroke-width="3" opacity="0" style="transition:opacity .5s"/>${emo(x,y,e,S-6)}</g>`}}
   if(o.cap)s+=tx(W/2,H-8,o.cap,{fs:14,col:'#1d2b3a',sw:3});return svg8(W,H,s,'box')}
 /* 圈出一個 */
-function boxRing(r,i){const sv=sp8(r,'box');if(!sv)return;const c=sv.querySelector(`.bi[data-i="${i}"] .bring`);c&&c.setAttribute('opacity','1');tap8()}
+function boxRing(r,i){const sv=sp8(r,'box');if(!sv)return;const c=sv.querySelector(`.bi[data-i="${i}"] .bring`);c&&c.setAttribute('opacity','1');lfx('ring')}
 /* 吃掉：一個一個慢慢變淡、變小 */
 function boxEat(r,n,ms){const sv=sp8(r,'box');if(!sv)return;sv.querySelectorAll('.bring').forEach(c=>c.setAttribute('opacity','0'));
-  for(let i=0;i<n;i++)later(()=>{const g=sv.querySelector(`.bi[data-i="${i}"]`);if(g){g.style.opacity='.15';g.style.transform='scale(.55)'}tap8()},i*(ms||900))}
-function boxFill(r,from,to,ms){const sv=sp8(r,'box');if(!sv)return;for(let q=from;q<to;q++)later(()=>{const e=sv.querySelector(`.bx[data-r="${q}"]`);e&&e.setAttribute('fill','#ffd8a8');tap8()},(q-from)*(ms||400))}
+  for(let i=0;i<n;i++)later(()=>{const g=sv.querySelector(`.bi[data-i="${i}"]`);if(g){g.style.opacity='.15';g.style.transform='scale(.55)'}lfx('chomp')},i*(ms||900))}
+function boxFill(r,from,to,ms){const sv=sp8(r,'box');if(!sv)return;for(let q=from;q<to;q++)later(()=>{const e=sv.querySelector(`.bx[data-r="${q}"]`);e&&e.setAttribute('fill','#ffd8a8');lfx('pop',q-from)},(q-from)*(ms||400))}
 /* ---- 分數數線：0 到 1，平分成 d 段，跳 k 次 ---- */
 function fnlFig(d,o){o=o||{};const W=380,L=26,u=(W-2*L)/d,Y=60;let s=`<line x1="${L-6}" y1="${Y}" x2="${W-L+8}" y2="${Y}" stroke="#1d2b3a" stroke-width="3"/>`;
   for(let i=0;i<=d;i++){const x=L+i*u;s+=`<line x1="${f1(x)}" y1="${Y-8}" x2="${f1(x)}" y2="${Y+8}" stroke="#1d2b3a" stroke-width="${i%d?2:3}"/>`;
     s+=`<g class="fl" data-i="${i}" opacity="${o.hide&&i%d?0:1}" style="transition:opacity .3s">${i===0?tx(x,Y+30,'0',{fs:16,col:'#1d2b3a',sw:3}):i===d?tx(x,Y+30,'1',{fs:16,col:'#1d2b3a',sw:3})+svgTok(x,Y+56,`[${i}/${d}]`,{fs:13,col:'#e03131'}):svgTok(x,Y+38,`[${i}/${d}]`,{fs:13,col:'#1c7ed6'})}</g>`}
   s+=`<g class="fh"></g>`;return svg8(W,Y+66,s,'fnl',` data-u="${f1(u)}" data-l="${L}" data-d="${d}"`)}
 function fnlHop(r,k,ms,cb){const sv=sp8(r,'fnl');if(!sv)return;const u=+sv.dataset.u,L=+sv.dataset.l,g=sv.querySelector('.fh');
-  for(let j=0;j<k;j++)later(()=>{const x1=L+j*u,x2=x1+u;g.insertAdjacentHTML('beforeend',`<path d="M${f1(x1)} 54 Q${f1((x1+x2)/2)} ${f1(54-Math.min(36,u*.8))} ${f1(x2)} 54" fill="none" stroke="#e8590c" stroke-width="3"/>`);const t=sv.querySelector(`.fl[data-i="${j+1}"]`);t&&t.setAttribute('opacity',1);tap8()},j*(ms||550));
+  for(let j=0;j<k;j++)later(()=>{const x1=L+j*u,x2=x1+u;g.insertAdjacentHTML('beforeend',`<path d="M${f1(x1)} 54 Q${f1((x1+x2)/2)} ${f1(54-Math.min(36,u*.8))} ${f1(x2)} 54" fill="none" stroke="#e8590c" stroke-width="3"/>`);const t=sv.querySelector(`.fl[data-i="${j+1}"]`);t&&t.setAttribute('opacity',1);lfx('hop',j)},j*(ms||550));
   later(()=>cb&&cb(),k*(ms||550)+150)}
 /* ---- 兩條長條比一比：a=[n,d,名稱,顏色] ---- */
 function twoStrip(a,b,o){o=o||{};const W=380,x0=70,w=280,bh=30,P=bh+58;let s='';
@@ -2132,7 +2154,7 @@ function twoStrip(a,b,o){o=o||{};const W=380,x0=70,w=280,bh=30,P=bh+58;let s='';
     {const xe=x0+w*n/d,xm=(x0+xe)/2,yb=y+bh+6;s+=`<g class="tsl" data-k="${k}"><path d="M${x0+1} ${yb} v6 H${f1(xe-1)} v-6" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>${svgTok(xm,y+bh+30,`[${n}/${d}]`,{fs:13,col:'#1d2b3a'})}</g>`}});
   return svg8(W,P+bh+60,s,'two',` data-c0="${a[3]}" data-c1="${b[3]}" data-n0="${a[0]}" data-n1="${b[0]}"`)}
 function twoFill(r,k,ms,cb){const sv=sp8(r,'two');if(!sv)return;const col=sv.dataset['c'+k];const L=[...sv.querySelectorAll(`.ts[data-k="${k}"]`)].filter(e=>e.dataset.n!=='x');let i=0;
-  const need=+sv.dataset['n'+k];L.forEach((e,j)=>{if(j<need)later(()=>{e.setAttribute('fill',col);tap8()},j*(ms||300))});later(()=>cb&&cb(),need*(ms||300)+150)}
+  const need=+sv.dataset['n'+k];L.forEach((e,j)=>{if(j<need)later(()=>{e.setAttribute('fill',col);lfx('pop',j)},j*(ms||300))});later(()=>cb&&cb(),need*(ms||300)+150)}
 
 /* 唸的時候：不唸表情符號；「2隻、2朵…」唸成「兩」 */
 {const _sp1=spoken;spoken=function(s){s=String(s).replace(/\p{Extended_Pictographic}️?/gu,'').replace(/(^|[^\d第．.])2(?=(?:隻|朵|張|本|枝|輛|盆|下|瓶|艘|份|幅|天|點|碗|包|盒|袋|束|排|台|雙|位|罐|頭|間|歲|元|分鐘|格|步|跳|片|顆|籃|串|堆|缸|組|盤|副|行|段|戶|輪|圈|週|星期|公升|公斤|杯|匙|盞|臺))/g,'$1兩');return _sp1(s)}}
@@ -2530,7 +2552,7 @@ function clsTkw(st){
   });
   speakSeq(['關鍵字。題目裡的關鍵字，會告訴我們要怎麼想。點一個關鍵字，聽聽看。']);
 }
-function openClass(){go('class');CLS.scene=0;renderClass()}
+function openClass(){syncLfx();go('class');CLS.scene=0;renderClass()}
 function clsUnpause(){document.body.classList.remove('sp-paused');if(window.SP2&&SP2.paused){SP2.paused=false;clearInterval(SP2.iv);window.spSync2&&spSync2()}if(window.SP2&&SP2.frz){SP2.frz=false;CLK.paused=false;CLK.pend=[]}}
 function renderClass(){
   clsUnpause();
