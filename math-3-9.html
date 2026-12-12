@@ -2125,11 +2125,12 @@ function fnlHop(r,k,ms,cb){const sv=sp8(r,'fnl');if(!sv)return;const u=+sv.datas
   for(let j=0;j<k;j++)later(()=>{const x1=L+j*u,x2=x1+u;g.insertAdjacentHTML('beforeend',`<path d="M${f1(x1)} 54 Q${f1((x1+x2)/2)} ${f1(54-Math.min(36,u*.8))} ${f1(x2)} 54" fill="none" stroke="#e8590c" stroke-width="3"/>`);const t=sv.querySelector(`.fl[data-i="${j+1}"]`);t&&t.setAttribute('opacity',1);tap8()},j*(ms||550));
   later(()=>cb&&cb(),k*(ms||550)+150)}
 /* ---- 兩條長條比一比：a=[n,d,名稱,顏色] ---- */
-function twoStrip(a,b,o){o=o||{};const W=380,x0=70,w=280,bh=30;let s='';
-  [a,b].forEach(([n,d,nm,col],k)=>{const y=8+k*(bh+30);s+=tx(x0-8,y+bh/2+6,nm,{fs:14,col:'#1d2b3a',sw:3,a:'end'});
-    for(let j=0;j<d;j++)s+=`<rect class="ts" data-k="${k}" data-j="${j}" x="${f1(x0+w*j/d)}" y="${y}" width="${f1(w/d)}" height="${bh}" fill="${j<n&&!o.hide?col:'#fff'}" stroke="#1d2b3a" stroke-width="1.4" style="transition:fill .3s"/>`;
-    s+=`<g class="tsl" data-k="${k}">${svgTok(x0+w*n/d,y+bh+20,`[${n}/${d}]`,{fs:13,col:'#1d2b3a'})}</g>`});
-  return svg8(W,2*(bh+30)+10,s,'two',` data-c0="${a[3]}" data-c1="${b[3]}" data-n0="${a[0]}" data-n1="${b[0]}"`)}
+function twoStrip(a,b,o){o=o||{};const W=380,x0=70,w=280,bh=30,P=bh+58;let s='';
+  [a,b].forEach(([n,d,nm,col],k)=>{const y=8+k*P;s+=tx(x0-8,y+bh/2+6,nm,{fs:14,col:'#1d2b3a',sw:3,a:'end'});
+    for(let j=0;j<d;j++){s+=`<rect class="ts" data-k="${k}" data-j="${j}" x="${f1(x0+w*j/d)}" y="${y}" width="${f1(w/d)}" height="${bh}" fill="${j<n&&!o.hide?col:'#fff'}" stroke="#1d2b3a" stroke-width="1.4" style="transition:fill .3s"/>`;
+      if(d<=12)s+=`<text x="${f1(x0+w*(j+.5)/d)}" y="${y+bh/2}" text-anchor="middle" dominant-baseline="central" font-size="${d>8?11:14}" font-weight="900" fill="#c92a2a" stroke="#fff" stroke-width="2.5" paint-order="stroke" pointer-events="none">${j+1}</text>`}
+    s+=`<g class="tsl" data-k="${k}">${svgTok(x0+w*n/d,y+bh+22,`[${n}/${d}]`,{fs:13,col:'#1d2b3a'})}</g>`});
+  return svg8(W,P+bh+56,s,'two',` data-c0="${a[3]}" data-c1="${b[3]}" data-n0="${a[0]}" data-n1="${b[0]}"`)}
 function twoFill(r,k,ms,cb){const sv=sp8(r,'two');if(!sv)return;const col=sv.dataset['c'+k];const L=[...sv.querySelectorAll(`.ts[data-k="${k}"]`)].filter(e=>e.dataset.n!=='x');let i=0;
   const need=+sv.dataset['n'+k];L.forEach((e,j)=>{if(j<need)later(()=>{e.setAttribute('fill',col);tap8()},j*(ms||300))});later(()=>cb&&cb(),need*(ms||300)+150)}
 
