@@ -2703,7 +2703,7 @@ function introL(I){const L=[];if(I.q)L.push({t:I.q,gap:900});
 const KQ=(id,name,prob,rows,fig,lines,ask,I)=>{STEPNAME[id]=name;LSTEP[id]={f:S=>{S.prob(prob);
   const at=I?(I.at||0):-1,sf=()=>sameFig(I.kind,I),L=lines.slice();
   if(I){if(L[at]){const o=L[at],orig=o.on;L[at]=Object.assign({},o,{on:(r,eq)=>{kqSwap(r,fig());orig&&later(()=>orig(r,eq),350)}})}
-    const pre=at>0?[...L.slice(0,at-1),Object.assign({},L[at-1],{on:(r,eq)=>{L[at-1].on&&L[at-1].on(r,eq);later(()=>kqSwap(r,sf()),3200)}})]:[];
+    const po=at>0?L[at-1].on:null,pre=at>0?[...L.slice(0,at-1),Object.assign({},L[at-1],{on:(r,eq)=>{po&&po(r,eq);later(()=>kqSwap(r,sf()),3200)}})]:[];
     L.splice(0,at,...pre,...introL(I))}
   S.stage(kqStage(rows,(I&&at===0)?sf():fig()));
   lsRun(S,[{t:prob,gap:900},...(ask?[KASK]:[]),...L],()=>S.ready())}}};
