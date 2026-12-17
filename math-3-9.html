@@ -2717,11 +2717,34 @@ const KQ=(id,name,prob,rows,fig,lines,ask,I)=>{STEPNAME[id]=name;LSTEP[id]={f:S=
     L.splice(0,at,...pre,...introL(I))}
   S.stage(kqStage(rows,(I&&at===0)?sf():fig()));
   lsRun(S,[{t:prob,gap:900},...(ask?[KASK]:[]),...L],()=>S.ready())}}};
-KQ('k01','1 同一個東西','一張蔥油餅平分成6片，1片是幾張蔥油餅？',['在這一題：1張蔥油餅＝6片蔥油餅','6片中的6片＝[6/6]張＝1張 → 分母6','要的：1片 → 6片中的1片 → 分子1','問幾張 → 答案：[1/6]張'],()=>pieFig(1,6,0,{col:'#ffd8a8',num:true}),[
-  ...W6({k:'pie',q:'1片是幾張蔥油餅？',B:'張',N:'蔥油餅',s:'片',v:'拿了',has:'平分成'}),
-  {t:'全部6片是[6/6]張，那麼1片，就是6片中的1片，寫成[1/6]張。',gap:2400,on:(r,eq)=>{pieOut(r,0,'#ffa94d');later(()=>kqOn(r,2),1500);eq(tokH('6片中的1片＝[1/6]張'))}},
-  {t:'所以，1片是[1/6]張蔥油餅。',gap:1200,on:r=>{pieLab(r,'[1/6]張');kqOn(r,3)}},
-  {t:'記住：先看問句問「幾張」，找出一整張有幾片。全部6片是[6/6]張，要幾片，分子就是幾。',gap:1800,on:(r,eq)=>eq('<span class="keyp">🔑 全部6片＝[6/6]張＝1張；1片＝[1/6]張</span>')}],0,
+/* 第1題：比一比（1片和1張）、分數框 */
+function cmpFig(){const cx=105,cy=100,R=72,a1=-Math.PI/2,a2=a1+Math.PI/3;
+  const sl=`<path d="M0 0 L${f1(R*Math.cos(a1))} ${f1(R*Math.sin(a1))} A${R} ${R} 0 0 1 ${f1(R*Math.cos(a2))} ${f1(R*Math.sin(a2))} Z" fill="#ffa94d" stroke="${K9.ink}" stroke-width="2"/>`;
+  return svg8(380,236,`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#ffd8a8" stroke="${K9.ink}" stroke-width="2.5"/>`+tx(cx,212,'1張',{fs:24,col:'#e8590c'})+
+    `<g transform="translate(285 ${cy})"><g class="csl" style="transition:transform 1.8s ease-in-out">${sl}</g></g>`+tx(285,212,'1片',{fs:24,col:'#1c7ed6'}),'cmp')}
+function cmpMove(r){const g=r.querySelector('svg.cmp .csl');if(g){g.style.transform='translate(-180px,0)';lfx('slide')}}
+function frSvg(){return svg8(170,220,`<text class="fn" x="70" y="82" text-anchor="middle" font-size="58" font-weight="900" fill="#1c7ed6">?</text>
+  <line x1="20" y1="108" x2="120" y2="108" stroke="${K9.ink}" stroke-width="5" stroke-linecap="round"/>
+  <text class="fd" x="70" y="178" text-anchor="middle" font-size="58" font-weight="900" fill="#e8590c">?</text>
+  <text class="fnu" x="122" y="80" font-size="26" font-weight="900" fill="#1c7ed6"></text><text class="fdu" x="122" y="176" font-size="26" font-weight="900" fill="#e8590c"></text>
+  <text class="fmk" x="150" y="122" text-anchor="middle" font-size="40" font-weight="900"></text>`,'fr1')}
+function frSet(r,o){const sv=sp8(r,'fr1');if(!sv)return;const T=(c,v)=>{const e=sv.querySelector('.'+c);if(e&&v!=null){e.textContent=v;e.animate&&e.animate([{transform:'scale(1.6)',transformOrigin:'center',transformBox:'fill-box'},{transform:'scale(1)'}],{duration:600})}};
+  T('fn',o.n);T('fd',o.d);T('fnu',o.nu);T('fdu',o.du);if(o.mk!=null){const m=sv.querySelector('.fmk');m.textContent=o.mk;m.setAttribute('fill',o.mk==='✓'?'#2b8a3e':'#e03131')}lfx('ding')}
+const K1FIG=()=>`<div style="display:flex;align-items:center;justify-content:center;gap:4%;width:100%;height:100%">${pieFig(1,6,0,{col:'#ffd8a8',num:true,lab:false})}${frSvg()}</div>`;
+KQ('k01','1 同一個東西','一張蔥油餅平分成6片，1片是幾張蔥油餅？',['在這一題：1張蔥油餅＝6片蔥油餅','比1張少 → 用分數','一整張有6片 → 分母6','要的：1片 → 分子1','答案：[1/6]張'],cmpFig,[
+  {t:'我們把1片和1張放在一起比一比。',gap:1000},
+  {t:'1片是1張嗎？不是，1片比1張小很多。',gap:2200,on:r=>cmpMove(r)},
+  {t:'1片連1張都不到，所以答案不能說1張，也不能說2張、3張。',gap:1200,on:(r,eq)=>{eq('1張 ✗');later(()=>eq('1張 ✗　2張 ✗'),1600);later(()=>eq('1張 ✗　2張 ✗　3張 ✗'),2800)}},
+  {t:'比1張還少的時候，就要用分數來說。所以，這一題的答案是一個分數。',gap:1400,on:(r,eq)=>{kqOn(r,1);eq('比1張少 → 用分數')}},
+  {t:'分數的分母和分子，單位要一樣。不可以分母用「張」、分子用「片」。',gap:1400,on:(r,eq)=>{kqSwap(r,K1FIG());later(()=>frSet(r,{n:'',d:'',nu:'片',du:'張',mk:'✗'}),400);eq('分母：張　分子：片　✗')}},
+  {t:'在這一題，1張蔥油餅＝6片蔥油餅，所以我們都用「片」來數。',gap:1200,on:(r,eq)=>{frSet(r,{n:'?',d:'?',nu:'',du:'',mk:''});eq(tokH('1張＝6片 → 都用「片」來數'))}},
+  {t:'數一數，一整張蔥油餅有幾片？1、2、3、4、5、6，有6片。',gap:3400,on:r=>pieFill(r,0,6,450,null,'#ffa94d')},
+  {t:'分母，就是一整張有幾片，所以分母是6。',gap:1200,on:r=>{frSet(r,{d:'6'});kqOn(r,2)}},
+  {t:'我們要的是1片，所以分子是1。',gap:2400,on:r=>{pzClr(r,'#fff8e1');later(()=>pieOut(r,0,'#ffa94d'),200);later(()=>{frSet(r,{n:'1'});kqOn(r,3)},1500)}},
+  {t:'分母是6片，分子是1片，都用「片」來數，單位一樣了。',gap:1400,on:(r,eq)=>{frSet(r,{nu:'片',du:'片',mk:'✓'});eq('分母：6片　分子：1片　✓')}},
+  {t:'6片中的1片，就是[1/6]張。',gap:1200,on:(r,eq)=>eq(tokH('6片中的1片＝[1/6]張'))},
+  {t:'題目問幾張，答案要寫「張」。所以，1片是[1/6]張蔥油餅。',gap:1400,on:(r,eq)=>{kqOn(r,4);eq(tokH('1片是[1/6]張蔥油餅'))}},
+  {t:'記住：比1張少，要用分數。分母和分子的單位要一樣。分母是一整個有幾片，分子是要的有幾片。',gap:1800,on:(r,eq)=>eq('<span class="keyp">🔑 比1張少用分數；分母、分子單位要一樣</span>')}],0,
   {kind:'pie',whole:'1張蔥油餅',parts:'6片蔥油餅',bu:'張',su:'片',q:'先看最後一句：「1片是幾張蔥油餅？」這一句有兩個單位：「片」和「張」。',sp:'一張蔥油餅，平分成6片。',mg:'這6片合起來，還是原來那一張蔥油餅。',twice:1});
 
 KQ('k02','2 拿了幾個，是幾盒','一盒雞蛋有6個，媽媽拿了5個雞蛋，是拿了幾盒雞蛋？',['在這一題：1盒雞蛋＝6個雞蛋','6個中的6個＝[6/6]盒＝1盒 → 分母6','要的：5個 → 6個中的5個 → 分子5','問幾盒 → 答案：[5/6]盒'],()=>boxFig(6,1,0,'🥚',{cap:'1盒＝6個'}),[
