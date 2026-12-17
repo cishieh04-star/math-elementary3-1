@@ -770,6 +770,11 @@ svg.pie .knife text{font-size:32px}
 .tbtns .spbar2 .spt{display:none}
 .spbar2 .spd2{max-width:calc(var(--u)*7)}.spbar2{justify-content:center}
 .les-stage .lprob{flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;gap:.4em;flex-wrap:wrap;background:#fff8db;border:2px solid #f0c040;border-radius:calc(var(--u)*.6);padding:.15em .6em;font-weight:900;font-size:calc(var(--u)*1.05);color:#1d2b3a;margin-bottom:.3em}
+.kqw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.3);width:100%;height:100%;min-height:0}
+.kq39{display:flex;flex-direction:column;gap:.15em;font-size:calc(var(--u)*.74);font-weight:900;flex:none;max-width:96%}
+.kq39 div{background:#fff4e6;border:2px solid #f08c00;border-radius:.6em;padding:.05em .6em;opacity:.18;transition:opacity .4s}
+.kq39 div.on{opacity:1}.kq39 div:last-child{background:#ebfbee;border-color:#2b8a3e;color:#2b8a3e}
+.kqf{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}.kqf svg{max-width:100%;max-height:100%}
 .les-stage .lprob .lpt{background:#f08c00;color:#fff;border-radius:.4em;padding:0 .4em;font-size:.8em}
 .les-stage{flex-direction:column}.les-stage>svg,.les-stage>.stk2{flex:1 1 auto;min-height:0;max-width:100%}
 .les-stage>.lprob{position:absolute;top:2%;left:3%;right:3%;z-index:2;margin:0}
@@ -949,7 +954,7 @@ svg.cf .dim{opacity:.25}
 
  <section class="scr" id="class">
   <div class="bar"><button class="btn" id="clsHome">回首頁</button><span class="sp"></span><button class="btn lfxbtn" onclick="toggleLfx()">🎵 音效：開／關</button><button class="btn vbtn"></button></div>
-  <div class="seg" id="clsTabs" style="margin-top:calc(var(--u)*.5)"><button class="btn sel">完整課程</button><button class="btn">切披薩</button><button class="btn">比比看</button><button class="btn">關鍵字</button></div>
+  <div class="seg" id="clsTabs" style="margin-top:calc(var(--u)*.5)"><button class="btn sel">完整課程</button><button class="btn">切披薩</button><button class="btn">比比看</button><button class="btn">看懂題目</button><button class="btn">關鍵字</button></div>
   <div class="stage" id="clsStage" style="margin-top:calc(var(--u)*.4)"></div>
  </section>
 
@@ -2562,7 +2567,7 @@ function renderClass(){
   $$('#clsTabs .btn').forEach((b,i)=>b.classList.toggle('sel',i===CLS.scene));
   try{lessonStop()}catch(e){}TTS.stop();
   const st=$('#clsStage');st.classList.remove('free');
-  if(CLS.scene===0)clsLesson(st);else if(CLS.scene===1)clsRoll(st);else if(CLS.scene===2)clsFan(st);else clsTkw(st);
+  if(CLS.scene===0)clsLesson(st);else if(CLS.scene===1)clsRoll(st);else if(CLS.scene===2)clsFan(st);else if(CLS.scene===3)clsKw39(st);else clsTkw(st);
 }
 function clsLesson(st){
   const L=CLS_CH,steps=[],chaps=[],names=[];
@@ -2656,6 +2661,142 @@ Object.assign(LES_NAME,{e1:'幾分之一',e2:'幾分之幾',e3:'整個是1',e4:'
 Object.assign(LES_SET,{e1:['r1'],e2:['r2','r2q'],e3:['r3'],e4:['r4','r4b'],e5:['r5'],e6:['r6'],e7:['r7'],e8:['r8'],
   lv1:['r1'],lv2:['r2'],lv3:['r2'],lv4:['r3'],lv5:['r4'],lv6:['r5'],lv7:['r6'],lv8:['r7']});
 Object.assign(STEPNAME,{r1:'幾分之一',r2:'幾分之幾',r2q:'考考你',r3:'整個是1',r4:'一盒裡的分數',r4b:'平分成幾份',r5:'數線排一排',r6:'分母一樣比大小',r7:'幾分之一比大小',r8:'重點整理'});
+/* ===== 2026-12 看懂題目：找一整個，數一份一份（20題，數字都用6） ===== */
+const kqHTML=rows=>`<div class="kq39">${rows.map((t,i)=>`<div data-i="${i}">${tokH(t)}</div>`).join('')}</div>`;
+const kqOn=(r,i)=>{const e=r&&r.querySelector(`.kq39 div[data-i="${i}"]`);if(e){e.classList.add('on');lfx('ding')}};
+const kqStage=(rows,fig)=>`<div class="kqw">${kqHTML(rows)}<div class="kqf">${fig}</div></div>`;
+const kqSwap=(r,fig)=>{const f=r&&r.querySelector('.kqf');if(f)f.innerHTML=fig};
+/* 平分給人：東西一個一個發給每個人 */
+function share39(n,e,nm){const W=380,H=200,bw=(W-20-(n-1)*6)/n;let s=tx(10,18,`一袋${nm}：${n}顆`,{fs:14,col:K9.ink,sw:3,a:'start'});
+  for(let k=0;k<n;k++){const x=10+k*(bw+6);s+=`<rect x="${f1(x)}" y="110" width="${f1(bw)}" height="56" rx="8" fill="#fff" stroke="${K9.ink}" stroke-width="2"/>`+tx(x+bw/2,186,`第${k+1}人`,{fs:12,col:K9.ink,sw:2})}
+  for(let i=0;i<n;i++){const sx=30+i*30,sy=50,tx2=10+i*(bw+6)+bw/2,ty=138;s+=`<g class="sm" data-dx="${f1(tx2-sx)}" data-dy="${f1(ty-sy)}" style="transition:transform .6s ease-in-out">${emo(sx,sy,e,24)}</g>`}
+  return svg8(W,H,s,'shr')}
+function shareRun(r,ms){const L=[...r.querySelectorAll('.sm')];L.forEach((g,i)=>later(()=>{g.style.transform=`translate(${g.dataset.dx}px,${g.dataset.dy}px)`;lfx('pop',i)},300+i*(ms||500)))}
+const rings=(r,from,to,ms)=>{for(let i=from;i<to;i++)later(()=>boxRing(r,i),(i-from)*(ms||450))};
+const KASK={t:'先問自己兩件事：一整個平分成幾份？要的有幾份？想一想。',gap:2400};
+const KQ=(id,name,prob,rows,fig,lines,ask)=>{STEPNAME[id]=name;LSTEP[id]={f:S=>{S.prob(prob);S.stage(kqStage(rows,fig()));
+  lsRun(S,[{t:prob,gap:900},...(ask?[KASK]:[]),...lines],()=>S.ready())}}};
+const PIE6=()=>pieFig(1,6,0,{col:'#ffd8a8',num:true,uncut:true});
+
+KQ('k01','1 一片是幾張','一張蔥油餅平分成6片，1片是幾張蔥油餅？',['一整個：一張蔥油餅，平分成6片 → 分母6','要的：1片 → 分子1','答案：[1/6]張'],PIE6,[
+  {t:'先找一整個。一整個是一張蔥油餅。',gap:800},
+  {t:'把它切成6片。',gap:5200,on:r=>pieCut(r,700)},
+  {t:'每一片都一樣大，這叫做平分。平分成6片，下面的分母就是6。',gap:1200,on:r=>kqOn(r,0)},
+  {t:'再數要的有幾份。題目問1片，把第1片拿出來。',gap:2400,on:r=>pieOut(r,0,'#ffa94d')},
+  {t:'要的是1片，上面的分子就是1。',gap:800,on:r=>kqOn(r,1)},
+  {t:'所以1片是[1/6]張蔥油餅。',gap:1200,on:(r,eq)=>{pieLab(r,'[1/6]張');kqOn(r,2);eq(tokH('1片＝[1/6]張'))}},
+  {t:'以後每一題，都先問兩件事：一整個平分成幾份？這是分母。要的有幾份？這是分子。',gap:1800,on:(r,eq)=>eq('<span class="keyp">🔑 一整個平分成幾份 → 分母；要的有幾份 → 分子</span>')}]);
+
+KQ('k02','2 拿了幾個，是幾盒','一盒雞蛋有6個，媽媽拿了5個雞蛋，是拿了幾盒雞蛋？',['一整個：一盒雞蛋，有6個 → 分母6','要的：拿了5個 → 分子5','答案：[5/6]盒'],()=>boxFig(6,1,0,'🥚',{cap:'一盒雞蛋：6個'}),[
+  {t:'一整個是什麼？是一盒雞蛋。一盒有6個，每個雞蛋就是一份，平分成6份，分母是6。',gap:1200,on:r=>kqOn(r,0)},
+  {t:'要的有幾份？媽媽拿了5個：1、2、3、4、5。',gap:2800,on:r=>rings(r,0,5,500)},
+  {t:'要的是5份，分子是5。',gap:800,on:r=>kqOn(r,1)},
+  {t:'所以拿了[5/6]盒雞蛋。注意：答案要用「盒」來回答。',gap:1500,on:(r,eq)=>{kqOn(r,2);eq(tokH('5個＝[5/6]盒'))}}]);
+
+KQ('k03','3 幾袋是幾個','一袋柳丁有6個，小聖吃了[3/6]袋柳丁，是吃了幾個柳丁？',['一整個：一袋柳丁，有6個 → 分母6','[3/6]袋：6份裡面的3份','答案：3個'],()=>boxFig(6,1,0,'🍊',{cap:'一袋柳丁：6個'}),[
+  {t:'這一題反過來問。一整個是一袋柳丁，一袋有6個，平分成6份，每份就是1個。',gap:1200,on:r=>kqOn(r,0)},
+  {t:'[3/6]袋，就是6份裡面的3份，也就是3個柳丁：1、2、3。',gap:2200,on:r=>{kqOn(r,1);rings(r,0,3,550)}},
+  {t:'所以小聖吃了3個柳丁。這一題要用「個」來回答。',gap:1500,on:(r,eq)=>{kqOn(r,2);eq(tokH('[3/6]袋＝3個'))}}]);
+
+KQ('k04','4 平分給人','一袋彈珠有6顆，平分給6個人，一個人分到幾顆，是幾袋彈珠？',['一整個：一袋彈珠，有6顆 → 分母6','每人分到：1顆 → 分子1','答案：1顆，是[1/6]袋'],()=>share39(6,'🔵','彈珠'),[
+  {t:'一整個是一袋彈珠，有6顆，平分成6份，分母是6。',gap:800,on:r=>kqOn(r,0)},
+  {t:'平分給6個人，一個一個發：每個人都分到1顆。',gap:3800,on:r=>shareRun(r,500)},
+  {t:'每個人分到1顆，是6份裡面的1份，分子是1。',gap:800,on:r=>kqOn(r,1)},
+  {t:'所以一個人分到1顆，也就是[1/6]袋彈珠。',gap:1500,on:(r,eq)=>{kqOn(r,2);eq(tokH('1顆＝[1/6]袋'))}}]);
+
+KQ('k05','5 杯是幾瓶','一瓶果汁剛好可以倒滿6個相同的杯子，安安喝了5杯，也就是喝了幾瓶果汁？',['一整個：一瓶果汁＝6杯 → 分母6','要的：喝了5杯 → 分子5','答案：[5/6]瓶'],()=>boxFig(6,1,0,'🥤',{cap:'一瓶果汁＝6杯'}),[
+  {t:'一整個是一瓶果汁，剛好倒滿6杯，所以一瓶平分成6杯，分母是6。',gap:1000,on:r=>kqOn(r,0)},
+  {t:'安安喝了5杯：1、2、3、4、5。',gap:2800,on:r=>rings(r,0,5,500)},
+  {t:'喝了5杯，分子是5。所以安安喝了[5/6]瓶果汁。',gap:1500,on:(r,eq)=>{kqOn(r,1);later(()=>kqOn(r,2),800);eq(tokH('5杯＝[5/6]瓶'))}}]);
+
+KQ('k06','6 瓶和杯一共','一瓶柳橙汁剛好可以倒滿6杯，小睿喝了[2/6]瓶，小萱喝了3杯，兩個人一共喝了幾杯柳橙汁？',['一整個：一瓶＝6杯','[2/6]瓶就是2杯，再加小萱的3杯','答案：5杯'],()=>stripFig(1,6,0,{u:'瓶'}),[
+  {t:'一整個是一瓶柳橙汁，平分成6杯。',gap:800,on:r=>kqOn(r,0)},
+  {t:'小睿喝了[2/6]瓶，就是6杯裡面的2杯。',gap:1600,on:r=>pieFill(r,0,2,500,null,'#ffa94d')},
+  {t:'小萱喝了3杯。',gap:2000,on:r=>{kqOn(r,1);pieFill(r,2,5,500,null,'#74c0fc')}},
+  {t:'2杯加3杯，一共是5杯。題目問幾杯，答案用「杯」來回答。',gap:1500,on:(r,eq)=>{kqOn(r,2);eq(tokH('[2/6]瓶＝2杯　2＋3＝5杯'))}}],1);
+
+KQ('k07','7 合起來','一盒巧克力有6片，小如在上午吃了[2/6]盒，下午又吃了1片，一共吃了幾盒巧克力？',['一整個：一盒巧克力，有6片 → 分母6','要的：2片＋1片＝3片 → 分子3','答案：[3/6]盒'],()=>boxFig(6,1,0,'🍫',{cap:'一盒巧克力：6片'}),[
+  {t:'一整個是一盒巧克力，有6片，分母是6。',gap:800,on:r=>kqOn(r,0)},
+  {t:'上午吃了[2/6]盒，就是2片。',gap:1400,on:r=>rings(r,0,2,500)},
+  {t:'下午又吃了1片，一共是3片，分子是3。',gap:1400,on:r=>{boxRing(r,2);kqOn(r,1)}},
+  {t:'所以一共吃了[3/6]盒巧克力。',gap:1500,on:(r,eq)=>{kqOn(r,2);eq(tokH('2片＋1片＝3片＝[3/6]盒'))}}],1);
+
+KQ('k08','8 還剩下','一盒雞蛋有6個，媽媽買了一盒雞蛋，做蛋糕用了3個，炒飯用了2個，還剩下幾盒雞蛋？',['一整個：一盒雞蛋，有6個 → 分母6','剩下的：6－3－2＝1個 → 分子1','答案：[1/6]盒'],()=>boxFig(6,1,0,'🥚',{cap:'一盒雞蛋：6個'}),[
+  {t:'一整個是一盒雞蛋，有6個，分母是6。',gap:800,on:r=>kqOn(r,0)},
+  {t:'做蛋糕用了3個，炒飯用了2個，一個一個拿走。',gap:5000,on:r=>boxEat(r,5,800)},
+  {t:'還剩下1個，分子是1。',gap:1000,on:r=>{boxRing(r,5);kqOn(r,1)}},
+  {t:'所以還剩下[1/6]盒雞蛋。',gap:1500,on:(r,eq)=>{kqOn(r,2);eq(tokH('6－3－2＝1個＝[1/6]盒'))}}],1);
+
+KQ('k09','9 同一盤比多少','一盤水餃有6顆。弟弟吃了[2/6]盤，妹妹吃了[4/6]盤，誰吃的水餃比較多？',['一整個：一盤水餃，有6顆 → 分母都是6','弟弟2份，妹妹4份','答案：妹妹吃的比較多'],()=>twoStrip([2,6,'弟弟','#ffa94d'],[4,6,'妹妹','#74c0fc'],{hide:1}),[
+  {t:'一整個都是一盤水餃，平分成6份，分母一樣是6。',gap:800,on:r=>kqOn(r,0)},
+  {t:'弟弟吃了2份，妹妹吃了4份。',gap:3000,on:r=>{kqOn(r,1);twoFill(r,0,400,()=>twoFill(r,1,400))}},
+  {t:'分母一樣，就比份數：4份比2份多，所以妹妹吃的比較多。',gap:1500,on:(r,eq)=>{kqOn(r,2);eq(tokH('[4/6]＞[2/6]'))}}],1);
+
+KQ('k10','10 幾塊和幾桶比','一桶炸雞有6塊炸雞塊，小元吃了[3/6]桶，小祥吃了2塊，誰吃的炸雞比較多？',['一整個：一桶炸雞，有6塊','小元[3/6]桶＝3塊，小祥2塊','答案：小元吃的比較多'],()=>twoStrip([3,6,'小元','#ffa94d'],[2,6,'小祥','#74c0fc'],{hide:1}),[
+  {t:'一整個是一桶炸雞，有6塊。',gap:800,on:r=>kqOn(r,0)},
+  {t:'一個說幾桶，一個說幾塊，要先變成一樣。小元吃了[3/6]桶，就是3塊；小祥吃了2塊。',gap:3000,on:r=>{kqOn(r,1);twoFill(r,0,400,()=>twoFill(r,1,400))}},
+  {t:'3塊比2塊多，所以小元吃的比較多。',gap:1500,on:(r,eq)=>{kqOn(r,2);eq(tokH('[3/6]桶＝3塊　3塊＞2塊'))}}],1);
+
+KQ('k11','11 一樣多','一套故事書有6本，萍萍看了4本，瑞瑞看了[4/6]套，誰看的書比較多？',['一整個：一套故事書，有6本','萍萍4本，瑞瑞[4/6]套＝4本','答案：一樣多'],()=>twoStrip([4,6,'萍萍','#ffa94d'],[4,6,'瑞瑞','#74c0fc'],{hide:1}),[
+  {t:'一整個是一套故事書，有6本。',gap:800,on:r=>kqOn(r,0)},
+  {t:'萍萍看了4本；瑞瑞看了[4/6]套，也就是4本。',gap:3000,on:r=>{kqOn(r,1);twoFill(r,0,400,()=>twoFill(r,1,400))}},
+  {t:'4本和4本，所以兩個人看的一樣多。',gap:1500,on:(r,eq)=>{kqOn(r,2);eq(tokH('[4/6]套＝4本'))}}],1);
+
+KQ('k12','12 可能吃了幾片','一包肉乾有6片。小申吃了[5/6]包，小琦吃了一些，小琦吃的數量比小申少，但比3片多，小琦可能吃了幾片肉乾？',['一整個：一包肉乾，有6片','小申[5/6]包＝5片；要比5片少、比3片多','答案：4片'],()=>boxFig(6,1,0,'🥓',{cap:'一包肉乾：6片'}),[
+  {t:'一整個是一包肉乾，有6片。',gap:800,on:r=>kqOn(r,0)},
+  {t:'小申吃了[5/6]包，就是5片。',gap:2600,on:r=>rings(r,0,5,450)},
+  {t:'小琦吃的要比5片少，又要比3片多。3片不行，5片也不行，只有4片。',gap:1500,on:(r,eq)=>{kqOn(r,1);eq(tokH('比5片少、比3片多 → 4片'))}},
+  {t:'所以小琦可能吃了4片肉乾。',gap:1500,on:r=>kqOn(r,2)}],1);
+
+KQ('k13','13 比分母','有兩條一樣長的繩子，小白用掉一條的[1/3]，小黑用掉另一條的[1/6]，誰用掉的繩子比較長？',['一整個：一條繩子（兩條一樣長）','[1/3]：分成3份拿1份；[1/6]：分成6份拿1份','答案：小白用掉的比較長'],()=>twoStrip([1,3,'小白','#ffa94d'],[1,6,'小黑','#74c0fc'],{hide:1}),[
+  {t:'一整個是一條繩子，兩條一樣長。',gap:800,on:r=>kqOn(r,0)},
+  {t:'小白的繩子平分成3份，用掉1份；小黑的繩子平分成6份，用掉1份。',gap:2200,on:r=>{kqOn(r,1);twoFill(r,0,400,()=>twoFill(r,1,400))}},
+  {t:'看圖：分成3份的每一份比較長。分子都是1，分母越大，每一份越小。所以小白用掉的比較長。',gap:1500,on:(r,eq)=>{kqOn(r,2);eq(tokH('[1/3]＞[1/6]'))}}],1);
+
+KQ('k14','14 切法不同','雅雅和玉玉各買一條相同的蛋糕，雅雅將蛋糕平分切成6塊，玉玉將蛋糕平分切成3塊，2個人分別吃了其中的2塊，各是吃了幾條蛋糕？誰吃的比較多？',['一整個：一條蛋糕（兩條一樣大）','雅雅：6塊裡的2塊＝[2/6]條；玉玉：3塊裡的2塊＝[2/3]條','答案：玉玉吃的比較多'],()=>twoStrip([2,6,'雅雅','#ffa94d'],[2,3,'玉玉','#74c0fc'],{hide:1}),[
+  {t:'一整個是一條蛋糕，兩條一樣大。',gap:800,on:r=>kqOn(r,0)},
+  {t:'雅雅切成6塊，吃了2塊，是[2/6]條；玉玉切成3塊，吃了2塊，是[2/3]條。',gap:2400,on:r=>{kqOn(r,1);twoFill(r,0,400,()=>twoFill(r,1,400))}},
+  {t:'同樣吃2塊，可是玉玉的每一塊比較大，所以玉玉吃的比較多。',gap:1500,on:(r,eq)=>{kqOn(r,2);eq(tokH('[2/3]＞[2/6]'))}}],1);
+
+KQ('k15','15 長度','姐姐買了一條長1公尺的緞帶，平分剪成6段。包裝禮物盒用了3段，裝飾卡片用了1段。裝飾卡片用了幾公尺的緞帶？',['一整個：一條緞帶1公尺，平分成6段 → 分母6','要的：裝飾卡片1段 → 分子1','答案：[1/6]公尺'],()=>stripFig(1,6,0,{u:'公尺'}),[
+  {t:'一整個是一條1公尺的緞帶，平分剪成6段，分母是6。',gap:800,on:r=>kqOn(r,0)},
+  {t:'包裝禮物盒用了3段；題目問的是裝飾卡片，只用了1段。',gap:2400,on:r=>{pieFill(r,0,3,400,null,'#dee2e6');later(()=>pieFill(r,3,4,400,null,'#ffa94d'),1600)}},
+  {t:'要的是1段，分子是1。小心，不要看成包裝禮物盒的3段。',gap:1000,on:r=>kqOn(r,1)},
+  {t:'所以裝飾卡片用了[1/6]公尺的緞帶。',gap:1500,on:(r,eq)=>{kqOn(r,2);eq(tokH('1段＝[1/6]公尺'))}}],1);
+
+KQ('k16','16 合起來是一整張','一張色紙平分成6份，2份可以摺1隻紙飛機，摺3隻紙飛機需要幾張色紙？',['一整個：一張色紙，平分成6份 → 分母6','要的：3隻，每隻2份 → 6份 → 分子6','答案：[6/6]張，就是1張'],()=>stripFig(1,6,0,{u:'張'}),[
+  {t:'一整個是一張色紙，平分成6份，分母是6。',gap:800,on:r=>kqOn(r,0)},
+  {t:'摺1隻紙飛機用2份，摺3隻：2份、2份、2份，一共6份。',gap:3400,on:r=>{pieFill(r,0,2,400,null,'#ffa94d');later(()=>pieFill(r,2,4,400,null,'#74c0fc'),1000);later(()=>pieFill(r,4,6,400,null,'#69db7c'),2000)}},
+  {t:'要的是6份，分子是6。[6/6]張，就是整整1張色紙。',gap:1500,on:(r,eq)=>{kqOn(r,1);later(()=>kqOn(r,2),800);eq(tokH('2＋2＋2＝6份　[6/6]張＝1張'))}}],1);
+
+KQ('k17','17 陷阱：還剩下','媽媽把一張蔥油餅平分切成幾片，且每片都一樣大，爸爸吃了2片後，還剩下4片。也可以說爸爸吃了幾張蔥油餅？',['一整個：吃的2片＋剩的4片＝6片 → 分母6','要的：爸爸吃了2片 → 分子2','答案：[2/6]張'],()=>pieFig(1,6,0,{col:'#ffd8a8',num:true}),[
+  {t:'小心！題目沒有直接說切成幾片。一整個是一張蔥油餅，要把吃掉的和剩下的合起來。',gap:1000},
+  {t:'爸爸吃了2片，還剩下4片，2加4等於6，一整張是6片，分母是6，不是4。',gap:2400,on:r=>{pieOut(r,0,'#ffa94d');later(()=>pieOut(r,1,'#ffa94d'),900);kqOn(r,0)}},
+  {t:'要的是爸爸吃的2片，分子是2。',gap:800,on:r=>kqOn(r,1)},
+  {t:'所以爸爸吃了[2/6]張蔥油餅。',gap:1500,on:(r,eq)=>{kqOn(r,2);pieLab(r,'[2/6]張');eq(tokH('2＋4＝6片　吃了[2/6]張'))}}],1);
+
+KQ('k18','18 陷阱：誰拿的','小熊玩偶一袋有6個，姐姐先拿1個，接著妹妹也拿了1個，妹妹拿了幾袋小熊玩偶？',['一整個：一袋小熊玩偶，有6個 → 分母6','要的：妹妹只拿1個 → 分子1','答案：[1/6]袋'],()=>boxFig(6,1,0,'🧸',{cap:'一袋小熊玩偶：6個'}),[
+  {t:'一整個是一袋小熊玩偶，有6個，分母是6。',gap:800,on:r=>kqOn(r,0)},
+  {t:'姐姐先拿1個，接著妹妹也拿了1個。',gap:2000,on:r=>{boxEat(r,1,800);later(()=>boxRing(r,1),1200)}},
+  {t:'小心！題目問的是妹妹，妹妹只拿了1個，不是2個。分子是1。',gap:1000,on:r=>kqOn(r,1)},
+  {t:'所以妹妹拿了[1/6]袋小熊玩偶。',gap:1500,on:(r,eq)=>{kqOn(r,2);eq(tokH('妹妹1個＝[1/6]袋'))}}],1);
+
+KQ('k19','19 陷阱：沒有做到的','小如練習投籃，全部投了6次，投進5次，沒有投進的次數占全部的幾分之幾？',['一整個：全部投了6次 → 分母6','要的：沒有投進的，6－5＝1次 → 分子1','答案：[1/6]'],()=>boxFig(6,1,0,'🏀',{cap:'全部投了6次'}),[
+  {t:'一整個是全部投的6次，分母是6。',gap:800,on:r=>kqOn(r,0)},
+  {t:'投進5次，先放到旁邊。',gap:4200,on:r=>boxEat(r,5,700)},
+  {t:'小心！題目問的是沒有投進的，6減5等於1次，分子是1。',gap:1000,on:r=>{boxRing(r,5);kqOn(r,1)}},
+  {t:'所以沒有投進的次數占全部的[1/6]。',gap:1500,on:(r,eq)=>{kqOn(r,2);eq(tokH('6－5＝1次　[1/6]'))}}],1);
+
+KQ('k20','20 陷阱：兩個披薩','媽媽買了2個大小相同、口味不同的披薩，妹妹各吃了[1/6]個。小雲說：「因為全部平分成12片，妹妹一共吃了2片，所以妹妹一共吃了[2/12]個披薩。」你覺得小雲的說法正確嗎？為什麼？',['一整個：1個披薩，平分成6片 → 分母6','要的：妹妹一共吃了2片 → 分子2','答案：[2/6]個，小雲說錯了'],()=>pieFig(2,6,0,{col:'#ffa94d',num:true}),[
+  {t:'小心！一整個是1個披薩，不是2個披薩加起來。1個披薩平分成6片，分母是6。',gap:1200,on:r=>kqOn(r,0)},
+  {t:'妹妹在第1個披薩吃了1片，在第2個披薩也吃了1片，一共2片，分子是2。',gap:2200,on:r=>{pieFill(r,0,1,300);later(()=>pieFill(r,6,7,300),900);kqOn(r,1)}},
+  {t:'所以妹妹一共吃了[2/6]個披薩。小雲把兩個披薩當成一整個，所以說錯了。',gap:1800,on:(r,eq)=>{kqOn(r,2);eq(tokH('1片＋1片＝2片＝[2/6]個'))}}],1);
+
+Object.assign(LES_NAME,{kw:'看懂題目'});
+LES_SET.kw=['k01','k02','k03','k04','k05','k06','k07','k08','k09','k10','k11','k12','k13','k14','k15','k16','k17','k18','k19','k20'];
+CLS_CH.push('kw');
+function clsKw39(st){const ids=LES_SET.kw,steps=lessonSteps('kw'),names=ids.map(id=>STEPNAME[id]||'');st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps,chaps:ids.map((id,i)=>({at:i,name:STEPNAME[id]})),names})}
+
 /* ================= 名師教室：切披薩 ================= */
 const CPZ={d:6,k:2};
 function clsPie(st){
@@ -2700,7 +2841,7 @@ renderClass=function(){
   $$('#clsTabs .btn').forEach((b,i)=>b.classList.toggle('sel',i===CLS.scene));
   try{lessonStop()}catch(e){}TTS.stop();
   const st=$('#clsStage');st.classList.remove('free');
-  if(CLS.scene===0)clsLesson(st);else if(CLS.scene===1)clsPie(st);else if(CLS.scene===2)clsCmp(st);else clsTkw(st);
+  if(CLS.scene===0)clsLesson(st);else if(CLS.scene===1)clsPie(st);else if(CLS.scene===2)clsCmp(st);else if(CLS.scene===3)clsKw39(st);else clsTkw(st);
 };
 
 /* ---------- 設定 / 暫停 ---------- */
