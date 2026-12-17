@@ -775,7 +775,7 @@ svg.pie .knife text{font-size:32px}
 .kq39 div{background:#fff4e6;border:2px solid #f08c00;border-radius:.6em;padding:.05em .6em;opacity:.18;transition:opacity .4s}
 .kq39 div.on{opacity:1}.kq39 div:last-child{background:#ebfbee;border-color:#2b8a3e;color:#2b8a3e}
 .kqf{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}.kqf svg{max-width:100%;max-height:100%}
-.k1f>svg{min-width:0;height:100%}.k1f>svg.pie{flex:2 1 0}.k1f>svg.fr1{flex:1 1 0}
+.k1f>svg{min-width:0;height:100%}.k1f>svg:first-child{flex:2 1 0}.k1f>svg.fr1{flex:1 1 0}
 @media (min-width:700px) and (min-aspect-ratio:4/3){.kqw{flex-direction:row;gap:calc(var(--u)*.6)}.kq39{max-width:40%;font-size:calc(var(--u)*.8)}.kqf{height:100%;width:auto;flex:1 1 0;min-width:0}.kqf svg{width:100%;height:100%}}
 .les-stage .lprob .lpt{background:#f08c00;color:#fff;border-radius:.4em;padding:0 .4em;font-size:.8em}
 .les-stage{flex-direction:column}.les-stage>svg,.les-stage>.stk2{flex:1 1 auto;min-height:0;max-width:100%}
@@ -2671,7 +2671,7 @@ const kqSwap=(r,fig)=>{const f=r&&r.querySelector('.kqf');if(f)f.innerHTML=fig};
 /* 平分給人：東西一個一個發給每個人 */
 function share39(n,e,nm){const W=380,H=200,bw=(W-20-(n-1)*6)/n;let s=tx(10,18,`一袋${nm}：${n}顆`,{fs:14,col:K9.ink,sw:3,a:'start'});
   for(let k=0;k<n;k++){const x=10+k*(bw+6);s+=`<rect x="${f1(x)}" y="110" width="${f1(bw)}" height="56" rx="8" fill="#fff" stroke="${K9.ink}" stroke-width="2"/>`+tx(x+bw/2,186,`第${k+1}人`,{fs:12,col:K9.ink,sw:2})}
-  for(let i=0;i<n;i++){const sx=30+i*30,sy=50,tx2=10+i*(bw+6)+bw/2,ty=138;s+=`<g class="sm" data-dx="${f1(tx2-sx)}" data-dy="${f1(ty-sy)}" style="transition:transform .6s ease-in-out">${emo(sx,sy,e,24)}</g>`}
+  for(let i=0;i<n;i++){const sx=30+i*30,sy=50,tx2=10+i*(bw+6)+bw/2,ty=138;s+=`<g class="sm" data-dx="${f1(tx2-sx)}" data-dy="${f1(ty-sy)}" style="transition:transform .6s ease-in-out">${emo(sx,sy,e,24)}${tx(sx,sy+26,String(i+1),{fs:13,col:'#c92a2a',sw:3})}</g>`}
   return svg8(W,H,s,'shr')}
 function shareRun(r,ms){const L=[...r.querySelectorAll('.sm')];L.forEach((g,i)=>later(()=>{g.style.transform=`translate(${g.dataset.dx}px,${g.dataset.dy}px)`;lfx('pop',i)},300+i*(ms||500)))}
 const rings=(r,from,to,ms)=>{for(let i=from;i<to;i++)later(()=>boxRing(r,i),(i-from)*(ms||450))};
@@ -2682,9 +2682,9 @@ function sameFig(kind,o){const W=380,H=236,n=6,C=o.col||'#ffd8a8';let s='';
       s+=`<g class="sp" data-dx="${f1(20*Math.cos(am))}" data-dy="${f1(20*Math.sin(am))}" style="transition:transform 1.4s ease-in-out"><path d="M${cx} ${cy} L${f1(cx+R*Math.cos(a1))} ${f1(cy+R*Math.sin(a1))} A${R} ${R} 0 0 1 ${f1(cx+R*Math.cos(a2))} ${f1(cy+R*Math.sin(a2))} Z" fill="${C}" stroke="${K9.ink}" stroke-width="2" class="scut" stroke-opacity="0" style="transition:stroke-opacity .6s"/>`+
         `<text class="snum" x="${f1(cx+R*.6*Math.cos(am))}" y="${f1(cy+R*.6*Math.sin(am))}" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="900" fill="#c92a2a" stroke="#fff" stroke-width="3" paint-order="stroke" opacity="0" style="transition:opacity .6s">${j+1}</text></g>`}
     s+=`<circle class="souter" cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${K9.ink}" stroke-width="2.5" style="transition:opacity .6s"/>`;
-  }else if(kind==='box'){s+=`<rect class="sbox" x="40" y="8" width="300" height="66" rx="12" fill="#fff4e6" stroke="#e8590c" stroke-width="3" style="transition:opacity .8s"/>`;
-    for(let i=0;i<n;i++){const x=65+i*50,y=41,tx2=30+i*64,ty=150;
-      s+=`<g class="sp" data-dx="${f1(tx2-x)}" data-dy="${ty-y}" style="transition:transform 1.4s ease-in-out">${emo(x,y,o.e,34)}<text class="snum" x="${x}" y="${y+36}" text-anchor="middle" font-size="16" font-weight="900" fill="#c92a2a" opacity="0" style="transition:opacity .6s">${i+1}</text></g>`}
+  }else if(kind==='box'){s+=`<rect class="sbox" x="40" y="6" width="300" height="84" rx="12" fill="#fff4e6" stroke="#e8590c" stroke-width="3" style="transition:opacity .8s"/>`;
+    for(let i=0;i<n;i++){const x=65+i*50,y=36,tx2=30+i*64,ty=140;
+      s+=`<g class="sp" data-dx="${f1(tx2-x)}" data-dy="${ty-y}" style="transition:transform 1.4s ease-in-out">${emo(x,y,o.e,34)}<text class="snum2" x="${x}" y="${y+40}" text-anchor="middle" font-size="17" font-weight="900" fill="#c92a2a" stroke="#fff" stroke-width="3" paint-order="stroke">${i+1}</text></g>`}
   }else{const x0=40,w=300,y=60,h=50;
     for(let j=0;j<n;j++){const x=x0+w*j/n;s+=`<g class="sp" data-dx="${f1((j-2.5)*14)}" data-dy="0" style="transition:transform 1.4s ease-in-out"><rect x="${f1(x)}" y="${y}" width="${f1(w/n)}" height="${h}" fill="${C}" stroke="${K9.ink}" stroke-width="2" class="scut" stroke-opacity="0" style="transition:stroke-opacity .6s"/><text class="snum" x="${f1(x+w/n/2)}" y="${y+h/2+6}" text-anchor="middle" font-size="18" font-weight="900" fill="#c92a2a" opacity="0" style="transition:opacity .6s">${j+1}</text></g>`}
     s+=`<rect class="souter" x="${x0}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${K9.ink}" stroke-width="2.5" style="transition:opacity .6s"/>`}
@@ -2707,6 +2707,45 @@ const W6=o=>{const{B,s,v}=o,k=o.k||'box',has=o.has||'有',W=o.W||`一整${B}${o.
   {t:`在這一題，${W}${has}6${s}。數一數：1、2、3、4、5、6。`,gap:3400,on:r=>all(r)},
   {t:`${W1}就是全部的6${s}，6${s}中的6${s}，寫成[6/6]${B}。因為[6/6]等於1，所以，[6/6]${B}就是1${B}。`,gap:1400,on:(r,eq)=>{kqOn(r,1);eq(tokH(`6${s}中的6${s}＝[6/6]${B}＝1${B}`))}},
   {t:`分母的6，告訴我們${W1}${has}6${s}；分子告訴我們，${v}幾${s}。`,gap:1200,on:r=>clr(r)}]};
+
+/* 有號碼的一盒、一條 */
+function box6(e,cap){let s=`<rect x="6" y="6" width="248" height="186" rx="14" fill="#fff4e6" stroke="#e8590c" stroke-width="3"/>`;
+  for(let i=0;i<6;i++){const x=50+(i%3)*80,y=52+Math.floor(i/3)*88;s+=`<g class="bi" data-i="${i}" style="transform-box:fill-box;transform-origin:center;transition:opacity 1s,transform 1s"><circle class="bring" cx="${x}" cy="${y+8}" r="36" fill="none" stroke="#e03131" stroke-width="4" opacity="0" style="transition:opacity .5s"/>${emo(x,y,e,50)}${tx(x,y+44,String(i+1),{fs:20,col:'#c92a2a',sw:3})}</g>`}
+  if(cap)s+=tx(130,226,cap,{fs:24,col:'#1d2b3a',sw:3});return svg8(260,240,s,'box')}
+function strip6(u,col){const x0=20,w=330,y=20,h=56;let s='';
+  for(let j=0;j<6;j++){const x=x0+w*j/6;s+=`<rect class="pz" data-q="${j}" x="${f1(x)}" y="${y}" width="${f1(w/6)}" height="${h}" fill="#fff" stroke="${K9.ink}" stroke-width="2" style="transition:fill .3s"/>`+tx(x+w/12,y+h/2+7,String(j+1),{fs:20,col:'#c92a2a',sw:3})}
+  s+=tx(x0+w/2,y+h+36,u,{fs:22,col:'#1d2b3a',sw:3})+`<g class="pzl"></g>`;return svg8(370,130,s,'pie',' data-h="130" data-w="370"')}
+/* 比一比：一整個 和 要的 */
+function cmpG(o){const n=o.n,B=o.B,sU=o.s;
+  if(o.ck==='pie'){const cx=105,cy=100,R=72,C=o.col||'#ffd8a8';let sl='';for(let j=0;j<n;j++){const a1=-Math.PI/2+j*Math.PI/3,a2=a1+Math.PI/3;sl+=`<path d="M0 0 L${f1(R*Math.cos(a1))} ${f1(R*Math.sin(a1))} A${R} ${R} 0 0 1 ${f1(R*Math.cos(a2))} ${f1(R*Math.sin(a2))} Z" fill="#ffa94d" stroke="${K9.ink}" stroke-width="2"/>`}
+    return svg8(380,236,`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${C}" stroke="${K9.ink}" stroke-width="2.5"/>`+tx(cx,212,`1${B}`,{fs:24,col:'#e8590c'})+`<g transform="translate(285 ${cy})"><g class="csl" data-dx="-180" data-dy="0" style="transition:transform 1.8s ease-in-out">${sl}</g></g>`+tx(285,212,`${n}${sU}`,{fs:24,col:'#1c7ed6'}),'cmp')}
+  if(o.ck==='box'){let s=`<rect x="6" y="6" width="368" height="84" rx="12" fill="#fff4e6" stroke="#e8590c" stroke-width="3"/>`+tx(190,114,`1${B}`,{fs:22,col:'#e8590c'});
+    for(let i=0;i<6;i++){const x=40+i*60;s+=emo(x,38,o.e,38)+tx(x,78,String(i+1),{fs:16,col:'#c92a2a',sw:3});if(i>=n)s+=`<circle class="cmiss" cx="${x}" cy="44" r="28" fill="none" stroke="#e03131" stroke-width="3.5" stroke-dasharray="6 4" opacity="0" style="transition:opacity .6s"/>`}
+    let g='';for(let i=0;i<n;i++){const x=40+i*60;g+=emo(x,160,o.e,38)+tx(x,200,String(i+1),{fs:16,col:'#1c7ed6',sw:3})}
+    return svg8(380,250,s+`<g class="csl" data-dx="0" data-dy="0" style="transform:translate(60px,0);transition:transform 1.8s ease-in-out">${g}</g>`+tx(190,240,`${n}${sU}`,{fs:22,col:'#1c7ed6'}),'cmp')}
+  /* strip */const x0=20,w=330,sw=w/6;let s='';for(let j=0;j<6;j++)s+=`<rect x="${f1(x0+j*sw)}" y="16" width="${f1(sw)}" height="48" fill="${o.col||'#ffd8a8'}" stroke="${K9.ink}" stroke-width="2"/>`+(j>=n?`<rect class="cmiss" x="${f1(x0+j*sw+3)}" y="19" width="${f1(sw-6)}" height="42" fill="none" stroke="#e03131" stroke-width="3" stroke-dasharray="6 4" opacity="0" style="transition:opacity .6s"/>`:'');
+  s+=tx(190,94,`1${B}`,{fs:22,col:'#e8590c'});let g='';for(let j=0;j<n;j++)g+=`<rect x="${f1(x0+j*sw)}" y="130" width="${f1(sw)}" height="48" fill="#ffa94d" stroke="${K9.ink}" stroke-width="2"/>`;
+  return svg8(370,236,s+`<g class="csl" data-dx="0" data-dy="0" style="transform:translate(60px,0);transition:transform 1.8s ease-in-out">${g}</g>`+tx(190,216,`${n}${sU}`,{fs:22,col:'#1c7ed6'}),'cmp')}
+function cmpGo(r){const g=r.querySelector('svg.cmp .csl');if(g){g.style.transform=`translate(${g.dataset.dx}px,${g.dataset.dy}px)`;lfx('slide')}later(()=>r.querySelectorAll('svg.cmp .cmiss').forEach(e=>e.setAttribute('opacity',1)),1900)}
+const cntA=(k,r)=>k==='box'?rings(r,0,6,450):k==='shr'?0:pieFill(r,0,6,450,null,'#ffa94d');
+const clrA=(k,r)=>k==='box'?ringClr(r):k==='shr'?0:pzClr(r,k==='pie'?'#fff8e1':'#fff');
+/* 第1題的說法：比一比 → 單位要一樣 → 數分母 → 數分子 → 答案 */
+const FA=o=>{const{B,N,s,n}=o,W=o.W||`一整${B}${N}`,W1=o.W1||`一整${B}`,k=o.mk;return [...(o.pre||[]),
+  {t:`我們把${n}${s}和1${B}放在一起比一比。`,gap:1000},
+  {t:`${n}${s}是1${B}嗎？不是，${n}${s}比1${B}少。`,gap:2600,on:r=>cmpGo(r)},
+  {t:`${n}${s}連1${B}都不到，所以答案不能說1${B}，也不能說2${B}、3${B}。`,gap:1200,on:(r,eq)=>{eq(`1${B} ✗`);later(()=>eq(`1${B} ✗　2${B} ✗`),1600);later(()=>eq(`1${B} ✗　2${B} ✗　3${B} ✗`),2800)}},
+  {t:`比1${B}還少的時候，就要用分數來說。所以，這一題的答案是一個分數。`,gap:1400,on:(r,eq)=>{kqOn(r,1);eq(`比1${B}少 → 用分數`)}},
+  {t:`分數的分母和分子，單位要一樣。不可以分母用「${B}」、分子用「${s}」。`,gap:1400,on:(r,eq)=>{kqSwap(r,MAIN(o.main()));later(()=>frSet(r,{n:'',d:'',nu:s,du:B,mk:'✗'}),400);eq(`分母：${B}　分子：${s}　✗`)}},
+  {t:`在這一題，1${B}${N}＝6${s}${N}，所以我們都用「${s}」來數。`,gap:1200,on:(r,eq)=>{frSet(r,{n:'?',d:'?',nu:'',du:'',mk:''});eq(tokH(`1${B}＝6${s} → 都用「${s}」來數`))}},
+  {t:`數一數，${W}有幾${s}？1、2、3、4、5、6，有6${s}。`,gap:3400,on:r=>cntA(k,r)},
+  {t:`分母，就是${W1}有幾${s}，所以分母是6。`,gap:1200,on:r=>{frSet(r,{d:'6'});kqOn(r,2)}},
+  ...o.want.map((l,i)=>i?l:Object.assign({},l,{on:(r,eq)=>{clrA(k,r);later(()=>l.on&&l.on(r,eq),300)}})),
+  {t:`分母是6${s}，分子是${n}${s}，都用「${s}」來數，單位一樣了。`,gap:1400,on:(r,eq)=>{frSet(r,{n:String(n),nu:s,du:s,mk:'✓'});kqOn(r,3);eq(`分母：6${s}　分子：${n}${s}　✓`)}},
+  {t:`6${s}中的${n}${s}，就是[${n}/6]${B}。`,gap:1200,on:(r,eq)=>eq(tokH(`6${s}中的${n}${s}＝[${n}/6]${B}`))},
+  {t:`題目問幾${B}，答案要寫「${B}」。所以，${o.ans}`,gap:1500,on:(r,eq)=>{kqOn(r,4);eq(tokH(o.ans.replace(/。$/,'')))}},
+  ...(o.after||[])]};
+const FROWS=o=>[`在這一題：1${o.B}${o.N}＝6${o.s}${o.N}`,`比1${o.B}少 → 用分數`,`${o.W1||'一整'+o.B}有6${o.s} → 分母6`,`要的：${o.n}${o.s} → 分子${o.n}`,`答案：[${o.n}/6]${o.B}`];
+const KF=(id,name,prob,o,ask,I)=>KQ(id,name,prob,FROWS(o),()=>cmpG(o),FA(o),ask,I);
 const KASK={t:'先問自己：題目說了哪兩個單位？它們是不是同一個東西？換成同一個單位來數，一整個有多少？要的有多少？想一想。',gap:3000};
 /* I={kind,e,col,whole,parts,bu,su,sp,mg,twice,at,q} */
 function introL(I){const L=[];if(I.q)L.push({t:I.q,gap:900});
@@ -2717,7 +2756,7 @@ const KQ=(id,name,prob,rows,fig,lines,ask,I)=>{STEPNAME[id]=name;LSTEP[id]={f:S=
   if(I){if(L[at]){const o=L[at],orig=o.on;L[at]=Object.assign({},o,{on:(r,eq)=>{kqSwap(r,fig());orig&&later(()=>orig(r,eq),350)}})}
     const po=at>0?L[at-1].on:null,pre=at>0?[...L.slice(0,at-1),Object.assign({},L[at-1],{on:(r,eq)=>{po&&po(r,eq);later(()=>kqSwap(r,sf()),3200)}})]:[];
     L.splice(0,at,...pre,...introL(I))}
-  S.stage(kqStage(rows,(I&&at===0)?sf():fig()));
+  S.stage(kqStage(rows,I?sf():fig()));
   lsRun(S,[{t:prob,gap:900},...(ask?[KASK]:[]),...L],()=>S.ready())}}};
 /* 第1題：比一比（1片和1張）、分數框 */
 function cmpFig(){const cx=105,cy=100,R=72,a1=-Math.PI/2,a2=a1+Math.PI/3;
@@ -2732,7 +2771,8 @@ function frSvg(){return svg8(170,220,`<text class="fn" x="70" y="82" text-anchor
   <text class="fmk" x="150" y="122" text-anchor="middle" font-size="40" font-weight="900"></text>`,'fr1')}
 function frSet(r,o){const sv=sp8(r,'fr1');if(!sv)return;const T=(c,v)=>{const e=sv.querySelector('.'+c);if(e&&v!=null){e.textContent=v;e.animate&&e.animate([{transform:'scale(1.6)',transformOrigin:'center',transformBox:'fill-box'},{transform:'scale(1)'}],{duration:600})}};
   T('fn',o.n);T('fd',o.d);T('fnu',o.nu);T('fdu',o.du);if(o.mk!=null){const m=sv.querySelector('.fmk');m.textContent=o.mk;m.setAttribute('fill',o.mk==='✓'?'#2b8a3e':'#e03131')}lfx('ding')}
-const K1FIG=()=>`<div class="k1f" style="display:flex;align-items:center;justify-content:center;gap:4%;width:100%;height:100%">${pieFig(1,6,0,{col:'#ffd8a8',num:true,lab:false})}${frSvg()}</div>`;
+const MAIN=fig=>`<div class="k1f" style="display:flex;align-items:center;justify-content:center;gap:4%;width:100%;height:100%">${fig}${frSvg()}</div>`;
+const K1FIG=()=>MAIN(pieFig(1,6,0,{col:'#ffd8a8',num:true,lab:false}));
 KQ('k01','1 同一個東西','一張蔥油餅平分成6片，1片是幾張蔥油餅？',['在這一題：1張蔥油餅＝6片蔥油餅','比1張少 → 用分數','一整張有6片 → 分母6','要的：1片 → 分子1','答案：[1/6]張'],cmpFig,[
   {t:'我們把1片和1張放在一起比一比。',gap:1000},
   {t:'1片是1張嗎？不是，1片比1張小很多。',gap:2200,on:r=>cmpMove(r)},
@@ -2749,53 +2789,44 @@ KQ('k01','1 同一個東西','一張蔥油餅平分成6片，1片是幾張蔥油
   {t:'記住：比1張少，要用分數。分母和分子的單位要一樣。分母是一整個有幾片，分子是要的有幾片。',gap:1800,on:(r,eq)=>eq('<span class="keyp">🔑 比1張少用分數；分母、分子單位要一樣</span>')}],0,
   {kind:'pie',whole:'1張蔥油餅',parts:'6片蔥油餅',bu:'張',su:'片',q:'先看最後一句：「1片是幾張蔥油餅？」這一句有兩個單位：「片」和「張」。',sp:'一張蔥油餅，平分成6片。',mg:'這6片合起來，還是原來那一張蔥油餅。',twice:1});
 
-KQ('k02','2 拿了幾個，是幾盒','一盒雞蛋有6個，媽媽拿了5個雞蛋，是拿了幾盒雞蛋？',['在這一題：1盒雞蛋＝6個雞蛋','6個中的6個＝[6/6]盒＝1盒 → 分母6','要的：5個 → 6個中的5個 → 分子5','問幾盒 → 答案：[5/6]盒'],()=>boxFig(6,1,0,'🥚',{cap:'1盒＝6個'}),[
-  ...W6({q:'是拿了幾盒雞蛋？',B:'盒',N:'雞蛋',s:'個',v:'拿了'}),
-  {t:'媽媽拿了5個：1、2、3、4、5。6個中的5個，寫成[5/6]盒。',gap:1200,on:(r,eq)=>{rings(r,0,5,500);later(()=>kqOn(r,2),2600);eq(tokH('6個中的5個＝[5/6]盒'))}},
-  {t:'所以，媽媽拿了[5/6]盒雞蛋。',gap:1500,on:r=>kqOn(r,3)}],0,
-  {kind:'box',e:'🥚',whole:'1盒雞蛋',parts:'6個雞蛋',bu:'盒',su:'個',q:'先看最後一句：「拿了幾盒雞蛋？」題目有兩個單位：「個」和「盒」。',sp:'一盒雞蛋，裡面有6個，一個一個拿出來，是6個雞蛋。',mg:'這6個雞蛋放回去合起來，還是原來那一盒雞蛋。',twice:1});
 
-KQ('k03','3 幾袋是幾個','一袋柳丁有6個，小聖吃了[3/6]袋柳丁，是吃了幾個柳丁？',['在這一題：1袋柳丁＝6個柳丁','6個中的6個＝[6/6]袋＝1袋','[3/6]袋：6個中的3個','問幾個 → 答案：3個'],()=>boxFig(6,1,0,'🍊',{cap:'1袋＝6個'}),[
-  {t:'再看最後一句：「是吃了幾個柳丁？」這一題反過來問，題目問的是「幾個」。',gap:900},
-  {t:'在這一題，一整袋柳丁有6個。數一數：1、2、3、4、5、6。',gap:3400,on:r=>rings(r,0,6,450)},
-  {t:'一整袋就是全部的6個，6個中的6個，寫成[6/6]袋。因為[6/6]等於1，所以，[6/6]袋就是1袋。',gap:1400,on:(r,eq)=>{kqOn(r,1);eq(tokH('6個中的6個＝[6/6]袋＝1袋'))}},
-  {t:'所以[3/6]袋的分母6，告訴我們一整袋有6個；分子3，告訴我們是6個中的3個。',gap:1200,on:r=>ringClr(r)},
-  {t:'6個中的3個：1、2、3。',gap:1600,on:r=>{rings(r,0,3,550);later(()=>kqOn(r,2),1400)}},
-  {t:'題目問幾個，答案寫「個」：小聖吃了3個柳丁。',gap:1500,on:(r,eq)=>{kqOn(r,3);eq(tokH('[3/6]袋＝3個'))}}],0,
+KF('k02','2 拿了幾個，是幾盒','一盒雞蛋有6個，媽媽拿了5個雞蛋，是拿了幾盒雞蛋？',{B:'盒',N:'雞蛋',s:'個',n:5,ck:'box',mk:'box',e:'🥚',main:()=>box6('🥚','1盒＝6個'),
+  want:[{t:'媽媽拿了5個：1、2、3、4、5。所以分子是5。',gap:1200,on:r=>{rings(r,0,5,500);later(()=>frSet(r,{n:'5'}),2700)}}],ans:'媽媽拿了[5/6]盒雞蛋。'},0,
+  {kind:'box',e:'🥚',whole:'1盒雞蛋',parts:'6個雞蛋',bu:'盒',su:'個',q:'先看最後一句：「是拿了幾盒雞蛋？」題目有兩個單位：「個」和「盒」。',sp:'一盒雞蛋，裡面有6個，一個一個拿出來，是6個雞蛋。',mg:'這6個雞蛋放回去合起來，還是原來那一盒雞蛋。',twice:1});
+
+KQ('k03','3 幾袋是幾個','一袋柳丁有6個，小聖吃了[3/6]袋柳丁，是吃了幾個柳丁？',['在這一題：1袋柳丁＝6個柳丁','問幾個 → 一個一個數，答案是整數','[3/6]袋：分母6是一整袋有6個','分子3：6個中的3個','答案：3個'],()=>MAIN(box6('🍊','1袋＝6個')),[
+  {t:'再看最後一句：「是吃了幾個柳丁？」這一題反過來問，題目問的是「幾個」。問幾個，就是一個一個數，答案是整數。',gap:1200,on:r=>kqOn(r,1)},
+  {t:'題目說小聖吃了[3/6]袋。分數的分母和分子，單位要一樣。在這一題，1袋柳丁＝6個柳丁，所以我們都用「個」來數。',gap:1200,on:(r,eq)=>eq(tokH('1袋＝6個 → 都用「個」來數'))},
+  {t:'數一數，一整袋柳丁有幾個？1、2、3、4、5、6，有6個。[3/6]袋的分母6，就是一整袋有6個。',gap:1600,on:r=>{rings(r,0,6,450);later(()=>{frSet(r,{d:'6',du:'個'});kqOn(r,2)},3000)}},
+  {t:'分子3，就是6個中的3個：1、2、3。',gap:1600,on:r=>{ringClr(r);later(()=>rings(r,0,3,550),300);later(()=>{frSet(r,{n:'3',nu:'個',mk:'✓'});kqOn(r,3)},2000)}},
+  {t:'題目問幾個，答案要寫「個」。所以，小聖吃了3個柳丁。',gap:1500,on:(r,eq)=>{kqOn(r,4);eq(tokH('[3/6]袋＝3個'))}}],0,
   {kind:'box',e:'🍊',whole:'1袋柳丁',parts:'6個柳丁',bu:'袋',su:'個',q:'先看最後一句：「是吃了幾個柳丁？」題目有兩個單位：「袋」和「個」。',sp:'一袋柳丁，裡面有6個，一個一個拿出來，是6個柳丁。',mg:'這6個柳丁放回去合起來，還是原來那一袋柳丁。',twice:1});
 
-KQ('k04','4 平分給人','一袋彈珠有6顆，平分給6個人，一個人分到幾顆，是幾袋彈珠？',['在這一題：1袋彈珠＝6顆彈珠','6顆中的6顆＝[6/6]袋＝1袋 → 分母6','每人分到：1顆 → 6顆中的1顆 → 分子1','問幾袋 → 答案：1顆，是[1/6]袋'],()=>share39(6,'🔵','彈珠'),[
-  ...W6({k:'none',q:'一個人分到幾顆，是幾袋彈珠？',B:'袋',N:'彈珠',s:'顆',v:'一個人分到'}),
-  {t:'平分給6個人，一顆一顆發：每個人都分到1顆。6顆中的1顆，寫成[1/6]袋。',gap:1200,on:(r,eq)=>{shareRun(r,500);later(()=>kqOn(r,2),3600);eq(tokH('6顆中的1顆＝[1/6]袋'))}},
-  {t:'所以，一個人分到1顆，是[1/6]袋彈珠。',gap:1500,on:r=>kqOn(r,3)}],0,
+KF('k04','4 平分給人','一袋彈珠有6顆，平分給6個人，一個人分到幾顆，是幾袋彈珠？',{B:'袋',N:'彈珠',s:'顆',n:1,ck:'box',mk:'shr',e:'🔵',main:()=>share39(6,'🔵','彈珠'),
+  want:[{t:'平分給6個人，一顆一顆發：每個人都分到1顆。我們要的是一個人分到的1顆，所以分子是1。',gap:1200,on:r=>{shareRun(r,500);later(()=>frSet(r,{n:'1'}),3600)}}],ans:'一個人分到1顆，是[1/6]袋彈珠。'},0,
   {kind:'box',e:'🔵',whole:'1袋彈珠',parts:'6顆彈珠',bu:'袋',su:'顆',q:'先看最後一句：「一個人分到幾顆，是幾袋彈珠？」題目有兩個單位：「顆」和「袋」。',sp:'一袋彈珠，裡面有6顆，一顆一顆拿出來，是6顆彈珠。',mg:'這6顆彈珠放回去合起來，還是原來那一袋彈珠。',twice:1});
 
-KQ('k05','5 杯是幾瓶','一瓶果汁剛好可以倒滿6個相同的杯子，安安喝了5杯，也就是喝了幾瓶果汁？',['在這一題：1瓶果汁＝6杯果汁','6杯中的6杯＝[6/6]瓶＝1瓶 → 分母6','要的：喝了5杯 → 6杯中的5杯 → 分子5','問幾瓶 → 答案：[5/6]瓶'],()=>boxFig(6,1,0,'🥤',{cap:'1瓶＝6杯'}),[
-  ...W6({q:'也就是喝了幾瓶果汁？',B:'瓶',N:'果汁',s:'杯',v:'喝了',has:'剛好倒滿'}),
-  {t:'安安喝了5杯：1、2、3、4、5。6杯中的5杯，寫成[5/6]瓶。',gap:1200,on:(r,eq)=>{rings(r,0,5,500);later(()=>kqOn(r,2),2600);eq(tokH('6杯中的5杯＝[5/6]瓶'))}},
-  {t:'所以，安安喝了[5/6]瓶果汁。',gap:1500,on:r=>kqOn(r,3)}],0,
-  {kind:'box',e:'🥤',whole:'1瓶果汁',parts:'6杯果汁',bu:'瓶',su:'杯',q:'先看最後一句：「喝了幾瓶果汁？」題目有兩個單位：「杯」和「瓶」。',sp:'一瓶果汁，剛好倒滿6杯，是6杯果汁。',mg:'這6杯果汁倒回去合起來，還是原來那一瓶果汁。',twice:1});
+KF('k05','5 杯是幾瓶','一瓶果汁剛好可以倒滿6個相同的杯子，安安喝了5杯，也就是喝了幾瓶果汁？',{B:'瓶',N:'果汁',s:'杯',n:5,ck:'box',mk:'box',e:'🥤',main:()=>box6('🥤','1瓶＝6杯'),
+  want:[{t:'安安喝了5杯：1、2、3、4、5。所以分子是5。',gap:1200,on:r=>{rings(r,0,5,500);later(()=>frSet(r,{n:'5'}),2700)}}],ans:'安安喝了[5/6]瓶果汁。'},0,
+  {kind:'box',e:'🥤',whole:'1瓶果汁',parts:'6杯果汁',bu:'瓶',su:'杯',q:'先看最後一句：「也就是喝了幾瓶果汁？」題目有兩個單位：「杯」和「瓶」。',sp:'一瓶果汁，剛好倒滿6杯，是6杯果汁。',mg:'這6杯果汁倒回去合起來，還是原來那一瓶果汁。',twice:1});
 
-KQ('k06','6 瓶和杯一共','一瓶柳橙汁剛好可以倒滿6杯，小睿喝了[2/6]瓶，小萱喝了3杯，兩個人一共喝了幾杯柳橙汁？',['在這一題：1瓶柳橙汁＝6杯柳橙汁','[2/6]瓶：6杯中的2杯','2杯＋3杯＝5杯','問幾杯 → 答案：5杯'],()=>stripFig(1,6,0,{u:'瓶'}),[
-  {t:'用「杯」來數：小睿喝了[2/6]瓶，就是6杯中的2杯。',gap:1600,on:r=>{kqOn(r,1);pieFill(r,0,2,500,null,'#ffa94d')}},
-  {t:'小萱喝了3杯。',gap:2000,on:r=>pieFill(r,2,5,500,null,'#74c0fc')},
-  {t:'2杯加3杯，一共是5杯。',gap:1000,on:r=>kqOn(r,2)},
-  {t:'題目問幾杯，答案寫「杯」：兩個人一共喝了5杯柳橙汁。',gap:1500,on:(r,eq)=>{kqOn(r,3);eq(tokH('[2/6]瓶＝2杯　2杯＋3杯＝5杯'))}}],1,
-  {kind:'bar',col:'#ffe066',whole:'1瓶柳橙汁',parts:'6杯柳橙汁',bu:'瓶',su:'杯',sp:'一瓶柳橙汁，剛好倒滿6杯。',mg:'這6杯合起來，還是原來那一瓶柳橙汁。'});
+KQ('k06','6 瓶和杯一共','一瓶柳橙汁剛好可以倒滿6杯，小睿喝了[2/6]瓶，小萱喝了3杯，兩個人一共喝了幾杯柳橙汁？',['在這一題：1瓶柳橙汁＝6杯柳橙汁','問幾杯 → 一杯一杯數，答案是整數','[2/6]瓶：6杯中的2杯','2杯＋3杯＝5杯','答案：5杯'],()=>strip6('1瓶＝6杯'),[
+  {t:'再看最後一句：「兩個人一共喝了幾杯柳橙汁？」題目問的是「幾杯」，一杯一杯數，答案是整數。',gap:1200,on:r=>kqOn(r,1)},
+  {t:'小睿說的是「瓶」，小萱說的是「杯」，單位不一樣，不能直接加。在這一題，1瓶＝6杯，所以都用「杯」來數。',gap:1200,on:(r,eq)=>eq(tokH('1瓶＝6杯 → 都用「杯」來數'))},
+  {t:'小睿喝了[2/6]瓶，就是6杯中的2杯：1、2。',gap:1800,on:r=>{kqOn(r,2);pieFill(r,0,2,500,null,'#ffa94d')}},
+  {t:'小萱喝了3杯：3、4、5。2杯加3杯，一共是5杯。',gap:2000,on:(r,eq)=>{pieFill(r,2,5,500,null,'#74c0fc');kqOn(r,3);eq(tokH('2杯＋3杯＝5杯'))}},
+  {t:'題目問幾杯，答案要寫「杯」。所以，兩個人一共喝了5杯柳橙汁。',gap:1500,on:r=>kqOn(r,4)}],1,
+  {kind:'bar',col:'#ffe066',whole:'1瓶柳橙汁',parts:'6杯柳橙汁',bu:'瓶',su:'杯',q:'先看題目：題目有兩個單位：「瓶」和「杯」。',sp:'一瓶柳橙汁，剛好倒滿6杯。',mg:'這6杯合起來，還是原來那一瓶柳橙汁。'});
 
-KQ('k07','7 合起來','一盒巧克力有6片，小如在上午吃了[2/6]盒，下午又吃了1片，一共吃了幾盒巧克力？',['在這一題：1盒巧克力＝6片巧克力','6片中的6片＝[6/6]盒＝1盒 → 分母6','要的：2片＋1片＝3片 → 分子3','問幾盒 → 答案：[3/6]盒'],()=>boxFig(6,1,0,'🍫',{cap:'1盒＝6片'}),[
-  ...W6({q:'一共吃了幾盒巧克力？',B:'盒',N:'巧克力',s:'片',v:'吃了'}),
-  {t:'上午吃了[2/6]盒，就是2片。',gap:1400,on:r=>rings(r,0,2,500)},
-  {t:'下午又吃了1片，2片加1片，一共是3片。6片中的3片，寫成[3/6]盒。',gap:1400,on:(r,eq)=>{boxRing(r,2);kqOn(r,2);eq(tokH('2片＋1片＝3片＝[3/6]盒'))}},
-  {t:'所以，一共吃了[3/6]盒巧克力。',gap:1500,on:r=>kqOn(r,3)}],1,
-  {kind:'box',e:'🍫',whole:'1盒巧克力',parts:'6片巧克力',bu:'盒',su:'片',sp:'一盒巧克力，裡面有6片，一片一片拿出來，是6片巧克力。',mg:'這6片放回去合起來，還是原來那一盒巧克力。'});
+KF('k07','7 合起來','一盒巧克力有6片，小如在上午吃了[2/6]盒，下午又吃了1片，一共吃了幾盒巧克力？',{B:'盒',N:'巧克力',s:'片',n:3,ck:'box',mk:'box',e:'🍫',main:()=>box6('🍫','1盒＝6片'),
+  pre:[{t:'先算一算吃了幾片：上午吃了[2/6]盒，就是6片中的2片；下午又吃了1片。2片加1片，一共是3片。',gap:1200,on:(r,eq)=>eq(tokH('2片＋1片＝3片'))}],
+  want:[{t:'上午吃了2片，下午吃了1片，一共3片：1、2、3。所以分子是3。',gap:1400,on:r=>{rings(r,0,3,550);later(()=>frSet(r,{n:'3'}),1900)}}],ans:'一共吃了[3/6]盒巧克力。'},1,
+  {kind:'box',e:'🍫',whole:'1盒巧克力',parts:'6片巧克力',bu:'盒',su:'片',at:1,q:'先看最後一句：「一共吃了幾盒巧克力？」題目有兩個單位：「片」和「盒」。',sp:'一盒巧克力，裡面有6片，一片一片拿出來，是6片巧克力。',mg:'這6片放回去合起來，還是原來那一盒巧克力。'});
 
-KQ('k08','8 還剩下','一盒雞蛋有6個，媽媽買了一盒雞蛋，做蛋糕用了3個，炒飯用了2個，還剩下幾盒雞蛋？',['在這一題：1盒雞蛋＝6個雞蛋','6個中的6個＝[6/6]盒＝1盒 → 分母6','剩下的：6－3－2＝1個 → 分子1','問幾盒 → 答案：[1/6]盒'],()=>boxFig(6,1,0,'🥚',{cap:'1盒＝6個'}),[
-  ...W6({q:'還剩下幾盒雞蛋？',B:'盒',N:'雞蛋',s:'個',v:'剩下'}),
-  {t:'做蛋糕用了3個，炒飯用了2個，一個一個拿走。',gap:5000,on:r=>boxEat(r,5,800)},
-  {t:'還剩下1個。6個中的1個，寫成[1/6]盒。',gap:1000,on:(r,eq)=>{boxRing(r,5);kqOn(r,2);eq(tokH('6－3－2＝1個＝[1/6]盒'))}},
-  {t:'所以，還剩下[1/6]盒雞蛋。',gap:1500,on:r=>kqOn(r,3)}],1,
-  {kind:'box',e:'🥚',whole:'1盒雞蛋',parts:'6個雞蛋',bu:'盒',su:'個',sp:'一盒雞蛋，裡面有6個，一個一個拿出來，是6個雞蛋。',mg:'這6個雞蛋放回去合起來，還是原來那一盒雞蛋。'});
+KF('k08','8 還剩下','一盒雞蛋有6個，媽媽買了一盒雞蛋，做蛋糕用了3個，炒飯用了2個，還剩下幾盒雞蛋？',{B:'盒',N:'雞蛋',s:'個',n:1,ck:'box',mk:'box',e:'🥚',main:()=>box6('🥚','1盒＝6個'),
+  pre:[{t:'先算一算剩下幾個：6個減掉做蛋糕的3個，再減掉炒飯的2個，還剩下1個。',gap:1200,on:(r,eq)=>eq(tokH('6－3－2＝1個'))}],
+  want:[{t:'做蛋糕用了3個，炒飯用了2個，一個一個拿走，還剩下第6個。所以分子是1。',gap:1400,on:r=>{boxEat(r,5,700);later(()=>{boxRing(r,5);frSet(r,{n:'1'})},4000)}}],ans:'還剩下[1/6]盒雞蛋。'},1,
+  {kind:'box',e:'🥚',whole:'1盒雞蛋',parts:'6個雞蛋',bu:'盒',su:'個',at:1,q:'先看最後一句：「還剩下幾盒雞蛋？」題目有兩個單位：「個」和「盒」。',sp:'一盒雞蛋，裡面有6個，一個一個拿出來，是6個雞蛋。',mg:'這6個雞蛋放回去合起來，還是原來那一盒雞蛋。'});
 
 KQ('k09','9 同一盤比多少','一盤水餃有6顆。弟弟吃了[2/6]盤，妹妹吃了[4/6]盤，誰吃的水餃比較多？',['在這一題：1盤水餃＝6顆水餃','弟弟[2/6]盤＝2顆','妹妹[4/6]盤＝4顆','答案：妹妹吃的比較多'],()=>twoStrip([2,6,'弟弟','#ffa94d'],[4,6,'妹妹','#74c0fc'],{hide:1}),[
   {t:'用「顆」來數：弟弟吃了[2/6]盤，就是2顆；妹妹吃了[4/6]盤，就是4顆。',gap:3000,on:r=>{kqOn(r,1);later(()=>kqOn(r,2),1200);twoFill(r,0,400,()=>twoFill(r,1,400))}},
@@ -2812,7 +2843,7 @@ KQ('k11','11 一樣多','一套故事書有6本，萍萍看了4本，瑞瑞看�
   {t:'4本和4本，所以兩個人看的書一樣多。',gap:1500,on:(r,eq)=>{kqOn(r,3);eq(tokH('[4/6]套＝4本'))}}],1,
   {kind:'box',e:'📘',whole:'1套故事書',parts:'6本故事書',bu:'套',su:'本',sp:'一套故事書，有6本，一本一本拿出來，是6本故事書。',mg:'這6本放回去合起來，還是原來那一套故事書。'});
 
-KQ('k12','12 可能吃了幾片','一包肉乾有6片。小申吃了[5/6]包，小琦吃了一些，小琦吃的數量比小申少，但比3片多，小琦可能吃了幾片肉乾？',['在這一題：1包肉乾＝6片肉乾','小申[5/6]包＝5片','比5片少、比3片多','問幾片 → 答案：4片'],()=>boxFig(6,1,0,'🥓',{cap:'1包＝6片'}),[
+KQ('k12','12 可能吃了幾片','一包肉乾有6片。小申吃了[5/6]包，小琦吃了一些，小琦吃的數量比小申少，但比3片多，小琦可能吃了幾片肉乾？',['在這一題：1包肉乾＝6片肉乾','小申[5/6]包＝5片','比5片少、比3片多','問幾片 → 答案：4片'],()=>box6('🥓','1包＝6片'),[
   {t:'用「片」來數：小申吃了[5/6]包，就是5片。',gap:2600,on:r=>{rings(r,0,5,450);kqOn(r,1)}},
   {t:'小琦吃的要比5片少，又要比3片多。3片不行，5片也不行，只有4片。',gap:1500,on:(r,eq)=>{kqOn(r,2);eq(tokH('比5片少、比3片多 → 4片'))}},
   {t:'題目問幾片，答案寫「片」：小琦可能吃了4片肉乾。',gap:1500,on:r=>kqOn(r,3)}],1,
@@ -2828,47 +2859,41 @@ KQ('k14','14 切法不同','雅雅和玉玉各買一條相同的蛋糕，雅雅�
   {t:'雅雅的一條蛋糕＝6塊，吃了2塊，是[2/6]條；玉玉的一條蛋糕＝3塊，吃了2塊，是[2/3]條。',gap:2400,on:r=>{kqOn(r,1);later(()=>kqOn(r,2),1500);twoFill(r,0,400,()=>twoFill(r,1,400))}},
   {t:'小心！兩個人的「塊」不一樣大，不能直接比塊數。看圖：同樣吃2塊，玉玉的每一塊比較大，所以玉玉吃的比較多。',gap:1500,on:(r,eq)=>{kqOn(r,3);eq(tokH('[2/3]條＞[2/6]條'))}}],1);
 
-KQ('k15','15 長度','姐姐買了一條長1公尺的緞帶，平分剪成6段。包裝禮物盒用了3段，裝飾卡片用了1段。裝飾卡片用了幾公尺的緞帶？',['在這一題：1公尺緞帶＝6段緞帶','6段中的6段＝[6/6]公尺＝1公尺 → 分母6','要的：裝飾卡片1段 → 分子1','問幾公尺 → 答案：[1/6]公尺'],()=>stripFig(1,6,0,{u:'公尺'}),[
-  ...W6({k:'strip',q:'裝飾卡片用了幾公尺的緞帶？',B:'公尺',W:'1公尺的緞帶',W1:'1公尺',s:'段',v:'用了',has:'平分剪成'}),
-  {t:'包裝禮物盒用了3段；題目問的是裝飾卡片，只用了1段。',gap:2400,on:r=>{pieFill(r,0,3,400,null,'#dee2e6');later(()=>pieFill(r,3,4,400,null,'#ffa94d'),1600)}},
-  {t:'6段中的1段，寫成[1/6]公尺。小心，不要看成包裝禮物盒的3段。',gap:1000,on:(r,eq)=>{kqOn(r,2);eq(tokH('6段中的1段＝[1/6]公尺'))}},
-  {t:'所以，裝飾卡片用了[1/6]公尺的緞帶。',gap:1500,on:r=>kqOn(r,3)}],1,
-  {kind:'bar',col:'#fcc2d7',whole:'1公尺緞帶',parts:'6段緞帶',bu:'公尺',su:'段',sp:'一條1公尺的緞帶，平分剪成6段。',mg:'這6段接起來，還是原來那1公尺的緞帶。'});
+KF('k15','15 長度','姐姐買了一條長1公尺的緞帶，平分剪成6段。包裝禮物盒用了3段，裝飾卡片用了1段。裝飾卡片用了幾公尺的緞帶？',{B:'公尺',N:'緞帶',s:'段',n:1,ck:'strip',mk:'strip',col:'#fcc2d7',W:'1公尺的緞帶',W1:'1公尺',main:()=>strip6('1公尺＝6段'),
+  want:[{t:'包裝禮物盒用了3段；題目問的是裝飾卡片，只用了1段。小心，不要看成3段。所以分子是1。',gap:1400,on:r=>{pieFill(r,0,3,400,null,'#dee2e6');later(()=>pieFill(r,3,4,400,null,'#ffa94d'),1600);later(()=>frSet(r,{n:'1'}),2400)}}],ans:'裝飾卡片用了[1/6]公尺的緞帶。'},1,
+  {kind:'bar',col:'#fcc2d7',whole:'1公尺緞帶',parts:'6段緞帶',bu:'公尺',su:'段',q:'先看最後一句：「裝飾卡片用了幾公尺的緞帶？」題目有兩個單位：「段」和「公尺」。',sp:'一條1公尺的緞帶，平分剪成6段。',mg:'這6段接起來，還是原來那1公尺的緞帶。'});
 
-KQ('k16','16 合起來是一整張','一張色紙平分成6份，2份可以摺1隻紙飛機，摺3隻紙飛機需要幾張色紙？',['在這一題：1張色紙＝6份色紙','6份中的6份＝[6/6]張＝1張 → 分母6','要的：3隻，每隻2份 → 6份 → 分子6','問幾張 → 答案：[6/6]張，就是1張'],()=>stripFig(1,6,0,{u:'張'}),[
-  ...W6({k:'strip',q:'摺3隻紙飛機需要幾張色紙？',B:'張',N:'色紙',s:'份',v:'要用',has:'平分成'}),
-  {t:'摺1隻紙飛機用2份，摺3隻：2份、2份、2份，一共6份。6份中的6份，寫成[6/6]張。',gap:1200,on:(r,eq)=>{pieFill(r,0,2,400,null,'#ffa94d');later(()=>pieFill(r,2,4,400,null,'#74c0fc'),1000);later(()=>pieFill(r,4,6,400,null,'#69db7c'),2000);later(()=>kqOn(r,2),3000);eq(tokH('2＋2＋2＝6份＝[6/6]張'))}},
-  {t:'因為[6/6]等於1，所以，摺3隻紙飛機需要[6/6]張，就是1張色紙。',gap:1500,on:r=>kqOn(r,3)}],1,
-  {kind:'bar',col:'#a5d8ff',whole:'1張色紙',parts:'6份色紙',bu:'張',su:'份',sp:'一張色紙，平分成6份。',mg:'這6份合起來，還是原來那一張色紙。'});
+KQ('k16','16 合起來是一整張','一張色紙平分成6份，2份可以摺1隻紙飛機，摺3隻紙飛機需要幾張色紙？',['在這一題：1張色紙＝6份色紙','2份＋2份＋2份＝6份','一整張有6份 → 分母6','要的：6份 → 分子6','答案：[6/6]張，就是1張'],()=>MAIN(strip6('1張＝6份')),[
+  {t:'摺1隻紙飛機用2份，摺3隻：2份、2份、2份，一共6份。',gap:1200,on:(r,eq)=>{pieFill(r,0,2,400,null,'#ffa94d');later(()=>pieFill(r,2,4,400,null,'#74c0fc'),1000);later(()=>pieFill(r,4,6,400,null,'#69db7c'),2000);kqOn(r,1);eq(tokH('2份＋2份＋2份＝6份'))}},
+  {t:'分數的分母和分子，單位要一樣。不可以分母用「張」、分子用「份」。在這一題，1張色紙＝6份色紙，所以我們都用「份」來數。',gap:1200,on:r=>frSet(r,{n:'?',d:'?'})},
+  {t:'分母，就是一整張有幾份，數一數：1、2、3、4、5、6，有6份，所以分母是6。',gap:1200,on:r=>{frSet(r,{d:'6'});kqOn(r,2)}},
+  {t:'我們要的也是6份，所以分子是6。分母是6份，分子是6份，單位一樣了。',gap:1200,on:r=>{frSet(r,{n:'6',nu:'份',du:'份',mk:'✓'});kqOn(r,3)}},
+  {t:'6份中的6份，就是[6/6]張。因為[6/6]等於1，所以，[6/6]張就是1張。這一題剛好用了一整張。',gap:1400,on:(r,eq)=>eq(tokH('6份中的6份＝[6/6]張＝1張'))},
+  {t:'題目問幾張，答案要寫「張」。所以，摺3隻紙飛機需要1張色紙。',gap:1500,on:r=>kqOn(r,4)}],1,
+  {kind:'bar',col:'#a5d8ff',whole:'1張色紙',parts:'6份色紙',bu:'張',su:'份',q:'先看最後一句：「摺3隻紙飛機需要幾張色紙？」題目有兩個單位：「份」和「張」。',sp:'一張色紙，平分成6份。',mg:'這6份合起來，還是原來那一張色紙。'});
 
-KQ('k17','17 陷阱：還剩下','媽媽把一張蔥油餅平分切成幾片，且每片都一樣大，爸爸吃了2片後，還剩下4片。也可以說爸爸吃了幾張蔥油餅？',['在這一題：1張蔥油餅＝6片蔥油餅','6片中的6片＝[6/6]張＝1張 → 分母6','要的：爸爸吃了2片 → 分子2','問幾張 → 答案：[2/6]張'],()=>pieFig(1,6,0,{col:'#ffd8a8',num:true}),[
-  {t:'小心！題目沒有直接說一張切成幾片，要把吃掉的和剩下的合起來。爸爸吃了2片，還剩下4片，2加4等於6。',gap:1200,on:(r,eq)=>eq(tokH('2片＋4片＝6片'))},
-  ...W6({k:'pie',q:'也可以說爸爸吃了幾張蔥油餅？',B:'張',N:'蔥油餅',s:'片',v:'吃了',has:'平分成'}),
-  {t:'爸爸吃了2片，6片中的2片，寫成[2/6]張。分母是6，不是4。',gap:2400,on:(r,eq)=>{pieOut(r,0,'#ffa94d');later(()=>pieOut(r,1,'#ffa94d'),900);later(()=>kqOn(r,2),1500);eq(tokH('6片中的2片＝[2/6]張'))}},
-  {t:'所以，爸爸吃了[2/6]張蔥油餅。',gap:1500,on:r=>{kqOn(r,3);pieLab(r,'[2/6]張')}}],1,
-  {kind:'pie',whole:'1張蔥油餅',parts:'6片蔥油餅',bu:'張',su:'片',at:1,sp:'一張蔥油餅，平分成6片。',mg:'這6片合起來，還是原來那一張蔥油餅。'});
+KF('k17','17 陷阱：還剩下','媽媽把一張蔥油餅平分切成幾片，且每片都一樣大，爸爸吃了2片後，還剩下4片。也可以說爸爸吃了幾張蔥油餅？',{B:'張',N:'蔥油餅',s:'片',n:2,ck:'pie',mk:'pie',main:()=>pieFig(1,6,0,{col:'#ffd8a8',num:true,lab:false}),
+  pre:[{t:'小心！題目沒有直接說一張切成幾片，要把吃掉的和剩下的合起來。爸爸吃了2片，還剩下4片，2加4等於6，一張是6片。',gap:1200,on:(r,eq)=>eq(tokH('2片＋4片＝6片'))}],
+  want:[{t:'爸爸吃了2片，把第1片和第2片拿出來。所以分子是2。分母是6，不是剩下的4。',gap:1400,on:r=>{pieOut(r,0,'#ffa94d');later(()=>pieOut(r,1,'#ffa94d'),900);later(()=>frSet(r,{n:'2'}),1600)}}],ans:'爸爸吃了[2/6]張蔥油餅。'},1,
+  {kind:'pie',whole:'1張蔥油餅',parts:'6片蔥油餅',bu:'張',su:'片',at:1,q:'再看最後一句：「也可以說爸爸吃了幾張蔥油餅？」題目有兩個單位：「片」和「張」。',sp:'一張蔥油餅，平分成6片。',mg:'這6片合起來，還是原來那一張蔥油餅。'});
 
-KQ('k18','18 陷阱：誰拿的','小熊玩偶一袋有6個，姐姐先拿1個，接著妹妹也拿了1個，妹妹拿了幾袋小熊玩偶？',['在這一題：1袋小熊玩偶＝6個小熊玩偶','6個中的6個＝[6/6]袋＝1袋 → 分母6','要的：妹妹只拿1個 → 分子1','問幾袋 → 答案：[1/6]袋'],()=>boxFig(6,1,0,'🧸',{cap:'1袋＝6個'}),[
-  ...W6({q:'妹妹拿了幾袋小熊玩偶？',B:'袋',N:'小熊玩偶',s:'個',v:'妹妹拿了'}),
-  {t:'姐姐先拿1個，接著妹妹也拿了1個。',gap:2000,on:r=>{boxEat(r,1,800);later(()=>boxRing(r,1),1200)}},
-  {t:'小心！題目問的是妹妹，妹妹只拿了1個，不是2個。6個中的1個，寫成[1/6]袋。',gap:1000,on:(r,eq)=>{kqOn(r,2);eq(tokH('6個中的1個＝[1/6]袋'))}},
-  {t:'所以，妹妹拿了[1/6]袋小熊玩偶。',gap:1500,on:r=>kqOn(r,3)}],1,
-  {kind:'box',e:'🧸',whole:'1袋小熊玩偶',parts:'6個小熊玩偶',bu:'袋',su:'個',sp:'一袋小熊玩偶，有6個，一個一個拿出來，是6個小熊玩偶。',mg:'這6個放回去合起來，還是原來那一袋小熊玩偶。'});
+KF('k18','18 陷阱：誰拿的','小熊玩偶一袋有6個，姐姐先拿1個，接著妹妹也拿了1個，妹妹拿了幾袋小熊玩偶？',{B:'袋',N:'小熊玩偶',s:'個',n:1,ck:'box',mk:'box',e:'🧸',main:()=>box6('🧸','1袋＝6個'),
+  want:[{t:'姐姐先拿第1個，接著妹妹拿了第2個。小心！題目問的是妹妹，妹妹只拿了1個，不是2個。所以分子是1。',gap:1400,on:r=>{boxEat(r,1,800);later(()=>boxRing(r,1),1200);later(()=>frSet(r,{n:'1'}),3000)}}],ans:'妹妹拿了[1/6]袋小熊玩偶。'},1,
+  {kind:'box',e:'🧸',whole:'1袋小熊玩偶',parts:'6個小熊玩偶',bu:'袋',su:'個',q:'先看最後一句：「妹妹拿了幾袋小熊玩偶？」題目有兩個單位：「個」和「袋」。',sp:'一袋小熊玩偶，有6個，一個一個拿出來，是6個小熊玩偶。',mg:'這6個放回去合起來，還是原來那一袋小熊玩偶。'});
 
-KQ('k19','19 陷阱：沒有做到的','小如練習投籃，全部投了6次，投進5次，沒有投進的次數占全部的幾分之幾？',['在這一題：全部＝6次','6次中的6次＝[6/6]＝全部 → 分母6','要的：沒有投進，6－5＝1次 → 分子1','問占全部的幾分之幾 → 答案：[1/6]'],()=>boxFig(6,1,0,'🏀',{cap:'全部＝6次'}),[
-  {t:'再看最後一句：「沒有投進的次數占全部的幾分之幾？」題目說「全部」，所以我們先看全部投的次數。',gap:900,on:r=>kqOn(r,0)},
-  {t:'在這一題，全部投了6次。數一數：1、2、3、4、5、6。',gap:3400,on:r=>rings(r,0,6,450)},
-  {t:'6次中的6次，寫成[6/6]。因為[6/6]等於1，[6/6]就是全部。',gap:1400,on:(r,eq)=>{kqOn(r,1);eq(tokH('6次中的6次＝[6/6]＝全部'))}},
-  {t:'分母的6，告訴我們全部有6次；分子告訴我們，沒有投進的有幾次。',gap:1200,on:r=>ringClr(r)},
-  {t:'投進5次，先放到旁邊。',gap:4200,on:r=>boxEat(r,5,700)},
-  {t:'小心！題目問的是沒有投進的，6減5等於1次。6次中的1次，寫成[1/6]。',gap:1000,on:(r,eq)=>{boxRing(r,5);kqOn(r,2);eq(tokH('6－5＝1次　6次中的1次＝[1/6]'))}},
-  {t:'所以，沒有投進的次數占全部的[1/6]。',gap:1500,on:r=>kqOn(r,3)}],1);
+KQ('k19','19 陷阱：沒有做到的','小如練習投籃，全部投了6次，投進5次，沒有投進的次數占全部的幾分之幾？',['全部＝6次','沒有投進的比全部少 → 用分數','全部有6次 → 分母6','要的：沒有投進，6－5＝1次 → 分子1','答案：[1/6]'],()=>MAIN(box6('🏀','全部＝6次')),[
+  {t:'再看最後一句：「沒有投進的次數占全部的幾分之幾？」題目問的是幾分之幾，答案是一個分數。',gap:1000,on:r=>{kqOn(r,0);kqOn(r,1)}},
+  {t:'分數的分母和分子，單位要一樣。全部是用「次」來數，沒有投進的也用「次」來數。',gap:1000,on:r=>frSet(r,{n:'?',d:'?'})},
+  {t:'數一數，全部投了幾次？1、2、3、4、5、6，有6次。分母，就是全部有幾次，所以分母是6。',gap:1600,on:r=>{rings(r,0,6,450);later(()=>{frSet(r,{d:'6'});kqOn(r,2)},3000)}},
+  {t:'投進5次，先放到旁邊。',gap:4200,on:r=>{ringClr(r);boxEat(r,5,700)}},
+  {t:'小心！題目問的是沒有投進的，6減5等於1次，就是第6次。所以分子是1。分母是6次，分子是1次，單位一樣了。',gap:1200,on:(r,eq)=>{boxRing(r,5);frSet(r,{n:'1',nu:'次',du:'次',mk:'✓'});kqOn(r,3);eq(tokH('6－5＝1次'))}},
+  {t:'6次中的1次，就是[1/6]。所以，沒有投進的次數占全部的[1/6]。',gap:1500,on:(r,eq)=>{kqOn(r,4);eq(tokH('6次中的1次＝[1/6]'))}}],1);
 
-KQ('k20','20 陷阱：兩個披薩','媽媽買了2個大小相同、口味不同的披薩，妹妹各吃了[1/6]個。小雲說：「因為全部平分成12片，妹妹一共吃了2片，所以妹妹一共吃了[2/12]個披薩。」你覺得小雲的說法正確嗎？為什麼？',['在這一題：1個披薩＝6片披薩','6片中的6片＝[6/6]個＝1個 → 分母6','要的：妹妹一共吃了2片 → 分子2','答案：[2/6]個，小雲說錯了'],()=>pieFig(2,6,0,{col:'#ffa94d',num:true}),[
-  ...W6({k:'pie',l1:{t:'小雲說的是妹妹吃了「幾個」披薩，所以我們先看一整個披薩。小心！一整個是1個披薩，不是2個披薩加起來。',gap:1000},B:'個',N:'披薩',s:'片',v:'吃了',has:'平分成'}),
-  {t:'妹妹在第1個披薩吃了1片，在第2個披薩也吃了1片，一共2片。6片中的2片，寫成[2/6]個。',gap:2200,on:(r,eq)=>{pieFill(r,0,1,300,null,'#e8590c');later(()=>pieFill(r,6,7,300,null,'#e8590c'),900);kqOn(r,2);eq(tokH('1片＋1片＝2片＝[2/6]個'))}},
-  {t:'所以，妹妹一共吃了[2/6]個披薩。小雲把兩個披薩的12片當成一整個，所以說錯了。',gap:1800,on:r=>kqOn(r,3)}],1,
-  {kind:'pie',col:'#ffa94d',whole:'1個披薩',parts:'6片披薩',bu:'個',su:'片',sp:'一個披薩，平分成6片。',mg:'這6片合起來，還是原來那一個披薩。'});
+KF('k20','20 陷阱：兩個披薩','媽媽買了2個大小相同、口味不同的披薩，妹妹各吃了[1/6]個。小雲說：「因為全部平分成12片，妹妹一共吃了2片，所以妹妹一共吃了[2/12]個披薩。」你覺得小雲的說法正確嗎？為什麼？',{B:'個',N:'披薩',s:'片',n:2,ck:'pie',mk:'pie',col:'#ffa94d',main:()=>pieFig(2,6,0,{col:'#ffa94d',num:true,lab:false}),
+  pre:[{t:'小心！一整個是1個披薩，不是2個披薩加起來。妹妹在第1個披薩吃了1片，在第2個披薩也吃了1片，一共是2片。',gap:1200,on:(r,eq)=>eq(tokH('1片＋1片＝2片'))}],
+  want:[{t:'妹妹在第1個披薩吃了1片，在第2個披薩也吃了1片，一共2片。所以分子是2。',gap:1600,on:r=>{pieFill(r,0,1,300,null,'#e8590c');later(()=>pieFill(r,6,7,300,null,'#e8590c'),900);later(()=>frSet(r,{n:'2'}),1500)}}],ans:'妹妹一共吃了[2/6]個披薩。',
+  after:[{t:'小雲把兩個披薩的12片當成一整個，所以小雲的說法是錯的。',gap:1800}]},1,
+  {kind:'pie',col:'#ffa94d',whole:'1個披薩',parts:'6片披薩',bu:'個',su:'片',at:1,q:'小雲說的是妹妹吃了「幾個」披薩。題目有兩個單位：「片」和「個」。',sp:'一個披薩，平分成6片。',mg:'這6片合起來，還是原來那一個披薩。'});
 
 Object.assign(LES_NAME,{kw:'看懂題目'});
 LES_SET.kw=['k01','k02','k03','k04','k05','k06','k07','k08','k09','k10','k11','k12','k13','k14','k15','k16','k17','k18','k19','k20'];
