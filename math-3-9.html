@@ -2717,7 +2717,7 @@ function strip6(u,col){const x0=20,w=330,y=20,h=56;let s='';
   s+=tx(x0+w/2,y+h+36,u,{fs:22,col:'#1d2b3a',sw:3})+`<g class="pzl"></g>`;return svg8(370,130,s,'pie',' data-h="130" data-w="370"')}
 /* 比一比：一整個 和 要的 */
 function cmpG(o){const n=o.n,B=o.B,sU=o.s;
-  if(o.ck==='pie'){const cx=105,cy=100,R=72,C=o.col||'#ffd8a8';let sl='';for(let j=0;j<n;j++){const a1=-Math.PI/2+j*Math.PI/3,a2=a1+Math.PI/3;sl+=`<path d="M0 0 L${f1(R*Math.cos(a1))} ${f1(R*Math.sin(a1))} A${R} ${R} 0 0 1 ${f1(R*Math.cos(a2))} ${f1(R*Math.sin(a2))} Z" fill="#ffa94d" stroke="${K9.ink}" stroke-width="2"/>`}
+  if(o.ck==='pie'){const cx=105,cy=100,R=72,C='#ffd8a8';let sl='';for(let j=0;j<n;j++){const a1=-Math.PI/2+j*Math.PI/3,a2=a1+Math.PI/3;sl+=`<path d="M0 0 L${f1(R*Math.cos(a1))} ${f1(R*Math.sin(a1))} A${R} ${R} 0 0 1 ${f1(R*Math.cos(a2))} ${f1(R*Math.sin(a2))} Z" fill="#ffa94d" stroke="${K9.ink}" stroke-width="2"/>`}
     return svg8(380,236,`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${C}" stroke="${K9.ink}" stroke-width="2.5"/>`+tx(cx,212,`1${B}`,{fs:24,col:'#e8590c'})+`<g transform="translate(285 ${cy})"><g class="csl" data-dx="-180" data-dy="0" style="transition:transform 1.8s ease-in-out">${sl}</g></g>`+tx(285,212,`${n}${sU}`,{fs:24,col:'#1c7ed6'}),'cmp')}
   if(o.ck==='box'){let s=`<rect x="6" y="6" width="368" height="84" rx="12" fill="#fff4e6" stroke="#e8590c" stroke-width="3"/>`+tx(190,114,`1${B}`,{fs:22,col:'#e8590c'});
     for(let i=0;i<6;i++){const x=40+i*60;s+=emo(x,38,o.e,38)+tx(x,78,String(i+1),{fs:16,col:'#c92a2a',sw:3});if(i>=n)s+=`<circle class="cmiss" cx="${x}" cy="44" r="28" fill="none" stroke="#e03131" stroke-width="3.5" stroke-dasharray="6 4" opacity="0" style="transition:opacity .6s"/>`}
