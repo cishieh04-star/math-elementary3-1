@@ -775,6 +775,8 @@ svg.pie .knife text{font-size:32px}
 .kq39 div{background:#fff4e6;border:2px solid #f08c00;border-radius:.6em;padding:.05em .6em;opacity:.18;transition:opacity .4s}
 .kq39 div.on{opacity:1}.kq39 div:last-child{background:#ebfbee;border-color:#2b8a3e;color:#2b8a3e}
 .kqf{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}.kqf svg{max-width:100%;max-height:100%}
+.k1f>svg{min-width:0;height:100%}.k1f>svg.pie{flex:2 1 0}.k1f>svg.fr1{flex:1 1 0}
+@media (min-width:700px) and (min-aspect-ratio:4/3){.kqw{flex-direction:row;gap:calc(var(--u)*.6)}.kq39{max-width:40%;font-size:calc(var(--u)*.8)}.kqf{height:100%;width:auto;flex:1 1 0;min-width:0}.kqf svg{width:100%;height:100%}}
 .les-stage .lprob .lpt{background:#f08c00;color:#fff;border-radius:.4em;padding:0 .4em;font-size:.8em}
 .les-stage{flex-direction:column}.les-stage>svg,.les-stage>.stk2{flex:1 1 auto;min-height:0;max-width:100%}
 .les-stage>.lprob{position:absolute;top:2%;left:3%;right:3%;z-index:2;margin:0}
@@ -2730,7 +2732,7 @@ function frSvg(){return svg8(170,220,`<text class="fn" x="70" y="82" text-anchor
   <text class="fmk" x="150" y="122" text-anchor="middle" font-size="40" font-weight="900"></text>`,'fr1')}
 function frSet(r,o){const sv=sp8(r,'fr1');if(!sv)return;const T=(c,v)=>{const e=sv.querySelector('.'+c);if(e&&v!=null){e.textContent=v;e.animate&&e.animate([{transform:'scale(1.6)',transformOrigin:'center',transformBox:'fill-box'},{transform:'scale(1)'}],{duration:600})}};
   T('fn',o.n);T('fd',o.d);T('fnu',o.nu);T('fdu',o.du);if(o.mk!=null){const m=sv.querySelector('.fmk');m.textContent=o.mk;m.setAttribute('fill',o.mk==='✓'?'#2b8a3e':'#e03131')}lfx('ding')}
-const K1FIG=()=>`<div style="display:flex;align-items:center;justify-content:center;gap:4%;width:100%;height:100%">${pieFig(1,6,0,{col:'#ffd8a8',num:true,lab:false})}${frSvg()}</div>`;
+const K1FIG=()=>`<div class="k1f" style="display:flex;align-items:center;justify-content:center;gap:4%;width:100%;height:100%">${pieFig(1,6,0,{col:'#ffd8a8',num:true,lab:false})}${frSvg()}</div>`;
 KQ('k01','1 同一個東西','一張蔥油餅平分成6片，1片是幾張蔥油餅？',['在這一題：1張蔥油餅＝6片蔥油餅','比1張少 → 用分數','一整張有6片 → 分母6','要的：1片 → 分子1','答案：[1/6]張'],cmpFig,[
   {t:'我們把1片和1張放在一起比一比。',gap:1000},
   {t:'1片是1張嗎？不是，1片比1張小很多。',gap:2200,on:r=>cmpMove(r)},
@@ -3319,7 +3321,7 @@ if(GEN==='C'&&typeof txtHtml==='function'&&typeof fracHTML==='function'){
     var r=GV.rate();try{a.defaultPlaybackRate=r}catch(e){}a.playbackRate=r;
     try{a.preservesPitch=true;a.webkitPreservesPitch=true}catch(e){}
     try{var p=a.play();if(p&&p.catch)p.catch(fall)}catch(e){fall();return}
-    tw=setTimeout(function(){if(!started&&!fin&&!GV.paused)fall()},6000);
+    tw=setTimeout(function(){if(!started&&!fin&&!GV.paused){fall();delete GV.bad[k]}},12000);
   };
   var stop0=TTS.stop;
   TTS.stop=function(){GV.stop(true);return stop0.apply(TTS,arguments)};
