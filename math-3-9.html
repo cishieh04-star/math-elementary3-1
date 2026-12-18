@@ -3018,19 +3018,19 @@ CLS_CH.push('kw');
 function clsKw39(st){const ids=LES_SET.kw,steps=lessonSteps('kw'),names=ids.map(id=>STEPNAME[id]||'');st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps,chaps:ids.map((id,i)=>({at:i,name:STEPNAME[id]})),names})}
 /* ===== 2026-12 完整課程（依課本9-1～9-4改寫）：平分 → 分母分子 → 幾分之幾 → 全部是1 → 一盒 → 數線 → 比大小 ===== */
 /* 圓形：一刀一刀切開，每一片標號碼 */
-function pieG(n,o){o=o||{};const cx=150,cy=140,R=112,C=o.col||'#ffd8a8';let s='',L='';
+function pieG(n,o){o=o||{};const cx=170,cy=160,R=112,C=o.col||'#ffd8a8';let s='',L='';
   for(let j=0;j<n;j++){const a1=-Math.PI/2+2*Math.PI*j/n,a2=a1+2*Math.PI/n,am=(a1+a2)/2;
-    s+=`<g class="pgs" data-j="${j}" data-dx="${f1(Math.cos(am))}" data-dy="${f1(Math.sin(am))}" style="transition:transform 1s ease-in-out"><path class="pgp" d="M${cx} ${cy} L${f1(cx+R*Math.cos(a1))} ${f1(cy+R*Math.sin(a1))} A${R} ${R} 0 ${n===1?1:0} 1 ${f1(cx+R*Math.cos(a2))} ${f1(cy+R*Math.sin(a2))} Z" fill="${C}" stroke="${K9.ink}" stroke-width="2.5" stroke-opacity="0" style="transition:fill .4s,stroke-opacity .4s"/>`+
+    s+=`<g class="pgs" data-j="${j}" data-dx="${f1(Math.cos(am))}" data-dy="${f1(Math.sin(am))}" style="transition:transform 1s ease-in-out"><path class="pgp" data-c="${C}" d="M${cx} ${cy} L${f1(cx+R*Math.cos(a1))} ${f1(cy+R*Math.sin(a1))} A${R} ${R} 0 ${n===1?1:0} 1 ${f1(cx+R*Math.cos(a2))} ${f1(cy+R*Math.sin(a2))} Z" fill="${C}" stroke="${K9.ink}" stroke-width="2.5" stroke-opacity="0" style="transition:fill .4s,stroke-opacity .4s"/>`+
       `<text class="pgn" x="${f1(cx+R*.62*Math.cos(am))}" y="${f1(cy+R*.62*Math.sin(am))}" text-anchor="middle" dominant-baseline="central" font-size="${n>6?20:24}" font-weight="900" fill="#c92a2a" stroke="#fff" stroke-width="4" paint-order="stroke" opacity="0" style="transition:opacity .4s">${j+1}</text></g>`;
     L+=`<line class="pgl" data-j="${j}" x1="${cx}" y1="${cy}" x2="${f1(cx+R*Math.cos(a1))}" y2="${f1(cy+R*Math.sin(a1))}" stroke="${K9.ink}" stroke-width="2.5" opacity="0" style="transition:opacity .3s"/>`}
   s+=`<circle class="pgo" cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${K9.ink}" stroke-width="3" style="transition:opacity .4s"/>`+L;
-  if(o.cap)s+=tx(cx,cy+R+40,o.cap,{fs:24,col:'#e8590c',sw:4,cls:'pgc'});return svg8(300,o.cap?310:290,s,'pg')}
+  if(o.cap)s+=tx(cx,cy+R+64,o.cap,{fs:24,col:'#e8590c',sw:4,cls:'pgc'});return svg8(340,o.cap?350:320,s,'pg')}
 const pgQ=(r,s)=>[...r.querySelectorAll('svg.pg '+s)];
 function pgCut(r,ms,cut){const n=pgQ(r,'.pgs').length;for(let j=0;j<n;j++)later(()=>{const l=pgQ(r,`.pgl[data-j="${j}"]`)[0];if(l&&n>1)l.setAttribute('opacity',1);const t=pgQ(r,`.pgs[data-j="${j}"] .pgn`)[0];if(t)t.setAttribute('opacity',1);lfx(cut===false?'pop':'cut',j)},j*ms)}
 function pgNums(r){pgQ(r,'.pgn').forEach(t=>t.setAttribute('opacity',1));if(pgQ(r,'.pgs').length>1)pgQ(r,'.pgl').forEach(l=>l.setAttribute('opacity',1))}
 function pgMove(r,j,d){const g=pgQ(r,`.pgs[data-j="${j}"]`)[0];if(!g)return;g.style.transform=d?`translate(${f1(g.dataset.dx*d)}px,${f1(g.dataset.dy*d)}px)`:'';g.querySelector('.pgp').setAttribute('stroke-opacity',d?1:0)}
-function pgSplit(r,on){pgQ(r,'.pgs').forEach(g=>pgMove(r,+g.dataset.j,on?16:0));pgQ(r,'.pgo').forEach(c=>c.style.opacity=on?0:1);pgQ(r,'.pgl').forEach(l=>l.style.opacity=on?0:1);lfx('slide')}
-function pgOut(r,j){pgQ(r,'.pgo').forEach(c=>c.style.opacity=0);pgQ(r,'.pgs').forEach(g=>g.querySelector('.pgp').setAttribute('stroke-opacity',1));pgQ(r,'.pgl').forEach(l=>l.style.opacity=0);pgMove(r,j,46);lfx('slide')}
+function pgSplit(r,on){pgQ(r,'.pgs').forEach(g=>pgMove(r,+g.dataset.j,on?16:0));if(!on)pgQ(r,'.pgp').forEach(p=>p.setAttribute('fill',p.dataset.c));pgQ(r,'.pgo').forEach(c=>c.style.opacity=on?0:1);pgQ(r,'.pgl').forEach(l=>l.style.opacity=on?0:1);lfx('slide')}
+function pgOut(r,j){pgQ(r,'.pgo').forEach(c=>c.style.opacity=0);pgQ(r,'.pgs').forEach(g=>g.querySelector('.pgp').setAttribute('stroke-opacity',1));pgQ(r,'.pgl').forEach(l=>l.style.opacity=0);pgMove(r,j,36);const p=pgQ(r,`.pgs[data-j="${j}"] .pgp`)[0];if(p)p.setAttribute('fill','#a5d8ff');lfx('slide')}
 function pgFill(r,j,col){const p=pgQ(r,`.pgs[data-j="${j}"] .pgp`)[0];if(p)p.setAttribute('fill',col||'#ff922b');lfx('pop',j)}
 function pgPop(r,js){js.forEach((j,i)=>later(()=>{const g=pgQ(r,`.pgs[data-j="${j}"] .pgn`)[0];if(g&&g.animate)g.animate([{transform:'scale(1.8)',transformOrigin:'center',transformBox:'fill-box'},{transform:'scale(1)'}],{duration:700});lfx('pop',i)},i*450))}
 /* 舞台：圖在左、分數框在右（沒有小卡） */
