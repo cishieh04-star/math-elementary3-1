@@ -776,7 +776,7 @@ svg.pie .knife text{font-size:32px}
 .kq39 div{background:#fff4e6;border:2px solid #f08c00;border-radius:.6em;padding:.05em .6em;opacity:.18;transition:opacity .4s}
 .kq39 div.on{opacity:1}.kq39 div:last-child{background:#ebfbee;border-color:#2b8a3e;color:#2b8a3e}
 .kqf{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}.kqf svg{max-width:100%;max-height:100%}
-.k1f>svg{min-width:0;height:100%}.k1f>svg:first-child{flex:2 1 0}.lprob .kqs{background:#fff3bf;border-bottom:4px solid #f08c00;border-radius:.2em;transition:background .4s}.lprob .kwq{outline:3px solid #e03131;outline-offset:1px;border-radius:.25em;background:#ffe3e3;color:#c92a2a}.lprob .ku1{color:#1c7ed6;text-decoration:underline 3px}.lprob .ku2{color:#e8590c;text-decoration:underline 3px}.k1f>svg.bars,.k1f>svg.cake{flex:3 1 0}.k1f>svg.fr1{flex:1 1 0}
+.k1f>svg{min-width:0;height:100%}.k1f>svg:first-child{flex:2 1 0}.lprob .kev{background:#d3f9d8;border-bottom:4px solid #2b8a3e;border-radius:.2em;display:inline-block}.lprob .fr.kev{outline:3px solid #2b8a3e;border-radius:.2em;background:#d3f9d8}.evb{display:flex;flex-direction:column;gap:.22em;width:100%;max-width:36em;max-height:100%;font-weight:900;font-size:calc(var(--u)*.72);margin:auto}.kqw:has(.evb) .kq39{display:none}@media (max-width:700px){.evb{font-size:calc(var(--u)*1.0)}}.evh{color:#5f3dc4;font-size:1.15em;text-align:center}.evr{background:#fff;border:2px dashed #ced4da;border-radius:.5em;padding:.18em .6em;line-height:1.25;color:#adb5bd;transition:all .4s}.evr.on{border-style:solid;border-color:#f08c00;color:#1d2b3a;background:#fff9db}.evt.on{border-color:#e03131;background:#ffe3e3}.evs.on{border-color:#2b8a3e;background:#ebfbee}.lprob .kqs{background:#fff3bf;border-bottom:4px solid #f08c00;border-radius:.2em;transition:background .4s}.lprob .kwq{outline:3px solid #e03131;outline-offset:1px;border-radius:.25em;background:#ffe3e3;color:#c92a2a}.lprob .ku1{color:#1c7ed6;text-decoration:underline 3px}.lprob .ku2{color:#e8590c;text-decoration:underline 3px}.k1f>svg.bars,.k1f>svg.cake{flex:3 1 0}.k1f>svg.fr1{flex:1 1 0}
 @media (min-width:700px) and (min-aspect-ratio:4/3){.kqw{flex-direction:row;gap:calc(var(--u)*.6)}.kq39{max-width:40%;font-size:calc(var(--u)*.8)}.kqf{height:100%;width:auto;flex:1 1 0;min-width:0}.kqf svg{width:100%;height:100%}}
 .les-stage .lprob .lpt{background:#f08c00;color:#fff;border-radius:.4em;padding:0 .4em;font-size:.8em}
 .les-stage{flex-direction:column}.les-stage>svg,.les-stage>.stk2{flex:1 1 auto;min-height:0;max-width:100%}
@@ -2779,12 +2779,47 @@ const KWL=d=>{const kws=d.kw.map(x=>`「${x}」`).join('、');const L=[
   {t:`關鍵詞是${kws}。${d.m}`,gap:1400,on:(r,eq)=>{const p=kwP(r),s=p&&(p.querySelector('.kqs')||p);d.kw.forEach((w,i)=>later(()=>{kwMark(s,w,'kwq');lfx('pop',i)},i*700));eq(`🔑 ${d.kw.join('、')} → ${tokH(d.m)}`)}}];
   if(d.u)L.push({t:`小朋友要特別注意，這一題有兩種單位：「${d.u[0]}」和「${d.u[1]}」。${d.un}`,gap:1400,on:(r,eq)=>{const p=kwP(r);kwMark(p,d.u[0],'ku1');later(()=>kwMark(p,d.u[1],'ku2'),900);eq(`<span style="color:#1c7ed6">${d.u[0]}</span>　和　<span style="color:#e8590c">${d.u[1]}</span>　單位不一樣！`)}});
   L.push({t:'回到題目找資料，再用圖來解題。',gap:800});return L};
-const KQ=(id,name,prob,rows,fig,lines,ask,I)=>{STEPNAME[id]=name;if(KWD[id]){const kl=KWL(KWD[id]);lines=[...kl,...(ask?[KASK]:[]),...lines];if(I)I=Object.assign({},I,{at:(I.at||0)+kl.length+(ask?1:0)});ask=0}LSTEP[id]={f:S=>{S.prob(prob);
+/* ===== 小偵探：任務 → 證據 → 破案 ===== */
+const U1={u:1};
+const DTE={
+ k01:{ev:[{mk:'一張蔥油餅平分成6片',m:'一整張平分成6片，分母是6'},{mk:'1片',m:'其中的1片，分子是1'},{u:1,m:'用「片」來數，答案寫「張」'}],solve:'1片是[1/6]張蔥油餅'},
+ k02:{ev:[{mk:'一盒芭樂有20個',m:'一盒平分成20個，分母是20'},{mk:'其中的9個',m:'分子是9'},{u:1,m:'用「個」來數，答案寫「盒」'}],solve:'9個是[9/20]盒芭樂'},
+ k03:{ev:[{mk:'一盒鴨蛋有10個',m:'一盒平分成10個，分母是10'},{mk:'拿了3個',m:'分子是3'},{fr:'3/10',s:'[3/10]盒',m:'這是題目說的答案，等一下要比對'},{u:1,m:'用「個」來數，答案寫「盒」'}],solve:'自己算出[3/10]盒，和題目說的一樣，所以這句話是對的'},
+ k04:{ev:[{mk:'一包軟糖有18顆',m:'一包平分成18顆'},{fr:'3/18',s:'[3/18]包',m:'就是18顆中的其中3顆'},{u:1,m:'問的是「幾顆」，答案寫「顆」'}],solve:'[3/18]包是3顆軟糖'},
+ k05:{ev:[{mk:'一箱蘋果有20顆',m:'一箱平分成20顆'},{fr:'8/20',s:'[8/20]箱',m:'就是20顆中的其中8顆'},{u:1,m:'問的是「幾顆」，答案寫「顆」'}],solve:'媽媽送出8顆蘋果'},
+ k06:{ev:[{mk:'一包蘇打餅有30片',m:'一包平分成30片，分母是30'},{mk:'還剩下9片',m:'弟弟吃了30減9，等於21片，分子是21'},{u:1,m:'用「片」來數，答案寫「包」'}],solve:'弟弟吃了[21/30]包蘇打餅'},
+ k07:{ev:[{mk:'一盒餅乾有10片',m:'一盒平分成10片，分母是10'},{fr:'1/10',s:'上午吃了[1/10]盒',m:'就是1片'},{mk:'下午又吃了1片',m:'又吃了1片'},{u:1,m:'用「片」來數，答案寫「盒」'}],solve:'1片加1片是2片，一共吃了[2/10]盒餅乾'},
+ k08:{ev:[{mk:'一盒雞蛋有10顆',m:'一盒平分成10顆，分母是10'},{mk:'用掉了4顆',m:'媽媽用掉4顆'},{fr:'2/10',s:'姐姐用掉了[2/10]盒',m:'就是2顆'},{u:1,m:'用「顆」來數，最後再寫成「盒」'}],solve:'10減4再減2，剩下4顆，是[4/10]盒雞蛋'},
+ k09:{ev:[{mk:'平分成10等分',m:'1等分是[1/10]公尺'},{fr:'5/10',s:'[5/10]公尺',m:'就是10等分中的其中5等分'},{mk:'合起來',m:'10個[1/10]公尺，就是整條彩帶'}],solve:'[5/10]公尺是5個[1/10]公尺；10個[1/10]公尺合起來是[10/10]公尺，就是1公尺'},
+ k10:{ev:[{fr:'9/11',s:'[9/11]、[8/11]、[7/11]',m:'分母都是11'},{fr:'8/11',s:'分子9、8、7',m:'每次少1，就是每次少1個[1/11]'}],solve:'●是[6/11]，▲是[4/11]'},
+ k11:{ev:[{mk:'一盒糖果有8顆',m:'一盒平分成8顆'},{fr:'3/8',s:'姐姐吃了[3/8]盒',m:'就是3顆'},{fr:'5/8',s:'妹妹吃了[5/8]盒',m:'就是5顆'}],solve:'5顆比3顆多，妹妹吃的糖果比較多'},
+ k12:{ev:[{mk:'一盒蛋塔有12個',m:'一盒平分成12個'},{mk:'哥哥吃了7個',m:'哥哥吃了7個'},{fr:'4/12',s:'弟弟吃了[4/12]盒',m:'就是4個'},{u:1,m:'哥哥說「個」，弟弟說「盒」，都換成「個」來比'}],solve:'7個比4個多，哥哥吃的蛋塔比較多'},
+ k13:{ev:[{mk:'兩張一樣大的色紙',m:'一樣大，才能比'},{mk:'甲色紙平分成3份',m:'其中1份，是[1/3]張'},{mk:'乙色紙平分成5份',m:'其中1份，是[1/5]張'}],solve:'分得越少，每一份越大，甲塗色的部分比較大'},
+ k14:{ev:[{mk:'一條相同的蛋糕',m:'兩條一樣大，才能比'},{mk:'雅雅將蛋糕平分切成8塊',m:'吃了2塊，是[2/8]條'},{mk:'玉玉將蛋糕平分切成4塊',m:'吃了2塊，是[2/4]條'},{u:1,m:'用「塊」來數，答案寫「條」；小心，兩個人的「塊」不一樣大'}],solve:'玉玉的每一塊比較大，玉玉吃的比較多'},
+ k15:{ev:[{fr:'4/4',s:'早上跑了[4/4]圈',m:'就是1圈'},{fr:'9/10',s:'晚上跑了[9/10]圈',m:'還差1段，不到1圈'}],solve:'早上跑的距離比較長'},
+ k16:{ev:[{mk:'2個大小相同',m:'一整個是1個披薩'},{fr:'1/4',s:'各吃了[1/4]個',m:'每個披薩平分成4片，各吃了1片'},{mk:'全部平分成8片',m:'小雲把2個披薩當成一整個'},{u:1,m:'用「片」來數，答案寫「個」'}],solve:'妹妹一共吃了2片，是[2/4]個，小雲的說法不正確'},
+ k17:{ev:[{mk:'一盒甜甜圈有6個',m:'原來那一整盒，分母是6'},{mk:'哥哥先拿走1個',m:'哥哥先拿走1個'},{mk:'妹妹再拿走1個',m:'妹妹拿走1個，分子是1'},{u:1,m:'用「個」來數，答案寫「盒」'}],solve:'和原來那一整盒比，妹妹拿走的是[1/6]盒'},
+ k18:{ev:[{mk:'平分成4份',m:'一塊蛋糕先平分成4份'},{mk:'切成一半',m:'每一份都切一半，一塊蛋糕變成8小塊'},{u:1,m:'一整塊重新平分成8小塊來看'}],solve:'妹妹吃了[1/8]塊蛋糕'},
+ k19:{ev:[{mk:'11顆珠子和1個戒指一樣重',m:'11顆合起來，就是1個戒指那麼重，分母是11'},{mk:'4顆珠子',m:'分子是4'},{u:1,m:'用「顆」來數'}],solve:'4顆珠子的重量是1個戒指的[4/11]'},
+ k20:{ev:[{fr:'1/4',s:'[1/4]',m:'平分成4塊，其中的1塊'},{mk:'塗上顏色',m:'看圖，每一塊是不是一樣大'}],solve:'只有乙的4塊一樣大，乙是正確的'}};
+function frMark(root,ab){if(!root)return;const[a,b]=ab.split('/');const e=[...root.querySelectorAll('.fr')].find(f=>{const i=f.querySelectorAll('i');return i.length===2&&i[0].textContent===a&&i[1].textContent===b});if(e){e.classList.add('kev');if(e.animate)e.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:800})}}
+const evBoard=(d)=>`<div class="evb"><div class="evh">🕵️ 小偵探證據板</div><div class="evr evt">任務：？</div>${d.ev.map((e,j)=>`<div class="evr eve" data-j="${j}">證據${j+1}：？</div>`).join('')}<div class="evr evs">破案：？</div></div>`;
+function evSet(r,sel,html){const e=r.querySelector('.evb '+sel);if(!e)return;e.innerHTML=html;e.classList.add('on');if(e.animate)e.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:600});lfx('ding')}
+const DTL=(d,ask,swap)=>{const kws=d.kw.map(x=>`「${x}」`).join('、'),n=d.ev.length,L=[
+  {t:`小偵探，我們來破案！先看最後一句問句：「${d.say||d.q+'？'}」`,gap:900,on:r=>{kwMark(kwP(r),d.q,'kqs');lfx('slide')}},
+  {t:`任務的關鍵詞是${kws}。${d.m}`,gap:1400,on:r=>{const p=kwP(r),s=p&&(p.querySelector('.kqs')||p);d.kw.forEach((w,i)=>later(()=>{kwMark(s,w,'kwq');lfx('pop',i)},i*700));evSet(r,'.evt','任務：'+d.kw.join('、')+' → '+tokH(d.m))}},
+  {t:`這個任務要找${n}個證據。小偵探，拿出放大鏡，我們一個一個找。`,gap:900}];
+  d.ev.forEach((e,j)=>{if(ask)L.push({t:`證據${j+1}在哪裡呢？`,gap:2200});
+    const said=e.u?`兩種單位「${d.u[0]}」和「${d.u[1]}」`:(e.s||e.mk);
+    L.push({t:`證據${j+1}：${e.u?'':'「'}${said}${e.u?'':'」'}。找到了！${e.m}。`,gap:1300,on:r=>{const p=kwP(r);if(e.u){kwMark(p,d.u[0],'ku1');later(()=>kwMark(p,d.u[1],'ku2'),700)}else if(e.fr)frMark(p,e.fr);else{const x=kwMark(p,e.mk,'kev');if(x&&x.animate)x.animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:800})}
+      evSet(r,`.eve[data-j="${j}"]`,`證據${j+1}：${tokH(e.u?d.u[0]+' 和 '+d.u[1]:(e.s||e.mk))} → ${tokH(e.m)}`)}})});
+  L.push({t:`證據都找齊了，破案！${d.solve}。接著，我們用圖再看一次。`,gap:1400,on:r=>{evSet(r,'.evs','破案：'+tokH(d.solve));if(swap)later(()=>swap(r),3200)}});return L};
+const KQ=(id,name,prob,rows,fig,lines,ask,I)=>{STEPNAME[id]=name;let DB=null;if(KWD[id]&&DTE[id]){const d=Object.assign({},KWD[id],DTE[id]);DB=d;const kl=DTL(d,ask,I?null:(r=>kqSwap(r,fig())));lines=[...kl,...lines];if(I)I=Object.assign({},I,{at:(I.at||0)+kl.length});ask=0}LSTEP[id]={f:S=>{S.prob(prob);
   const at=I?(I.at||0):-1,sf=()=>sameFig(I.kind,I),L=lines.slice();
   if(I){if(L[at]){const o=L[at],orig=o.on;L[at]=Object.assign({},o,{on:(r,eq)=>{kqSwap(r,fig());orig&&later(()=>orig(r,eq),350)}})}
     const po=at>0?L[at-1].on:null,pre=at>0?[...L.slice(0,at-1),Object.assign({},L[at-1],{on:(r,eq)=>{po&&po(r,eq);later(()=>kqSwap(r,sf()),3200)}})]:[];
     L.splice(0,at,...pre,...introL(I))}
-  S.stage(kqStage(rows,I?sf():fig()));
+  S.stage(kqStage(rows,DB?evBoard(DB):(I?sf():fig())));
   lsRun(S,[{t:prob,gap:900},...(ask?[KASK]:[]),...L],()=>S.ready())}}};
 /* 第1題：比一比（1片和1張）、分數框 */
 function cmpFig(){const cx=105,cy=100,R=72,a1=-Math.PI/2,a2=a1+Math.PI/3;
