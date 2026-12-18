@@ -1872,7 +1872,7 @@ function unitSay(s){
     .replace(/(\d+(?:\.\d+)?)\s*(公里|公尺|公分)\s*\/\s*(時|分|秒)/g,(m,n,u,t)=>`每${TUZ[t]}${n}${u}`)
     .replace(/(公里|公尺|公分)\s*\/\s*(時|分|秒)/g,(m,u,t)=>`${u}每${TUZ[t]}`)
     .replace(/km\/h/g,'公里每小時').replace(/m\/min/g,'公尺每分鐘').replace(/m\/s/g,'公尺每秒鐘')
-    .replace(/(步|圈|小|格|人|何|倍)數/g,'$1樹').replace(/→/g,'，').replace(/…/g,'')
+    .replace(/(步|圈|小|格|人|何|倍)數/g,'$1樹').replace(/→/g,'，').replace(/…+(?=\d)/g,'，一直到').replace(/…/g,'')
     .replace(/(\d)\s*[:：]\s*(\d)/g,'$1比$2').replace(/[（(]/g,'，括號，').replace(/[）)]/g,'，').replace(/∠/g,'角').replace(/長(?=[0-9０-９？（(、要是和＝=])/g,'長度').replace(/寬(?=[0-9０-９？（(要是和＝=])/g,'寬度').replace(/長度度/g,'長度').replace(/寬度度/g,'寬度');
 }
 {const _sp0=spoken;spoken=function(s){return _sp0(unitSay(s))}}
@@ -2669,7 +2669,7 @@ const kqOn=(r,i)=>{const e=r&&r.querySelector(`.kq39 div[data-i="${i}"]`);if(e){
 const kqStage=(rows,fig)=>`<div class="kqw">${kqHTML(rows)}<div class="kqf">${fig}</div></div>`;
 const kqSwap=(r,fig)=>{const f=r&&r.querySelector('.kqf');if(f)f.innerHTML=fig};
 /* 平分給人：東西一個一個發給每個人 */
-function share39(n,e,nm){const W=380,H=200,bw=(W-20-(n-1)*6)/n;let s=tx(10,18,`一袋${nm}：${n}顆`,{fs:14,col:K9.ink,sw:3,a:'start'});
+function share39(n,e,nm,cap){const W=380,H=200,bw=(W-20-(n-1)*6)/n;let s=tx(10,18,cap||`一袋${nm}：${n}顆`,{fs:14,col:K9.ink,sw:3,a:'start'});
   for(let k=0;k<n;k++){const x=10+k*(bw+6);s+=`<rect x="${f1(x)}" y="110" width="${f1(bw)}" height="56" rx="8" fill="#fff" stroke="${K9.ink}" stroke-width="2"/>`+tx(x+bw/2,186,`第${k+1}人`,{fs:12,col:K9.ink,sw:2})}
   for(let i=0;i<n;i++){const sx=30+i*30,sy=50,tx2=10+i*(bw+6)+bw/2,ty=138;s+=`<g class="sm" data-dx="${f1(tx2-sx)}" data-dy="${f1(ty-sy)}" style="transition:transform .6s ease-in-out">${emo(sx,sy,e,24)}${tx(sx,sy+26,String(i+1),{fs:13,col:'#c92a2a',sw:3})}</g>`}
   return svg8(W,H,s,'shr')}
@@ -2764,11 +2764,11 @@ function cmpFig(){const cx=105,cy=100,R=72,a1=-Math.PI/2,a2=a1+Math.PI/3;
   return svg8(380,236,`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#ffd8a8" stroke="${K9.ink}" stroke-width="2.5"/>`+tx(cx,212,'1張',{fs:24,col:'#e8590c'})+
     `<g transform="translate(285 ${cy})"><g class="csl" style="transition:transform 1.8s ease-in-out">${sl}</g></g>`+tx(285,212,'1片',{fs:24,col:'#1c7ed6'}),'cmp')}
 function cmpMove(r){const g=r.querySelector('svg.cmp .csl');if(g){g.style.transform='translate(-180px,0)';lfx('slide')}}
-function frSvg(){return svg8(170,220,`<text class="fn" x="70" y="82" text-anchor="middle" font-size="58" font-weight="900" fill="#1c7ed6">?</text>
+function frSvg(){return svg8(205,220,`<text class="fn" x="70" y="82" text-anchor="middle" font-size="58" font-weight="900" fill="#1c7ed6">?</text>
   <line class="fl" x1="20" y1="108" x2="120" y2="108" stroke="${K9.ink}" stroke-width="5" stroke-linecap="round" style="transition:stroke .3s"/>
   <text class="fd" x="70" y="178" text-anchor="middle" font-size="58" font-weight="900" fill="#e8590c">?</text>
   <text class="fnu" x="122" y="80" font-size="26" font-weight="900" fill="#1c7ed6"></text><text class="fdu" x="122" y="176" font-size="26" font-weight="900" fill="#e8590c"></text>
-  <text class="fmk" x="150" y="122" text-anchor="middle" font-size="40" font-weight="900"></text>`,'fr1')}
+  <text class="fmk" x="176" y="122" text-anchor="middle" font-size="40" font-weight="900"></text>`,'fr1')}
 function frSet(r,o){const sv=sp8(r,'fr1');if(!sv)return;const T=(c,v)=>{const e=sv.querySelector('.'+c);if(e&&v!=null){e.textContent=v;e.animate&&e.animate([{transform:'scale(1.6)',transformOrigin:'center',transformBox:'fill-box'},{transform:'scale(1)'}],{duration:600})}};
   T('fn',o.n);T('fd',o.d);T('fnu',o.nu);T('fdu',o.du);if(o.mk!=null){const m=sv.querySelector('.fmk');m.textContent=o.mk;m.setAttribute('fill',o.mk==='✓'?'#2b8a3e':'#e03131')}lfx('ding')}
 const MAIN=fig=>`<div class="k1f" style="display:flex;align-items:center;justify-content:center;gap:4%;width:100%;height:100%">${fig}${frSvg()}</div>`;
@@ -3016,6 +3016,156 @@ Object.assign(LES_NAME,{kw:'看懂題目'});
 LES_SET.kw=['k01','k02','k03','k04','k05','k06','k07','k08','k09','k10','k11','k12','k13','k14','k15','k16','k17','k18','k19','k20'];
 CLS_CH.push('kw');
 function clsKw39(st){const ids=LES_SET.kw,steps=lessonSteps('kw'),names=ids.map(id=>STEPNAME[id]||'');st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps,chaps:ids.map((id,i)=>({at:i,name:STEPNAME[id]})),names})}
+/* ===== 2026-12 完整課程（依課本9-1～9-4改寫）：平分 → 分母分子 → 幾分之幾 → 全部是1 → 一盒 → 數線 → 比大小 ===== */
+/* 圓形：一刀一刀切開，每一片標號碼 */
+function pieG(n,o){o=o||{};const cx=150,cy=140,R=112,C=o.col||'#ffd8a8';let s='',L='';
+  for(let j=0;j<n;j++){const a1=-Math.PI/2+2*Math.PI*j/n,a2=a1+2*Math.PI/n,am=(a1+a2)/2;
+    s+=`<g class="pgs" data-j="${j}" data-dx="${f1(Math.cos(am))}" data-dy="${f1(Math.sin(am))}" style="transition:transform 1s ease-in-out"><path class="pgp" d="M${cx} ${cy} L${f1(cx+R*Math.cos(a1))} ${f1(cy+R*Math.sin(a1))} A${R} ${R} 0 ${n===1?1:0} 1 ${f1(cx+R*Math.cos(a2))} ${f1(cy+R*Math.sin(a2))} Z" fill="${C}" stroke="${K9.ink}" stroke-width="2.5" stroke-opacity="0" style="transition:fill .4s,stroke-opacity .4s"/>`+
+      `<text class="pgn" x="${f1(cx+R*.62*Math.cos(am))}" y="${f1(cy+R*.62*Math.sin(am))}" text-anchor="middle" dominant-baseline="central" font-size="${n>6?20:24}" font-weight="900" fill="#c92a2a" stroke="#fff" stroke-width="4" paint-order="stroke" opacity="0" style="transition:opacity .4s">${j+1}</text></g>`;
+    L+=`<line class="pgl" data-j="${j}" x1="${cx}" y1="${cy}" x2="${f1(cx+R*Math.cos(a1))}" y2="${f1(cy+R*Math.sin(a1))}" stroke="${K9.ink}" stroke-width="2.5" opacity="0" style="transition:opacity .3s"/>`}
+  s+=`<circle class="pgo" cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${K9.ink}" stroke-width="3" style="transition:opacity .4s"/>`+L;
+  if(o.cap)s+=tx(cx,cy+R+40,o.cap,{fs:24,col:'#e8590c',sw:4,cls:'pgc'});return svg8(300,o.cap?310:290,s,'pg')}
+const pgQ=(r,s)=>[...r.querySelectorAll('svg.pg '+s)];
+function pgCut(r,ms,cut){const n=pgQ(r,'.pgs').length;for(let j=0;j<n;j++)later(()=>{const l=pgQ(r,`.pgl[data-j="${j}"]`)[0];if(l&&n>1)l.setAttribute('opacity',1);const t=pgQ(r,`.pgs[data-j="${j}"] .pgn`)[0];if(t)t.setAttribute('opacity',1);lfx(cut===false?'pop':'cut',j)},j*ms)}
+function pgNums(r){pgQ(r,'.pgn').forEach(t=>t.setAttribute('opacity',1));if(pgQ(r,'.pgs').length>1)pgQ(r,'.pgl').forEach(l=>l.setAttribute('opacity',1))}
+function pgMove(r,j,d){const g=pgQ(r,`.pgs[data-j="${j}"]`)[0];if(!g)return;g.style.transform=d?`translate(${f1(g.dataset.dx*d)}px,${f1(g.dataset.dy*d)}px)`:'';g.querySelector('.pgp').setAttribute('stroke-opacity',d?1:0)}
+function pgSplit(r,on){pgQ(r,'.pgs').forEach(g=>pgMove(r,+g.dataset.j,on?16:0));pgQ(r,'.pgo').forEach(c=>c.style.opacity=on?0:1);pgQ(r,'.pgl').forEach(l=>l.style.opacity=on?0:1);lfx('slide')}
+function pgOut(r,j){pgQ(r,'.pgo').forEach(c=>c.style.opacity=0);pgQ(r,'.pgs').forEach(g=>g.querySelector('.pgp').setAttribute('stroke-opacity',1));pgQ(r,'.pgl').forEach(l=>l.style.opacity=0);pgMove(r,j,46);lfx('slide')}
+function pgFill(r,j,col){const p=pgQ(r,`.pgs[data-j="${j}"] .pgp`)[0];if(p)p.setAttribute('fill',col||'#ff922b');lfx('pop',j)}
+function pgPop(r,js){js.forEach((j,i)=>later(()=>{const g=pgQ(r,`.pgs[data-j="${j}"] .pgn`)[0];if(g&&g.animate)g.animate([{transform:'scale(1.8)',transformOrigin:'center',transformBox:'fill-box'},{transform:'scale(1)'}],{duration:700});lfx('pop',i)},i*450))}
+/* 舞台：圖在左、分數框在右（沒有小卡） */
+const FST=fig=>`<div class="kqf" style="height:100%;width:100%">${MAIN(fig)}</div>`;
+const FPL=fig=>`<div class="kqf" style="height:100%;width:100%">${fig}</div>`;
+const LS=(id,name,prob,stage,lines)=>{STEPNAME[id]=name;LSTEP[id]={f:S=>{if(prob)S.prob(prob);S.stage(stage());lsRun(S,lines,()=>S.ready())}}};
+const FQ='小朋友，'; const PAUSE=2600;
+
+/* ---------- 第1段 平分 ---------- */
+function cakeEqFig(){const x0=40,w=300,h=70;let s='';const U=[0,46,128,236,300],E=[0,75,150,225,300];
+  [[U,26,'a'],[E,150,'b']].forEach(([X,y,k])=>{s+=`<rect x="${x0}" y="${y}" width="${w}" height="${h}" rx="6" fill="#ffe8cc" stroke="${K9.ink}" stroke-width="3" class="ck${k}" opacity="${k==='a'?1:0}" style="transition:opacity .5s"/>`;
+    for(let j=1;j<4;j++)s+=`<line class="cl${k}" data-j="${j}" x1="${x0+X[j]}" y1="${y}" x2="${x0+X[j]}" y2="${y+h}" stroke="${K9.ink}" stroke-width="3" opacity="0" style="transition:opacity .3s"/>`;
+    for(let j=0;j<4;j++)s+=`<text class="cn${k}" data-j="${j}" x="${x0+(X[j]+X[j+1])/2}" y="${y+h/2+9}" text-anchor="middle" font-size="24" font-weight="900" fill="#c92a2a" opacity="0" style="transition:opacity .3s">${j+1}</text>`;
+    s+=`<text class="cm${k}" x="${x0+w+22}" y="${y+h/2+12}" text-anchor="middle" font-size="34" font-weight="900" fill="${k==='a'?'#e03131':'#2b8a3e'}" opacity="0" style="transition:opacity .4s">${k==='a'?'✗':'✓'}</text>`});
+  return svg8(380,240,s,'cke')}
+function ckCut(r,k,ms){const q=s=>[...r.querySelectorAll('svg.cke '+s)];q('.ck'+k).forEach(e=>e.setAttribute('opacity',1));for(let j=1;j<4;j++)later(()=>{q(`.cl${k}[data-j="${j}"]`).forEach(e=>e.setAttribute('opacity',1));lfx('cut',j)},j*ms);for(let j=0;j<4;j++)later(()=>q(`.cn${k}[data-j="${j}"]`).forEach(e=>e.setAttribute('opacity',1)),4*ms+j*350)}
+const ckMark=(r,k)=>{r.querySelectorAll('svg.cke .cm'+k).forEach(e=>e.setAttribute('opacity',1));lfx(k==='b'?'ding':'pop')};
+LS('n1a','一樣大才叫平分','把一個蛋糕分給4個人，要怎麼切才公平？',()=>FPL(cakeEqFig()),[
+  {t:'這是一個蛋糕。我們想把它分給4個人，要怎麼分才公平呢？',gap:1000},
+  {t:'第一種切法：切成4塊，可是有的大、有的小。',gap:1000,on:r=>ckCut(r,'a',700)},
+  {t:'大塊的人很開心，小塊的人就不開心了。這樣不公平，不是平分。',gap:1000,on:r=>ckMark(r,'a')},
+  {t:'第二種切法：切成4塊，每一塊都一樣大。',gap:1000,on:r=>ckCut(r,'b',700)},
+  {t:'每一塊都一樣大，才叫做「平分」。',gap:1400,on:(r,eq)=>{ckMark(r,'b');eq('每一塊都一樣大，才叫做平分')}}]);
+function sq3Fig(){const P=[['甲','<line x1="0" y1="20" x2="90" y2="20"/><line x1="0" y1="50" x2="90" y2="50"/>',[10,35,70],'h'],['乙','<line x1="30" y1="0" x2="30" y2="90"/><line x1="60" y1="0" x2="60" y2="90"/>',[15,45,75],'v'],['丙','<line x1="18" y1="0" x2="18" y2="90"/><line x1="68" y1="0" x2="68" y2="90"/>',[9,43,79],'v']];
+  let s='';P.forEach((p,i)=>{const x=22+i*122,y=44;s+=`<g transform="translate(${x} ${y})"><rect width="90" height="90" fill="#e7f5ff" stroke="${K9.ink}" stroke-width="3"/><g stroke="${K9.ink}" stroke-width="2.5">${p[1]}</g>${p[2].map((c,j)=>`<text x="${p[3]==='v'?c:45}" y="${p[3]==='v'?52:c+7}" text-anchor="middle" font-size="16" font-weight="900" fill="#c92a2a">${j+1}</text>`).join('')}</g>`+tx(x+45,y-14,p[0],{fs:22,col:'#1d2b3a'})+`<text class="sqm" data-i="${i}" x="${x+45}" y="${y+130}" text-anchor="middle" font-size="34" font-weight="900" opacity="0" fill="${i===1?'#2b8a3e':'#e03131'}" style="transition:opacity .4s">${i===1?'✓':'✗'}</text>`});
+  return svg8(380,190,s,'sq')}
+LS('n1b','哪一張是平分','下面哪一張正方形紙，是平分成3塊？',()=>FPL(sq3Fig()),[
+  {t:FQ+'下面哪一張正方形紙，是平分成3塊呢？',gap:PAUSE},
+  {t:'甲的3塊，有的寬、有的窄，不一樣大，不是平分。',gap:1000,on:r=>sqM(r,0)},
+  {t:'丙的3塊，也不一樣大，不是平分。',gap:1000,on:r=>sqM(r,2)},
+  {t:'只有乙，每一塊都一樣大，是平分。分數，一定要先平分。',gap:1500,on:(r,eq)=>{sqM(r,1);eq('分數一定要先平分')}}]);
+
+/* ---------- 第2段 幾分之一：分母和分子 ---------- */
+LS('n2','分母和分子','一張蛋餅平分成4片，1片是多少張蛋餅？',()=>FST(pieG(4,{cap:'1張蛋餅'})),[
+  {t:'這是一張蛋餅。我們把它平分成4片，每一片都一樣大。',gap:1200,on:r=>pgCut(r,900)},
+  {t:'數一數：1、2、3、4。',gap:1000,on:r=>pgPop(r,[0,1,2,3])},
+  {t:'這4片合起來，就是一整張蛋餅，所以全部有4片。',gap:1200,on:r=>{pgSplit(r,1);later(()=>pgSplit(r,0),1800)}},
+  {t:'我們拿出其中的1片。'+FQ+'1片是多少張蛋餅呢？',gap:PAUSE,on:r=>pgOut(r,0)},
+  {t:'全部有4片，4寫在下面，這是分母。',gap:1400,on:r=>{pgPop(r,[0,1,2,3]);later(()=>frSet(r,{d:'4',du:'分母'}),1500)}},
+  {t:'拿出來的是其中的1片，1寫在上面，這是分子。',gap:1400,on:r=>{pgPop(r,[0]);later(()=>frSet(r,{n:'1',nu:'分子'}),700)}},
+  {t:'中間這一條線，叫做分數線，表示平分。',gap:1400,on:r=>frLine(r)},
+  {t:'寫成[1/4]，唸作「四分之一」：「四分」就是平分成4片，「之一」就是其中的1片。所以1片是[1/4]張蛋餅。',gap:1600,on:(r,eq)=>{eq(rdH(4,1));later(()=>eq(tokH('1片＝[1/4]張')),5200)}}]);
+
+/* ---------- 第3段 幾分之幾 ---------- */
+LS('n3a','2片、3片是多少張','一張蛋餅平分成4片，2片是多少張蛋餅？3片呢？',()=>FST(pieG(4,{cap:'1張蛋餅'})),[
+  {t:'再看這張蛋餅，它平分成4片。',gap:900,on:r=>pgNums(r)},
+  {t:'拿出其中的2片，是多少張蛋餅呢？',gap:PAUSE,on:r=>{pgOut(r,0);later(()=>pgOut(r,1),900)}},
+  {t:'1片是[1/4]張，2片就是2個[1/4]張，是[2/4]張。',gap:1400,on:(r,eq)=>{frSet(r,{n:'2',d:'4'});eq(tokH('2個[1/4]張＝[2/4]張'))}},
+  {t:'想一想：[2/4]的4表示什麼？4表示一張蛋餅平分成4片。',gap:1400,on:r=>{frPop(r,'fd');pgPop(r,[0,1,2,3])}},
+  {t:'2表示什麼？2表示其中的2片。',gap:1400,on:r=>{frPop(r,'fn');pgPop(r,[0,1])}},
+  {t:'3片呢？再拿出1片，數一數：1個、2個、3個[1/4]張，是[3/4]張。',gap:1600,on:(r,eq)=>{pgOut(r,2);later(()=>{frSet(r,{n:'3'});eq(tokH('3個[1/4]張＝[3/4]張'))},1200)}}]);
+LS('n3b','披薩平分成8片','一個披薩平分成8片，塗色的是其中的3片，是幾分之幾個披薩？',()=>FST(pieG(8,{col:'#ffe8cc',cap:'1個披薩'})),[
+  {t:'再來一次。這個披薩平分成8片，數一數：1、2、3、4、5、6、7、8。',gap:1000,on:r=>pgCut(r,600)},
+  {t:'塗色的是其中的3片：1、2、3。'+FQ+'是幾分之幾個披薩呢？',gap:PAUSE,on:r=>[0,1,2].forEach((j,i)=>later(()=>pgFill(r,j),i*600))},
+  {t:'全部有8片，8寫在下面，這是分母。',gap:1200,on:r=>frSet(r,{d:'8',du:'分母'})},
+  {t:'塗色的是其中的3片，3寫在上面，這是分子。',gap:1200,on:r=>frSet(r,{n:'3',nu:'分子'})},
+  {t:'是[3/8]個披薩，唸作「八分之三」，也就是3個[1/8]個披薩。',gap:1500,on:(r,eq)=>eq(rdH(8,3))}]);
+LS('n3c','圓形和長方形','這個圓平分成5片，塗色的是其中的2片，是幾分之幾？',()=>FST(pieG(5,{col:'#e7f5ff'})),[
+  {t:'再來一次。這個圓平分成5片，數一數：1、2、3、4、5。',gap:1000,on:r=>pgCut(r,700)},
+  {t:'塗色的是其中的2片。'+FQ+'是幾分之幾呢？',gap:PAUSE,on:r=>{pgFill(r,0,'#74c0fc');later(()=>pgFill(r,1,'#74c0fc'),600)}},
+  {t:'全部有5片，5寫在下面；塗色的是其中的2片，2寫在上面。是[2/5]，唸作「五分之二」。',gap:1500,on:(r,eq)=>{frSet(r,{d:'5',n:'2',du:'分母',nu:'分子'});eq(rdH(5,2))}},
+  {t:'這個長方形平分成4塊，數一數：1、2、3、4。塗色的是其中的3塊，是幾分之幾呢？',gap:PAUSE,on:r=>{kqSwap(r,MAIN(barsFig([{n:4,lab:''}])));later(()=>sgFill(r,0,0,4,450,'#fff3bf'),400);later(()=>sgFill(r,0,0,3,500,'#ffa94d'),2600)}},
+  {t:'全部有4塊，4寫在下面，這是分母；塗色的是其中的3塊，3寫在上面，這是分子。是[3/4]，唸作「四分之三」。',gap:1600,on:(r,eq)=>{frSet(r,{d:'4',n:'3',du:'分母',nu:'分子'});eq(rdH(4,3))}}]);
+
+/* ---------- 第4段 全部合起來是1 ---------- */
+LS('n4','全部合起來是1','一張蛋餅平分成4片，4片是多少張蛋餅？',()=>FST(pieG(4,{cap:'1張蛋餅'})),[
+  {t:'把蛋餅的4片全部拿出來，是多少張呢？',gap:PAUSE,on:r=>{pgNums(r);[0,1,2,3].forEach((j,i)=>later(()=>pgOut(r,j),i*700))}},
+  {t:'4片是4個[1/4]張，是[4/4]張。',gap:1400,on:(r,eq)=>{frSet(r,{n:'4',d:'4'});eq(tokH('4個[1/4]張＝[4/4]張'))}},
+  {t:'可是4片合起來，就是一整張蛋餅。',gap:1400,on:r=>{pgSplit(r,0);pgQ(r,'.pgo').forEach(c=>c.style.opacity=1)}},
+  {t:'所以[4/4]張，和1張一樣大。分母和分子一樣的時候，就是全部，就是1。',gap:1600,on:(r,eq)=>eq(tokH('[4/4]張＝1張'))}]);
+
+/* ---------- 第5段 一盒裡的分數 ---------- */
+{const o={N:6,B:'盒',s:'個',name:'溜溜球',e:'🪀',cap:'1盒溜溜球'};
+LS('n5a','一盒溜溜球','一盒溜溜球有6個，平分給6個小朋友，1個是幾盒溜溜球？',()=>FST(setFig(o)),[...OPEN(o),
+  {t:'分給6個小朋友，每人1個。',gap:1200,on:r=>{kqSwap(r,MAIN(share39(6,'🪀','溜溜球','1盒溜溜球：6個')));later(()=>shareRun(r,500),400)}},
+  {t:FQ+'1個溜溜球，是多少盒呢？',gap:PAUSE},
+  {t:'全部有6個，6寫在下面；其中的1個，1寫在上面。1個是[1/6]盒溜溜球。',gap:1400,on:(r,eq)=>{frSet(r,{d:'6',n:'1',du:'分母',nu:'分子'});eq(tokH('1個＝[1/6]盒'))}},
+  {t:'一盒裡的東西，大小不一定完全一樣，可是每一個都算1個，所以1個就是[1/6]盒。',gap:1600}])}
+{const o={N:10,B:'盒',s:'個',name:'布丁',e:'🍮',cap:'1盒布丁'};
+LS('n5b','一盒布丁','一盒布丁有10個，大寶吃了其中的3個，是幾盒布丁？小寶吃了[4/10]盒，是幾個布丁？',()=>FST(setFig(o)),[...OPEN(o),
+  {t:'大寶吃了其中的3個：1、2、3。'+FQ+'是幾盒布丁呢？',gap:PAUSE,on:r=>itCount(r,0,3,600,'#e8590c')},
+  {t:'全部有10個，10寫在下面；其中的3個，3寫在上面。是[3/10]盒布丁。',gap:1400,on:(r,eq)=>{frSet(r,{d:'10',n:'3',du:'分母',nu:'分子'});eq(rdH(10,3))}},
+  {t:'反過來。小寶吃了[4/10]盒，是幾個布丁呢？',gap:PAUSE,on:r=>frSet(r,{n:'4'})},
+  {t:'[4/10]盒，就是10個中的其中4個：4、5、6、7。所以是4個布丁。',gap:1500,on:(r,eq)=>{itCount(r,3,7,600,'#1c7ed6');eq(tokH('[4/10]盒＝4個'))}}])}
+{const o={N:6,B:'盒',s:'個',name:'甜甜圈',e:'🍩',cap:'1盒甜甜圈'};
+LS('n5c','小心：誰拿的','一盒甜甜圈有6個，哥哥先拿走1個，妹妹再拿走1個。妹妹拿走的是[1/6]盒，還是[1/5]盒？',()=>FST(setFig(o)),[
+  {t:'一盒甜甜圈有6個。數一數：1、2、3、4、5、6。',gap:1000,on:r=>itCount(r,0,6,350,'#ffa94d')},
+  {t:'哥哥先拿走第1個。',gap:1000,on:r=>{itOff(r);itGone(r,0,1,1)}},
+  {t:'妹妹再拿走第2個。妹妹拿的是[1/6]盒，還是[1/5]盒呢？',gap:PAUSE,on:r=>itRing(r,1,'#1c7ed6')},
+  {t:'一盒全部還是6個，妹妹拿的是6個中的其中1個。所以是[1/6]盒，不是[1/5]盒。',gap:1600,on:(r,eq)=>{frSet(r,{d:'6',n:'1',du:'分母',nu:'分子'});eq(tokH('妹妹拿了[1/6]盒'))}}])}
+
+/* ---------- 第6段 數線排一排 ---------- */
+function rlFig(d){const x0=30,w=320;let s='';
+  for(let j=0;j<d;j++){const x=x0+w*j/d;s+=`<rect class="rs" data-j="${j}" x="${f1(x)}" y="16" width="${f1(w/d)}" height="46" fill="#fff" stroke="${K9.ink}" stroke-width="2" style="transition:fill .35s"/>`+tx(x+w/d/2,46,String(j+1),{fs:16,col:'#c92a2a',sw:3})}
+  s+=tx(x0+w/2,86,'1公尺彩帶',{fs:16,col:'#e8590c',sw:3});const y=128;s+=`<line x1="${x0}" y1="${y}" x2="${x0+w}" y2="${y}" stroke="${K9.ink}" stroke-width="3"/>`;
+  for(let j=0;j<=d;j++){const x=x0+w*j/d;s+=`<line x1="${f1(x)}" y1="${y-9}" x2="${f1(x)}" y2="${y+9}" stroke="${K9.ink}" stroke-width="2"/>`;
+    s+=j===0?tx(x,y+30,'0',{fs:17,col:K9.ink}):`<g class="rl" data-j="${j}" opacity="0" style="transition:opacity .4s">${tx(x,y+26,String(j),{fs:13,col:'#1c7ed6'})}<line x1="${f1(x-6)}" y1="${y+31}" x2="${f1(x+6)}" y2="${y+31}" stroke="${K9.ink}" stroke-width="1.4"/>${tx(x,y+46,String(d),{fs:13,col:'#e8590c'})}</g>`}
+  s+=tx(x0+w,y+66,'1',{fs:17,col:K9.ink,cls:'rone',op:0});s+=`<circle class="rd" cx="${x0}" cy="${y}" r="9" fill="#e03131" style="transition:cx .6s"/>`;return svg8(380,210,s,'rlf')}
+function rlTo(r,k,d,ms){for(let j=1;j<=k;j++)later(()=>{const q=s=>r.querySelector('svg.rlf '+s);const sg=q(`.rs[data-j="${j-1}"]`);if(sg)sg.setAttribute('fill','#ffd43b');const l=q(`.rl[data-j="${j}"]`);if(l)l.setAttribute('opacity',1);const c=q('.rd');if(c)c.setAttribute('cx',f1(30+320*j/d));lfx('hop',j)},(j-1)*ms)}
+LS('n6','數線排一排','把一條長1公尺的彩帶平分成10等分。1段是幾公尺？10段呢？',()=>FST(rlFig(10)),[
+  {t:'一條1公尺的彩帶，平分成10等分。數一數：1、2、3……10。',gap:1000},
+  {t:'1段是10段中的其中1段，是[1/10]公尺。',gap:1400,on:(r,eq)=>{rlTo(r,1,10,1);frSet(r,{d:'10',n:'1'});eq(rdH(10,1))}},
+  {t:'2段是2個[1/10]公尺，是[2/10]公尺；3段是3個[1/10]公尺，是[3/10]公尺。',gap:1400,on:r=>{later(()=>{rlTo(r,2,10,1);frSet(r,{n:'2'})},400);later(()=>{rlTo(r,3,10,1);frSet(r,{n:'3'})},4200)}},
+  {t:'每多1段，就多1個[1/10]公尺，分子就多1。',gap:1200},
+  {t:'一直數到10段，是[10/10]公尺，就是整條彩帶，也就是1公尺。',gap:1600,on:(r,eq)=>{rlTo(r,10,10,500);later(()=>{frSet(r,{n:'10'});const o=r.querySelector('svg.rlf .rone');if(o)o.setAttribute('opacity',1);eq(tokH('[10/10]公尺＝1公尺'))},3800)}},
+  {t:'1個[1/10]和2個[1/10]合起來，是3個[1/10]，就是[3/10]。以後也可以寫成[1/10]＋[2/10]＝[3/10]。',gap:1800,on:(r,eq)=>eq(tokH('[1/10]＋[2/10]＝[3/10]'))}]);
+
+/* ---------- 第7段 分母一樣比大小 ---------- */
+LS('n7a','分母一樣比大小','2條一樣長的蛋捲，思思吃了[2/5]條，安安吃了[4/5]條，誰吃的比較多？',()=>FPL(barsFig([{n:5,lab:'思思'},{n:5,lab:'安安'}])),[
+  {t:'2條一樣長的蛋捲，都平分成5段。思思吃了[2/5]條，安安吃了[4/5]條，誰吃的比較多呢？',gap:PAUSE,on:r=>{sgFill(r,0,0,5,200,'#fff3bf');sgFill(r,1,0,5,200,'#fff3bf')}},
+  {t:'[2/5]條是2個[1/5]條：1、2。',gap:1200,on:r=>sgFill(r,0,0,2,600,'#ffa94d')},
+  {t:'[4/5]條是4個[1/5]條：1、2、3、4。',gap:1200,on:r=>sgFill(r,1,0,4,600,'#74c0fc')},
+  {t:'4個[1/5]比2個[1/5]多，所以安安吃的比較多。[4/5]大於[2/5]。',gap:1600,on:(r,eq)=>eq(tokH('[4/5]＞[2/5]'))}]);
+LS('n7b','幾片和幾盒比','一盒餅乾有10片，小品拿了5片，小宇拿了[4/10]盒，誰拿的比較多？',()=>FPL(twoSet({N:10,e:'🍪',rows:[{lab:'小品',col:'#e8590c'},{lab:'小宇',col:'#1c7ed6'}]})),[
+  {t:'一盒餅乾有10片。小品拿了5片，小宇拿了[4/10]盒，誰拿的比較多呢？',gap:PAUSE},
+  {t:'小品拿了5片：1、2、3、4、5。',gap:1200,on:r=>r2Count(r,0,5,500)},
+  {t:'一個說「片」，一個說「盒」，要換成一樣的才能比。[4/10]盒是10片中的其中4片，就是4片：1、2、3、4。',gap:1400,on:r=>later(()=>r2Count(r,1,4,600),3500)},
+  {t:'5片比4片多，所以小品拿的比較多。',gap:1600,on:(r,eq)=>eq(tokH('5片＞4片'))}]);
+
+/* ---------- 第8段 幾分之一比大小 ---------- */
+LS('n8a','幾分之一比大小','兩塊一樣大的菜地，第一塊平分成2塊，種了其中的1塊；第二塊平分成3塊，種了其中的1塊。哪一塊種得比較多？',()=>FPL(barsFig([{n:2,lab:'第一塊'},{n:3,lab:'第二塊'}])),[
+  {t:'李奶奶有兩塊一樣大的菜地。第一塊平分成2塊，第二塊平分成3塊。',gap:1000,on:r=>{sgFill(r,0,0,2,500,'#ebfbee');sgFill(r,1,0,3,500,'#ebfbee')}},
+  {t:'兩塊地都種了其中的1塊。哪一塊種得比較多呢？',gap:PAUSE,on:r=>{sgFill(r,0,0,1,1,'#69db7c');sgFill(r,1,0,1,1,'#69db7c')}},
+  {t:'第一塊種了[1/2]塊地，第二塊種了[1/3]塊地。看圖，[1/2]比較大。',gap:1400,on:(r,eq)=>eq(tokH('[1/2]＞[1/3]'))},
+  {t:'再看更多：平分成2塊、3塊、4塊、5塊，每一塊越來越小。',gap:1400,on:r=>{kqSwap(r,barsFig([{n:2,lab:'1/2'},{n:3,lab:'1/3'},{n:4,lab:'1/4'},{n:5,lab:'1/5'}],{gap:14}));[0,1,2,3].forEach(i=>later(()=>sgFill(r,i,0,1,1,'#69db7c'),500+i*700))}},
+  {t:'一樣大的地，分得越多，每一塊就越小。分子都是1的時候，分母越大，每一塊越小。',gap:1800,on:(r,eq)=>eq(tokH('[1/2]＞[1/3]＞[1/4]＞[1/5]'))}]);
+
+/* ---------- 第9段 重點整理 ---------- */
+LSTEP.n9=sumStep('最後，記住這些重要的話。',['分數一定要先*平分*，每一塊都一樣大','全部平分成幾個寫在下面，是*分母*；其中的幾個寫在上面，是*分子*','[3/4]就是*3個[1/4]*','分母和分子一樣，就是*全部*，就是*1*','分母一樣，*分子大*的比較大','分子都是1，*分母大*的反而小']);STEPNAME.n9='重點整理';
+
+CLS_CH.length=0;CLS_CH.push('s1','s2','s3','s4','s5','s6','s7','s8','s9','kw');
+Object.assign(LES_NAME,{s1:'平分',s2:'分母和分子',s3:'幾分之幾',s4:'全部合起來是1',s5:'一盒裡的分數',s6:'數線排一排',s7:'分母一樣比大小',s8:'幾分之一比大小',s9:'重點整理'});
+Object.assign(LES_SET,{s1:['n1a','n1b'],s2:['n2'],s3:['n3a','n3b','n3c'],s4:['n4'],s5:['n5a','n5b','n5c'],s6:['n6'],s7:['n7a','n7b'],s8:['n8a'],s9:['n9'],
+  lv1:['n2'],lv2:['n3a'],lv3:['n3b'],lv4:['n4'],lv5:['n5a'],lv6:['n6'],lv7:['n7a'],lv8:['n8a']});
+
 
 /* ================= 名師教室：切披薩 ================= */
 const CPZ={d:6,k:2};
