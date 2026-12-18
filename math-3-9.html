@@ -775,7 +775,7 @@ svg.pie .knife text{font-size:32px}
 .kq39 div{background:#fff4e6;border:2px solid #f08c00;border-radius:.6em;padding:.05em .6em;opacity:.18;transition:opacity .4s}
 .kq39 div.on{opacity:1}.kq39 div:last-child{background:#ebfbee;border-color:#2b8a3e;color:#2b8a3e}
 .kqf{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}.kqf svg{max-width:100%;max-height:100%}
-.k1f>svg{min-width:0;height:100%}.k1f>svg:first-child{flex:2 1 0}.k1f>svg.bars,.k1f>svg.cake{flex:3 1 0}.k1f>svg.fr1{flex:1 1 0}
+.k1f>svg{min-width:0;height:100%}.k1f>svg:first-child{flex:2 1 0}.lprob .kqs{background:#fff3bf;border-bottom:4px solid #f08c00;border-radius:.2em;transition:background .4s}.lprob .kwq{outline:3px solid #e03131;outline-offset:1px;border-radius:.25em;background:#ffe3e3;color:#c92a2a}.lprob .ku1{color:#1c7ed6;text-decoration:underline 3px}.lprob .ku2{color:#e8590c;text-decoration:underline 3px}.k1f>svg.bars,.k1f>svg.cake{flex:3 1 0}.k1f>svg.fr1{flex:1 1 0}
 @media (min-width:700px) and (min-aspect-ratio:4/3){.kqw{flex-direction:row;gap:calc(var(--u)*.6)}.kq39{max-width:40%;font-size:calc(var(--u)*.8)}.kqf{height:100%;width:auto;flex:1 1 0;min-width:0}.kqf svg{width:100%;height:100%}}
 .les-stage .lprob .lpt{background:#f08c00;color:#fff;border-radius:.4em;padding:0 .4em;font-size:.8em}
 .les-stage{flex-direction:column}.les-stage>svg,.les-stage>.stk2{flex:1 1 auto;min-height:0;max-width:100%}
@@ -2751,7 +2751,38 @@ const KASK={t:'先想一想：全部有幾個？1個要如何表示？題目要�
 function introL(I){const L=[];if(I.q)L.push({t:I.q,gap:900});
   for(let k=0;k<(I.twice?2:1);k++){L.push({t:(k?'再看一次。':'')+I.sp,gap:1900,on:r=>sameSet(r,1)});L.push({t:I.mg,gap:1900,on:r=>sameSet(r,0)})}
   L.push({t:`所以，在這一題，${I.whole}＝${I.parts}。「${I.bu}」和「${I.su}」說的是同一個東西，只是用不同的單位來說。`,gap:1200,on:(r,eq)=>{kqOn(r,0);eq(tokH(`在這一題：${I.whole}＝${I.parts}`))}});return L}
-const KQ=(id,name,prob,rows,fig,lines,ask,I)=>{STEPNAME[id]=name;LSTEP[id]={f:S=>{S.prob(prob);
+/* ===== 先看最後一句問句：圈關鍵詞、注意兩種單位 ===== */
+function kwMark(root,word,cls){if(!root||!word)return null;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n,first=null;const hits=[];
+  while((n=w.nextNode())){if(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.lpt'))continue;if(n.nodeValue.indexOf(word)>=0)hits.push(n)}
+  hits.forEach(t=>{let s=t.nodeValue,i,frag=document.createDocumentFragment(),last=0;while((i=s.indexOf(word,last))>=0){frag.appendChild(document.createTextNode(s.slice(last,i)));const sp=document.createElement('span');sp.className=cls;sp.textContent=word;frag.appendChild(sp);if(!first)first=sp;last=i+word.length;if(cls==='kqs')break}frag.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(frag,t)});return first}
+const kwP=r=>(r&&r.querySelector&&r.querySelector('.lprob'))||document.querySelector('.les-stage .lprob');
+const KWD={
+ k01:{q:'1片是幾張蔥油餅',kw:['幾張'],m:'答案要寫分數，後面接「張」。',u:['片','張'],un:'數的時候都用「片」來數，答案再寫成「張」。'},
+ k02:{q:'其中的9個是幾盒芭樂',kw:['幾盒'],m:'答案要寫分數，後面接「盒」。',u:['個','盒'],un:'數的時候都用「個」來數，答案再寫成「盒」。'},
+ k03:{q:'這句話對嗎',say:'是拿了[3/10]盒鴨蛋。這句話對嗎？',kw:['對嗎'],m:'要先算出答案，再判斷對不對。',u:['個','盒'],un:'數的時候都用「個」來數，答案再寫成「盒」。'},
+ k04:{q:'是幾顆軟糖',kw:['幾顆'],m:'答案是整數，一顆一顆數。',u:['顆','包'],un:'雖然題目有「包」，但是問的是「幾顆」，所以答案寫「顆」。'},
+ k05:{q:'也就是送出幾顆蘋果',kw:['幾顆'],m:'答案是整數，一顆一顆數。',u:['顆','箱'],un:'雖然題目有「箱」，但是問的是「幾顆」，所以答案寫「顆」。'},
+ k06:{q:'弟弟吃了幾包蘇打餅',kw:['吃了','幾包'],m:'題目告訴我們的是剩下的，要先用減的算出吃掉的，再寫成分數，後面接「包」。',u:['片','包'],un:'數的時候都用「片」來數，答案再寫成「包」。'},
+ k07:{q:'一共吃了幾盒餅乾',kw:['一共','幾盒'],m:'要先合起來，再寫成分數，後面接「盒」。',u:['片','盒'],un:'數的時候都用「片」來數，答案再寫成「盒」。'},
+ k08:{q:'剩下幾顆雞蛋，是幾盒雞蛋',kw:['剩下','幾顆','幾盒'],m:'要先用減的算出剩下幾顆，再寫成幾盒。',u:['顆','盒'],un:'數的時候都用「顆」來數，最後再寫成「盒」。'},
+ k09:{q:'是幾個',say:'[5/10]公尺是幾個[1/10]公尺？10個[1/10]公尺合起來是幾公尺？',kw:['幾個'],m:'有幾個[1/10]公尺，就數一數有幾等分。',u:['等分','公尺'],un:'一等分一等分數，答案用「公尺」。'},
+ k10:{q:'按照順序',say:'按照順序，●和▲要填入多少？',kw:['按照順序'],m:'分母都一樣，每次少1個[1/11]。'},
+ k11:{q:'誰吃的糖果比較多',kw:['比較多'],m:'要比大小。兩個人說的都是「盒」，分母一樣，比分子。',u:['顆','盒'],un:'用「顆」來數，比較容易看出誰多。'},
+ k12:{q:'誰吃的蛋塔比較多',kw:['比較多'],m:'要比大小。',u:['個','盒'],un:'哥哥說的是「個」，弟弟說的是「盒」，要先換成同一個單位，都用「個」來比。'},
+ k13:{q:'哪一張塗色的部分比較大',kw:['比較大'],m:'要比大小。兩張色紙一樣大，才能比。',u:['份','張'],un:'用「份」來數，說的是一張色紙的多少。'},
+ k14:{q:'誰吃的比較多',say:'各是吃了幾條蛋糕？誰吃的比較多？',kw:['幾條','比較多'],m:'先寫成分數，後面接「條」，再比大小。',u:['塊','條'],un:'用「塊」來數，答案寫成「條」。小心，兩個人的「塊」大小不一樣。'},
+ k15:{q:'什麼時間跑的距離比較長',kw:['比較長'],m:'要比大小。'},
+ k16:{q:'你覺得小雲的說法正確嗎',kw:['正確嗎'],m:'要先算出妹妹吃了多少，再判斷小雲說的對不對。',u:['片','個'],un:'用「片」來數，答案寫成「個」，一個披薩才是一整個。'},
+ k17:{q:'妹妹拿走的甜甜圈是幾盒',kw:['幾盒'],m:'答案寫分數，後面接「盒」。要和原來那一整盒比。',u:['個','盒'],un:'數的時候都用「個」來數，答案再寫成「盒」。'},
+ k18:{q:'妹妹吃了幾塊蛋糕',kw:['幾塊'],m:'答案寫分數，後面接「塊」。',u:['份','塊'],un:'一塊蛋糕先平分成4份，又切了一半，要重新看一整塊平分成幾小塊。'},
+ k19:{q:'4顆珠子的重量是1個戒指的幾分之幾',kw:['幾分之幾'],m:'答案寫分數。',u:['顆','個'],un:'用「顆」來數，11顆珠子和1個戒指一樣重。'},
+ k20:{q:'下面哪一種塗法是正確的',kw:['正確'],m:'要看每一塊是不是一樣大，是不是平分。'}};
+const KWL=d=>{const kws=d.kw.map(x=>`「${x}」`).join('、');const L=[
+  {t:`先看最後一句問句：「${d.say||d.q+'？'}」`,gap:900,on:r=>{const p=kwP(r);const s=kwMark(p,d.q,'kqs');lfx('ding')}},
+  {t:`關鍵詞是${kws}。${d.m}`,gap:1400,on:(r,eq)=>{const p=kwP(r),s=p&&(p.querySelector('.kqs')||p);d.kw.forEach((w,i)=>later(()=>{kwMark(s,w,'kwq');lfx('pop',i)},i*700));eq(`🔑 ${d.kw.join('、')} → ${tokH(d.m)}`)}}];
+  if(d.u)L.push({t:`小朋友要特別注意，這一題有兩種單位：「${d.u[0]}」和「${d.u[1]}」。${d.un}`,gap:1400,on:(r,eq)=>{const p=kwP(r);kwMark(p,d.u[0],'ku1');later(()=>kwMark(p,d.u[1],'ku2'),900);eq(`<span style="color:#1c7ed6">${d.u[0]}</span>　和　<span style="color:#e8590c">${d.u[1]}</span>　單位不一樣！`)}});
+  L.push({t:'回到題目找資料，再用圖來解題。',gap:800});return L};
+const KQ=(id,name,prob,rows,fig,lines,ask,I)=>{STEPNAME[id]=name;if(KWD[id]){const kl=KWL(KWD[id]);lines=[...kl,...(ask?[KASK]:[]),...lines];if(I)I=Object.assign({},I,{at:(I.at||0)+kl.length+(ask?1:0)});ask=0}LSTEP[id]={f:S=>{S.prob(prob);
   const at=I?(I.at||0):-1,sf=()=>sameFig(I.kind,I),L=lines.slice();
   if(I){if(L[at]){const o=L[at],orig=o.on;L[at]=Object.assign({},o,{on:(r,eq)=>{kqSwap(r,fig());orig&&later(()=>orig(r,eq),350)}})}
     const po=at>0?L[at-1].on:null,pre=at>0?[...L.slice(0,at-1),Object.assign({},L[at-1],{on:(r,eq)=>{po&&po(r,eq);later(()=>kqSwap(r,sf()),3200)}})]:[];
