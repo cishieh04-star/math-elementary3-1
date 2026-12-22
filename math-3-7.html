@@ -834,6 +834,13 @@ svg.its .plate,svg.its .it{cursor:pointer}
 .eqn small{font-size:.48em;font-weight:900;color:#868e96;white-space:nowrap;margin-top:.15em}
 .eql:not(.cur) .eqn small{opacity:.6}
 .les-stage>svg.its,.les-stage>svg.ld,.les-stage>svg.nln,.les-stage>svg.nmf,.les-stage>svg.rtab,.les-stage>svg.tape{position:absolute;left:3%;top:3%;width:94%;height:94%}
+.kqw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.3);width:100%;height:100%;min-height:0}
+.kq39{display:flex;flex-direction:column;gap:.15em;font-size:calc(var(--u)*.74);font-weight:900;flex:none;max-width:96%}
+.kq39 div{background:#fff4e6;border:2px solid #f08c00;border-radius:.6em;padding:.05em .6em;opacity:.18;transition:opacity .4s}
+.kq39 div.on{opacity:1}.kq39 div:last-child{background:#ebfbee;border-color:#2b8a3e;color:#2b8a3e}
+.kqf{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}.kqf svg{max-width:100%;max-height:100%}
+.k1f>svg{min-width:0;height:100%}.k1f>svg:first-child{flex:2 1 0}.lprob .kev{background:#d3f9d8;border-bottom:4px solid #2b8a3e;border-radius:.2em;display:inline-block}.lprob .fr.kev{outline:3px solid #2b8a3e;border-radius:.2em;background:#d3f9d8}.evb{display:flex;flex-direction:column;gap:.22em;width:100%;max-width:36em;max-height:100%;font-weight:900;font-size:calc(var(--u)*.72);margin:auto}.kqw:has(.evb) .kq39{display:none}.kqf:has(.evb){overflow-y:auto;align-items:flex-start}@media (max-width:700px){.evb{font-size:calc(var(--u)*1.0)}}.evh{color:#5f3dc4;font-size:1.15em;text-align:center}.evr{background:#fff;border:2px dashed #ced4da;border-radius:.5em;padding:.18em .6em;line-height:1.25;color:#adb5bd;transition:all .4s}.evr.on{border-style:solid;border-color:#f08c00;color:#1d2b3a;background:#fff9db}.evt.on{border-color:#e03131;background:#ffe3e3}.evs.on{border-color:#2b8a3e;background:#ebfbee}.lprob .kqs{background:#fff3bf;border-bottom:4px solid #f08c00;border-radius:.2em;transition:background .4s}.lprob .kwq{outline:3px solid #e03131;outline-offset:1px;border-radius:.25em;background:#ffe3e3;color:#c92a2a}.lprob .ku1{color:#1c7ed6;text-decoration:underline 3px}.lprob .ku2{color:#e8590c;text-decoration:underline 3px}.k1f>svg.bars,.k1f>svg.cake{flex:3 1 0}.k1f>svg.fr1{flex:1 1 0}
+@media (min-width:700px) and (min-aspect-ratio:4/3){.kqw{flex-direction:row;gap:calc(var(--u)*.6)}.kq39{max-width:40%;font-size:calc(var(--u)*.8)}.kqf{height:100%;width:auto;flex:1 1 0;min-width:0}.kqf svg{width:100%;height:100%}}
 </style>
 </head>
 <body>
@@ -867,7 +874,7 @@ svg.its .plate,svg.its .it{cursor:pointer}
 
  <section class="scr" id="class">
   <div class="bar"><button class="btn" id="clsHome">回首頁</button><span class="sp"></span><button class="btn vbtn"></button></div>
-  <div class="seg" id="clsTabs" style="margin-top:calc(var(--u)*.5)"><button class="btn sel">完整課程</button><button class="btn">分一分</button><button class="btn">直式</button><button class="btn">關鍵字</button></div>
+  <div class="seg" id="clsTabs" style="margin-top:calc(var(--u)*.5)"><button class="btn sel">完整課程</button><button class="btn">分一分</button><button class="btn">直式</button><button class="btn">看懂題目</button><button class="btn">關鍵字</button></div>
   <div class="stage" id="clsStage" style="margin-top:calc(var(--u)*.4)"></div>
  </section>
 
@@ -2834,6 +2841,325 @@ function init(){
   window.__M37={S,go,startFloor,startBoss,startDaily,startGroup,GCFG,QM,LV,buildQs,buildBoss,CLK,RUN:()=>RUN,openClass,openSettings};
   go('cover');
 }
+/* ===== 2026-12 看懂題目 3-7 START ===== */
+/* 3-7 看懂題目：動畫等待 */
+window.ANIM_END=0;
+function animHold(ms){if(window.__fast)return;window.ANIM_END=Math.max(window.ANIM_END||0,performance.now()+ms)}
+const tap8=()=>{try{SFX.tap()}catch(e){}};
+
+/* ===== 2026-12 看懂題目（6-9）：小偵探，題目都來自課本、習作、考卷 ===== */
+function lfx(){tap8()}
+{const _sp9=spoken;spoken=function(s){s=String(s).replace(/是（　　）形/g,'是什麼形').replace(/（　　）倍/g,'幾倍').replace(/（　　）/g,'多少').replace(/（　）/g,'').replace(/（對的打○，錯的打✗）/g,'。對的打圈，錯的打叉。').replace(/\((\d)\)/g,'，第$1小題，').replace(/第([①②③④])個/g,(m,c)=>'第'+'一二三四'['①②③④'.indexOf(c)]+'個').replace(/選([①②③④])/g,(m,c)=>'選'+'一二三四'['①②③④'.indexOf(c)]).replace(/①/g,'，選項一，').replace(/②/g,'，選項二，').replace(/③/g,'，選項三，').replace(/④/g,'，選項四，').replace(/○/g,'圈').replace(/✗/g,'叉').replace(/(\d+(?:\.\d+)?)％/g,'百分之$1').replace(/(\d)cm/g,'$1公分').replace(/≈/g,'大約').replace(/(^|[^\d.])2張/g,'$1兩張');return _sp9(s).replace(/邊長度/g,'邊長').replace(/周長度/g,'周長')}}
+const kqHTML=rows=>`<div class="kq39">${rows.map((t,i)=>`<div data-i="${i}">${tokH(t)}</div>`).join('')}</div>`;
+const kqOn=(r,i)=>{const e=r&&r.querySelector(`.kq39 div[data-i="${i}"]`);if(e){[...e.parentNode.children].forEach(x=>x.classList.toggle('cur',x===e));e.classList.add('on');lfx()}};
+const kqStage=(rows,fig)=>`<div class="kqw">${kqHTML(rows)}<div class="kqf">${fig}</div></div>`;
+const kqSwap=(r,fig)=>{const f=r&&r.querySelector('.kqf');if(f)f.innerHTML=fig};
+function kwMark(root,word,cls){if(!root||!word)return null;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n,first=null;const hits=[];
+  while((n=w.nextNode())){if(n.parentNode&&n.parentNode.closest&&(n.parentNode.closest('.fr')||n.parentNode.closest('.lpt')))continue;if(n.nodeValue.indexOf(word)>=0)hits.push(n)}
+  hits.forEach(t=>{let s=t.nodeValue,i,frag=document.createDocumentFragment(),last=0;while((i=s.indexOf(word,last))>=0){frag.appendChild(document.createTextNode(s.slice(last,i)));const sp=document.createElement('span');sp.className=cls;sp.textContent=word;frag.appendChild(sp);if(!first)first=sp;last=i+word.length;if(cls==='kqs')break}frag.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(frag,t)});return first}
+const kwP=r=>(r&&r.querySelector&&r.querySelector('.lprob'))||document.querySelector('.les-stage .lprob');
+function frMark(root,ab){if(!root)return;const[a,b]=ab.split('/');const e=[...root.querySelectorAll('.fr')].find(f=>{const i=f.querySelectorAll('i');return i.length===2&&i[0].textContent===a&&i[1].textContent===b});if(e){e.classList.add('kev');if(e.animate)e.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:800})}}
+const evBoard=d=>`<div class="evb"><div class="evh">🕵️ 小偵探證據板</div><div class="evr evt">任務：？</div>${d.ev.map((e,j)=>`<div class="evr eve" data-j="${j}">證據${j+1}：？</div>`).join('')}<div class="evr evs">破案：？</div></div>`;
+function evSet(r,sel,html){const e=r.querySelector('.evb '+sel);if(!e)return;e.innerHTML=html;e.classList.add('on');try{e.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}if(e.animate)e.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:600});lfx()}
+const DTL=(d,ask,swap)=>{const kws=d.kw.map(x=>`「${x}」`).join('、'),n=d.ev.length,L=[
+  {t:`小偵探，我們來破案！先看最後一句問句：「${d.say||d.q+'？'}」`,gap:900,on:r=>{kwMark(kwP(r),d.q,'kqs');lfx()}},
+  {t:`任務的關鍵詞是${kws}。${d.m}`,gap:1400,on:r=>{const p=kwP(r),s=p&&(p.querySelector('.kqs')||p);d.kw.forEach((w,i)=>later(()=>{kwMark(s,w,'kwq');lfx()},i*700));evSet(r,'.evt','任務：'+d.kw.join('、')+' → '+tokH(d.m))}},
+  {t:`這個任務要找${n}個證據。小偵探，拿出放大鏡，我們一個一個找。`,gap:900}];
+  d.ev.forEach((e,j)=>{if(ask)L.push({t:`證據${j+1}在哪裡呢？`,gap:2200});
+    const said=e.u?`兩種單位「${d.u[0]}」和「${d.u[1]}」`:(e.s||e.mk);
+    L.push({t:`證據${j+1}：${e.u?'':'「'}${said}${e.u?'':'」'}。找到了！${e.m}。`,gap:1300,on:r=>{const p=kwP(r);if(e.u){kwMark(p,d.u[0],'ku1');later(()=>kwMark(p,d.u[1],'ku2'),700)}else if(e.fr)frMark(p,e.fr);else{const x=kwMark(p,e.mk,'kev');if(x&&x.animate)x.animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:800})}
+      evSet(r,`.eve[data-j="${j}"]`,`證據${j+1}：${tokH(e.u?d.u[0]+' 和 '+d.u[1]:(e.s||e.mk))} → ${tokH(e.m)}`)}})});
+  L.push({t:`證據都找齊了，破案！${d.solve}。`,gap:1400,on:r=>evSet(r,'.evs','破案：'+tokH(d.solve))});
+  if(d.ch)L.push({t:d.ch+'。',gap:1500,on:r=>{const e=r.querySelector('.evb .evs');if(e){e.insertAdjacentHTML('beforeend','<br>'+tokH(d.ch));try{e.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}}lfx()}});
+  L.push({t:d.pr?'為什麼可以這樣想呢？我們先用圖，把道理看清楚。':'接著，我們用圖再看一次。',gap:900,on:r=>{if(swap)later(()=>swap(r),1500)}});return L};
+const PR={};
+const kqFirst=(o,pre)=>Object.assign({},o,{on:(r,eq)=>{pre(r);o.on&&o.on(r,eq)}});
+const KQ=(id,name,prob,rows,fig,lines,ask)=>{STEPNAME[id]=name;
+  LSTEP[id]={f:S=>{const pr=PR[id],d=Object.assign({pr:!!pr},KWD[id],DTE[id]);
+    const kl=DTL(d,ask,r=>{if(r.querySelector('.kqf .evb'))kqSwap(r,pr?pr.fig():fig())});
+    let pl=[];if(pr){pl=pr.L.slice();pl[0]=kqFirst(pl[0],r=>{if(r.querySelector('.kqf .evb'))kqSwap(r,pr.fig())});pl.push({t:'道理懂了，接著我們用圖，一步一步算。',gap:900})}
+    const ml=lines.slice();if(ml[0])ml[0]=kqFirst(ml[0],r=>{if(pr||r.querySelector('.kqf .evb'))kqSwap(r,fig())});
+    S.prob(prob);S.stage(kqStage(rows,evBoard(d)));lsRun(S,[{t:prob,gap:900},...kl,...pl,...ml],()=>S.ready())}}};
+/* 一句說明：[唸的話, 畫面算式, 圖的變動, 等多久, 亮第幾行] */
+const X=(t,e,f,g,ri)=>({t,gap:g==null?1100:g,on:(r,eq)=>{f&&f(r);e&&eq(tokH(e));if(ri!=null)kqOn(r,ri)}});
+const XS=a=>a.map(x=>X(...x));
+
+/* ===== 3-7 看懂題目（題目為自編，字數、問法和考卷相同） ===== */
+const LDF=(n,d)=>ldSVG(n,d,{lab:true});
+/* 直式：第一句先把直式換上來 */
+const LDL=(n,d)=>{const L=ldLines(n,d).map(x=>Object.assign({gap:1200},x));const f0=L[0].on;L[0]=Object.assign({},L[0],{on:(r,eq)=>{kqSwap(r,LDF(n,d));f0&&f0(r,eq)}});return L};
+const cards37=rows=>`<div class="cd37">${rows.map((x,i)=>`<div data-i="${i}">${tokH(x)}</div>`).join('')}</div>`;
+const cdOn=(r,i)=>{const e=r&&r.querySelector(`.cd37 div[data-i="${i}"]`);if(e){e.classList.add('on');try{SFX.tap()}catch(x){}}animHold(700)};
+const CD=(rows,lines)=>[...lines.map((l,i)=>X(l[0],l[1],r=>{if(i===0)kqSwap(r,cards37(rows));if(l[2]!=null)cdOn(r,l[2])},l[3]==null?1300:l[3],l[4]))];
+/* 路燈圖 */
+function lampFig(n,len,o){o=o||{};const W=560,X0=40,X1=520,Y=110,k=o.ends===false?n+1:n-1,xs=[];let s=`<svg class="ag lamp" viewBox="0 0 ${W} 190"><line x1="${X0}" y1="${Y}" x2="${X1}" y2="${Y}" stroke="#495057" stroke-width="6" stroke-linecap="round"/>`;
+  s+=`<text x="${(X0+X1)/2}" y="${Y+62}" text-anchor="middle" font-size="22" font-weight="900">道路長 ${len} 公尺</text>`;
+  for(let j=0;j<=k;j++)xs.push(X0+(X1-X0)*j/k);
+  xs.forEach((x,j)=>{const on=o.ends===false?(j>0&&j<k):true;if(on)s+=`<g class="lp" data-j="${j}"><line x1="${f1(x)}" y1="${Y}" x2="${f1(x)}" y2="${Y-62}" stroke="#868e96" stroke-width="4"/><circle cx="${f1(x)}" cy="${Y-68}" r="11" fill="#ffd43b" stroke="#e8590c" stroke-width="2"/></g>`});
+  for(let j=0;j<k;j++)s+=`<g class="gp" data-j="${j}" opacity="0" style="transition:opacity .4s"><path d="M${f1(xs[j]+4)} ${Y+14} Q${f1((xs[j]+xs[j+1])/2)} ${Y+34} ${f1(xs[j+1]-4)} ${Y+14}" fill="none" stroke="#e03131" stroke-width="3"/><text x="${f1((xs[j]+xs[j+1])/2)}" y="${Y+28}" text-anchor="middle" font-size="16" font-weight="900" fill="#e03131">${j+1}</text></g>`;
+  return s+'</svg>'}
+function lampGap(r,k){const s=r&&r.querySelector('svg.lamp');if(!s)return;animHold(k*450+300);for(let j=0;j<k;j++)later(()=>{const g=s.querySelector(`.gp[data-j="${j}"]`);g&&g.setAttribute('opacity','1');try{SFX.tap()}catch(e){}},j*450)}
+/* 長條：幾組一樣多，其中一組多出一段 */
+function grpBar(n,o){o=o||{};const W=560,X0=90,bw=o.bw||46,H=n*58+20;let s=`<svg class="ag gbar" viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<n;i++){const y=12+i*58;s+=`<text x="${X0-10}" y="${y+28}" text-anchor="end" font-size="20" font-weight="900">${i===0?(o.a||'甲組'):'第'+(i+1)+'組'}</text><rect x="${X0}" y="${y}" width="${bw*7}" height="40" rx="6" fill="#a5d8ff" stroke="#1d2b3a" stroke-width="1.5"/>`;
+    if(i===0)s+=`<g class="gx" opacity="0" style="transition:opacity .5s"><rect x="${X0+bw*7}" y="${y}" width="${bw*2}" height="40" rx="6" fill="#ffa8a8" stroke="#e03131" stroke-width="2" stroke-dasharray="6 4"/><text x="${X0+bw*8}" y="${y+28}" text-anchor="middle" font-size="18" font-weight="900" fill="#c92a2a">多的</text></g>`}
+  return s+'</svg>'}
+const gxOn=(r,v)=>{const g=r&&r.querySelector('svg.gbar .gx');g&&g.setAttribute('opacity',v==null?1:v);animHold(700)};
+
+/* ---------- 先看懂道理：小數字 ---------- */
+const PREM=(d,end)=>({fig:()=>groupFig(10,3,'🍪','片'),L:[
+ X('先用小一點的數字想一想：10片餅乾，每3片裝一盤。','10÷3',null,900),
+ ...groupLines(10,3,{u:'片',box:'盤'}).slice(1).map(x=>Object.assign({gap:1200},x)),
+ X('如果剩下3片，就可以再裝一盤。所以剩下的，一定比3小，只能是0、1、2。','餘數＜除數',null,1500),
+ X(end,null,null,1500)]});
+const PCAR=end=>({fig:()=>groupFig(10,4,'🧒','人'),L:[
+ X('先用小一點的數字想一想：10個人坐車，每輛車最多坐4個人。','10÷4',null,900),
+ ...groupLines(10,4,{u:'人',box:'輛'}).slice(1).map(x=>Object.assign({gap:1200},x)),
+ X('剩下的2個人，也要坐車，所以要再多1輛。2加1，一共要3輛。','2＋1＝3（輛）',null,1600),
+ X(end,null,null,1500)]});
+const PMOST=end=>({fig:()=>groupFig(14,4,'🪙','元'),L:[
+ X('先用小一點的數字想一想：一個4元，有14元，最多可以買幾個？','14÷4',null,1000),
+ ...groupLines(14,4,{u:'元',box:'個'}).slice(1).map(x=>Object.assign({gap:1200},x)),
+ X('剩下的2元，不夠買一個，所以最多買3個。剩下的不能算一個。','最多：3個',null,1500),
+ X(end,null,null,1500)]});
+const PLACK=end=>({fig:()=>groupFig(14,4,'🪙','元'),L:[
+ X('先用小一點的數字想一想：一個4元，有14元。','14÷4＝3…2',r=>{for(let j=0;j<3;j++)later(()=>itBox(r,j*4,4,`第${j+1}個`),j*300);later(()=>itLeft(r,12,2,'剩2'),1000);animHold(1600)},1400),
+ X('可以買3個，剩下2元。要再買一個，需要4元，還差4減2，等於2元。','還差：4－2＝2（元）',null,1600),
+ X(end,null,null,1500)]});
+const PTAKE=end=>({fig:()=>groupFig(14,4,'🍊','顆'),L:[
+ X('先用小一點的數字想一想：14顆橘子，要剛好每4顆裝一袋。','14÷4＝3…2',r=>{for(let j=0;j<3;j++)later(()=>itBox(r,j*4,4,`第${j+1}袋`),j*300);later(()=>itLeft(r,12,2,'多2'),1000);animHold(1600)},1400),
+ X('裝了3袋，還多出2顆。把多出來的2顆拿掉，就剛好裝完。','拿掉的＝餘數＝2',r=>{itFade(r,12,.15);itFade(r,13,.15)},1600),
+ X(end,null,null,1500)]});
+const PWEEK=end=>({fig:()=>groupFig(10,7,'📅','天'),L:[
+ X('先用小一點的數字想一想：一個星期有7天。10天是幾個星期又幾天？','10÷7',null,1000),
+ ...groupLines(10,7,{u:'天',box:'星期'}).slice(1).map(x=>Object.assign({gap:1200},x)),
+ X('所以10天，就是1個星期又3天。',null,null,1300),
+ X(end,null,null,1500)]});
+const PTAPE=end=>({fig:()=>tapeSVG(14,4),L:[
+ X('先用小一點的數字想一想：14公分的緞帶，每4公分剪一段。','14÷4',null,1000),
+ X('剪下第1段、第2段、第3段，每段4公分。','',r=>{animHold(1400);[0,1,2].forEach(j=>later(()=>{tapeCut(r,j);tapeSeg(r,j,'4公分')},j*450))},1500),
+ X('最後剩下2公分，不夠4公分，不能再剪成一段。14÷4＝3…2。','14÷4＝3…2',null,1500),
+ X(end,null,null,1500)]});
+const PDEAL=end=>({fig:()=>dealFig(7,3,'🍪','plate','片'),L:[
+ X('先用小一點的數字想一想：7片餅乾，平分給3個盤子。','7÷3',null,1000),
+ ...dealLines(7,3,{u:'片',ppl:'盤子'}).slice(1).map(x=>Object.assign({gap:1200},x)),
+ X(end,null,null,1500)]});
+const PNAME=end=>({fig:()=>ldNamesFig(17,5,3,2),L:[
+ X('先用小一點的數字想一想：17÷5＝3…2。','17÷5＝3…2',null,1000),
+ ...namesLines(17,5,3,2).map(x=>Object.assign({gap:1200},x)),
+ X(end,null,null,1500)]});
+const PTWO=(end,rows,lines)=>({fig:()=>cards37(rows),L:[...CD(rows,lines),X(end,null,null,1500)]});
+const PLAMP=end=>({fig:()=>lampFig(3,12),L:[
+ X('先用小一點的數字想一想：道路頭尾都有路燈，一共3盞。','3盞路燈',null,1000),
+ X('數一數路燈中間的間隔：第1個、第2個。3盞路燈，只有2個間隔。','間隔＝3－1＝2',r=>lampGap(r,2),1600),
+ X('間隔的個數，比路燈少1。路長要除以間隔的個數，不是除以路燈的盞數。','12÷2＝6（公尺）',null,1600),
+ X(end,null,null,1500)]});
+const PORDER=end=>({fig:()=>dealFig(8,3,'🐟','plate','條').replace(/第(\d)盤/g,'$1號企鵝'),L:[
+ X('先用小一點的數字想一想：8條魚，從1號開始，一條一條輪流發給3隻企鵝。','8÷3',null,1000),
+ ...dealLines(8,3,{u:'條',ppl:'企鵝'}).slice(1).map(x=>Object.assign({gap:1200},x)),
+ X('剩下的2條，再從1號開始發：1號、2號各多拿1條，變成3條。','剩下的從1號開始給',null,1600),
+ X(end,null,null,1500)]});
+const PEXTRA=end=>({fig:()=>grpBar(3,{a:'甲組'}),L:[
+ X('先看圖：三組本來一樣多，只有甲組多了一些。','',null,1200),
+ X('先把甲組多的那一段拿走，三組就一樣多了，可以用除法平分。','全部－多的 → 再平分',r=>{gxOn(r,1);later(()=>gxOn(r,.15),1200)},1700),
+ X('算出一組有多少，最後別忘了，把多的加回甲組。','甲組＝一組＋多的',r=>gxOn(r,1),1500),
+ X(end,null,null,1500)]});
+
+/* ---------- 問句、證據 ---------- */
+const KWD={
+ k01:{q:'哥哥可能把彈珠平分裝成幾袋',say:'哥哥可能把彈珠平分裝成幾袋？',kw:['剩下3顆','可能'],m:'剩下的是餘數，想一想除數可能是多少'},
+ k02:{q:'最後可能剩下幾張色紙',say:'最後可能剩下幾張色紙？',kw:['每6張','可能剩下'],m:'除數是6，剩下的是餘數，想一想餘數可能是多少'},
+ k03:{q:'★÷7的餘數可能是多少',say:'星星除以7的餘數可能是多少？',kw:['餘數','可能'],m:'除數是7，餘數要比7小'},
+ k04:{q:'47÷6＝(　　　)…(　　　)',say:'47除以6，等於幾，餘幾？',kw:['÷6'],m:'用直式算出商和餘數'},
+ k05:{q:'63÷9＝(　　　)…(　　　)',say:'63除以9，等於幾，餘幾？',kw:['÷9'],m:'用直式算出商和餘數，剛好分完，餘數寫0'},
+ k06:{q:'9是除數',say:'52除以9等於5餘7，這個算式中，9是除數嗎？',kw:['除數'],m:'先分清楚被除數、除數、商、餘數'},
+ k07:{q:'餘數最大可能是8',say:'4●除以6，這個算式的餘數最大可能是8嗎？',kw:['餘數最大'],m:'除數是6，餘數最大可能是多少'},
+ k08:{q:'商一定小於除數',say:'除法算式中，商一定小於除數嗎？',kw:['一定'],m:'找一個例子，看看是不是每一次都對'},
+ k09:{q:'36÷6＝(　　　)…(　　　)',say:'34、35、36除以6，各等於幾，餘幾？',kw:['÷6'],m:'被除數每次多1，看看餘數怎麼變'},
+ k10:{q:'最少需要幾輛計程車',say:'最少需要幾輛計程車？',kw:['最多只能坐4個人','最少需要'],m:'每4個人一輛，剩下的人也要坐車'},
+ k11:{q:'最後一輛計程車坐幾個人',say:'最後一輛計程車坐幾個人？',kw:['前面幾輛','都坐滿','最後一輛'],m:'坐滿以後剩下的人，就是餘數'},
+ k12:{q:'最多可以裝滿幾杯',say:'最多可以裝滿幾杯？',kw:['每1杯裝6毫升','最多','裝滿'],m:'每6毫升一杯，剩下不夠一杯的不算'},
+ k13:{q:'每個小朋友最多可以分得幾顆？還剩下幾顆彈珠',say:'每個小朋友最多可以分得幾顆？還剩下幾顆彈珠？',kw:['平分給8個','最多','還剩下'],m:'平分給8個人，商是每人分到的，餘數是剩下的'},
+ k14:{q:'最多可以買幾個',say:'最多可以買幾個？',kw:['一個布丁9元','最多'],m:'每9元買一個，剩下的錢不夠就不能買'},
+ k15:{q:'還差幾元就可以再買一枝',say:'最多可以買幾枝？還差幾元就可以再買一枝？',kw:['最多','還差幾元'],m:'先算最多買幾枝，再算剩下的錢還差多少'},
+ k16:{q:'最少要拿掉幾顆',say:'最少要拿掉幾顆，才能剛好每6顆裝成一袋？',kw:['最少要拿掉','剛好'],m:'多出來、裝不成一袋的，就是要拿掉的'},
+ k17:{q:'也就是幾個星期又幾天呢',say:'45天，也就是幾個星期又幾天呢？',kw:['幾個星期又幾天'],m:'一個星期有7天，每7天算一個星期'},
+ k18:{q:'最多剪成幾段？還剩下幾公分',say:'最多剪成幾段？還剩下幾公分？',kw:['每9公分','最多','還剩下'],m:'每9公分剪一段，剩下的不夠一段'},
+ k19:{q:'可以裝滿幾袋',say:'剩下的每8顆裝成一袋，可以裝滿幾袋？',kw:['吃掉4顆','剩下的','裝滿幾袋'],m:'先算剩下多少，再算可以裝幾袋'},
+ k20:{q:'最多可以換幾個10元的硬幣',say:'最後最多可以換幾個10元的硬幣？',kw:['先','再','最多'],m:'先換成5元，再把5元換成10元，要算兩次'},
+ k21:{q:'最多可以做成幾個吊飾',say:'最多可以做成幾個吊飾？',kw:['4顆紅珠子','7顆白珠子','最多'],m:'紅珠子和白珠子都要夠'},
+ k22:{q:'每兩盞路燈的距離是多少公尺',say:'每兩盞路燈的距離是多少公尺？',kw:['5盞路燈','距離都相同'],m:'先算路燈中間有幾個間隔，再平分'},
+ k23:{q:'哪幾號的企鵝會得到4條魚',say:'哪幾號的企鵝會得到4條魚？',kw:['從1號企鵝開始','依序','4條魚'],m:'先算每隻企鵝分到幾條，剩下的從1號開始給'},
+ k24:{q:'甲組有多少個人',say:'甲組有多少個人？',kw:['5組','一樣多','甲組多3個人'],m:'先拿掉甲組多的人，6組就一樣多'},
+ k25:{q:'買大瓶的比較划算還是小瓶的比較划算',say:'買大瓶的比較划算，還是小瓶的比較划算？',kw:['30杯','大瓶','小瓶','划算'],m:'算出各要買幾瓶、花多少錢，再比一比'}};
+const DTE={
+ k01:{ev:[{mk:'剩下3顆',m:'剩下的3顆是餘數'},{mk:'平分裝成幾袋',m:'裝成的袋數是除數，除數要比餘數大'}],solve:'除數要比3大，所以可能是4袋、5袋、6袋、7袋、8袋、9袋'},
+ k02:{ev:[{mk:'每6張',m:'除數是6'},{mk:'可能剩下',m:'剩下的是餘數，要比6小'}],solve:'可能剩下1張、2張、3張、4張、5張'},
+ k03:{ev:[{mk:'÷7',m:'除數是7'},{mk:'餘數',m:'餘數要比除數小'}],solve:'餘數可能是1、2、3、4、5、6'},
+ k04:{ev:[{mk:'47',m:'被除數是47'},{mk:'6',m:'除數是6，想一想6乘以多少最接近47'}],solve:'6×7＝42，47－42＝5，47÷6＝7…5'},
+ k05:{ev:[{mk:'63',m:'被除數是63'},{mk:'9',m:'除數是9，9×7＝63'}],solve:'63÷9＝7…0'},
+ k06:{ev:[{mk:'52÷9',m:'除號後面的9，是除數'},{mk:'5…7',m:'5是商，7是餘數'}],solve:'9是除數，要打圈'},
+ k07:{ev:[{mk:'÷6',m:'除數是6'},{mk:'最大可能是8',m:'餘數要比6小，最大是5'}],solve:'餘數最大是5，不是8，要打叉'},
+ k08:{ev:[{mk:'一定',m:'只要找到一個不對的例子，就不是一定'},{mk:'商',m:'例如40÷5＝8，商8比除數5大'}],solve:'商不一定小於除數，要打叉'},
+ k09:{ev:[{mk:'33÷6＝5…3',m:'33除以6，商5，餘3'},{mk:'每次多1',m:'被除數多1，餘數也多1，滿6就多一份'}],solve:'34÷6＝5…4，35÷6＝5…5，36÷6＝6…0'},
+ k10:{ev:[{mk:'30個人',m:'全部有30個人'},{mk:'最多只能坐4個人',m:'每4個人坐一輛'}],solve:'30÷4＝7…2，剩下的2個人還要1輛，7＋1＝8，最少需要8輛'},
+ k11:{ev:[{mk:'都坐滿',m:'前面7輛都坐4個人'},{mk:'最後一輛',m:'剩下的2個人坐最後一輛'}],solve:'30÷4＝7…2，最後一輛坐2個人'},
+ k12:{ev:[{mk:'47毫升',m:'全部有47毫升'},{mk:'每1杯裝6毫升',m:'每6毫升裝一杯'}],solve:'47÷6＝7…5，最多可以裝滿7杯'},
+ k13:{ev:[{mk:'61顆',m:'全部有61顆'},{mk:'平分給8個小朋友',m:'平分給8人，除數是8'}],solve:'61÷8＝7…5，每人分得7顆，還剩下5顆'},
+ k14:{ev:[{mk:'9元',m:'一個布丁9元'},{mk:'58元',m:'小華有58元'}],solve:'58÷9＝6…4，最多可以買6個'},
+ k15:{ev:[{mk:'50元',m:'弟弟帶50元'},{mk:'8元',m:'一枝8元'}],solve:'50÷8＝6…2，最多買6枝；8－2＝6，還差6元'},
+ k16:{ev:[{mk:'53顆',m:'全部有53顆'},{mk:'每6顆',m:'每6顆裝一袋'}],solve:'53÷6＝8…5，多出來的5顆要拿掉'},
+ k17:{ev:[{mk:'45天',m:'全部有45天'},{mk:'星期',m:'一個星期有7天'}],solve:'45÷7＝6…3，是6個星期又3天'},
+ k18:{ev:[{mk:'68公分',m:'毛線長68公分'},{mk:'每9公分',m:'每9公分剪一段'}],solve:'68÷9＝7…5，剪成7段，剩下5公分'},
+ k19:{ev:[{mk:'60顆',m:'一包有60顆'},{mk:'吃掉4顆',m:'先減掉吃掉的'},{mk:'每8顆',m:'剩下的每8顆裝一袋'}],solve:'60－4＝56，56÷8＝7，可以裝滿7袋'},
+ k20:{ev:[{mk:'39個1元硬幣',m:'一共39元'},{mk:'5元',m:'5個1元換1個5元'},{mk:'10元',m:'2個5元換1個10元'}],solve:'39÷5＝7…4，7÷2＝3…1，最多換3個10元'},
+ k21:{ev:[{mk:'4顆紅珠子',m:'30顆紅珠子，30÷4＝7…2，夠做7個'},{mk:'7顆白珠子',m:'45顆白珠子，45÷7＝6…3，夠做6個'}],solve:'兩種都要夠，所以最多只能做6個'},
+ k22:{ev:[{mk:'36公尺',m:'道路長36公尺'},{mk:'5盞路燈',m:'頭尾都有，5盞路燈中間有4個間隔'}],solve:'5－1＝4，36÷4＝9，每兩盞距離9公尺'},
+ k23:{ev:[{mk:'22條魚',m:'全部有22條'},{mk:'6隻企鵝',m:'一輪發給6隻'}],solve:'22÷6＝3…4，每隻先分到3條；剩下的4條給1號、2號、3號、4號，這4隻會得到4條魚'},
+ k24:{ev:[{mk:'45個學生',m:'全部有45人'},{mk:'甲組多3個人',m:'先拿掉多的3人'},{mk:'6個小組',m:'拿掉以後，6組一樣多'}],solve:'45－3＝42，42÷6＝7，7＋3＝10，甲組有10個人'},
+ k25:{ev:[{mk:'30杯',m:'要準備30杯'},{mk:'大瓶紅茶60元，可以倒滿7杯',m:'30÷7＝4…2，要5瓶，5×60＝300元'},{mk:'小瓶紅茶35元，可以倒滿4杯',m:'30÷4＝7…2，要8瓶，8×35＝280元'}],solve:'280元比300元便宜，買小瓶的比較划算'}};
+
+/* ---------- 25 題 ---------- */
+PR.k01=PREM(3,'所以，剩下3顆，除數一定要比3大。');
+KQ('k01','1 可能裝成幾袋','哥哥把一盒彈珠平分裝成幾袋，最後剩下3顆，哥哥可能把彈珠平分裝成幾袋？\n　2袋　3袋　4袋　5袋　6袋　7袋　8袋　9袋',
+ ['剩下3顆 → 餘數是3','除數要比餘數大','比3大：4、5、6、7、8、9','答案：4袋～9袋'],
+ ()=>cards37(['餘數是3','除數 ＞ 3','4袋、5袋、6袋、7袋、8袋、9袋']),XS([
+ ['剩下的3顆，是餘數。','餘數是3',r=>cdOn(r,0),1200,0],
+ ['餘數一定比除數小，所以除數要比3大。','除數＞3',r=>cdOn(r,1),1300,1],
+ ['比3大的有：4袋、5袋、6袋、7袋、8袋、9袋。','4、5、6、7、8、9',r=>cdOn(r,2),1500,2],
+ ['2袋和3袋不可以，因為剩下3顆，還可以再分。',null,null,1500,3]]),1);
+PR.k02=PREM(6,'所以，每6張一包，剩下的一定比6小。');
+KQ('k02','2 可能剩下幾張','有一疊色紙，每6張裝成一包，盡量裝完，最後可能剩下幾張色紙？\n1張　2張　3張　4張　5張　6張　7張',
+ ['除數是6','餘數要比6小','1、2、3、4、5','答案：1張～5張'],
+ ()=>cards37(['除數是6','餘數 ＜ 6','1張、2張、3張、4張、5張']),XS([
+ ['每6張裝一包，除數是6。','除數是6',r=>cdOn(r,0),1200,0],
+ ['剩下的是餘數，一定比6小。','餘數＜6',r=>cdOn(r,1),1200,1],
+ ['所以可能剩下1張、2張、3張、4張、5張。','1、2、3、4、5',r=>cdOn(r,2),1400,2],
+ ['剩下6張或7張，就還可以再裝一包，不可以。',null,null,1500,3]]),1);
+PR.k03=PREM(7,'所以，除以7，餘數一定比7小。');
+KQ('k03','3 餘數可能是多少','想一想，算式★÷7的餘數可能是多少？圈圈看。\n1　2　3　4　5　6　7　8',
+ ['除數是7','餘數＜7','答案：1、2、3、4、5、6'],
+ ()=>cards37(['除數是7','餘數 ＜ 7','1、2、3、4、5、6']),XS([
+ ['除號後面的7，是除數。','除數是7',r=>cdOn(r,0),1200,0],
+ ['餘數一定比除數小，要比7小。','餘數＜7',r=>cdOn(r,1),1200,1],
+ ['所以可以圈1、2、3、4、5、6；7和8都不可以。','1、2、3、4、5、6',r=>cdOn(r,2),1500,2]]),1);
+PR.k04=PNAME('所以，算出來的是商，剩下的是餘數。');
+KQ('k04','4 直式算除法','47÷6＝(　　　)…(　　　)',['6×7＝42','47－42＝5','答案：7…5'],()=>LDF(47,6),LDL(47,6),1);
+PR.k05=PNAME('所以，剛好分完的時候，餘數寫0。');
+KQ('k05','5 剛好分完','63÷9＝(　　　)…(　　　)',['9×7＝63','63－63＝0','答案：7…0'],()=>LDF(63,9),LDL(63,9),1);
+PR.k06=PNAME('所以，除號後面的數是除數。');
+KQ('k06','6 誰是除數','（　）「52÷9＝5…7」這個算式中，9是除數。（對的打○，錯的打✗）',['52：被除數','9：除數','5：商　7：餘數','答案：○'],()=>ldNamesFig(52,9,5,7),[...namesLines(52,9,5,7).map((x,i)=>Object.assign({gap:1200},x,{on:(r,eq)=>{x.on&&x.on(r,eq);kqOn(r,Math.min(i,2))}})),X('9是除數，所以要打圈。',null,null,1400,3)],1);
+PR.k07=PREM(6,'所以，除以6，餘數最大只能是5。');
+KQ('k07','7 餘數最大是多少','（　）「4●÷6」這個算式的餘數最大可能是8。（對的打○，錯的打✗）',['除數是6','餘數＜6，最大是5','8比6大，不可能','答案：✗'],
+ ()=>cards37(['除數是6','餘數最大是 5','8 ＞ 6，不可能']),XS([
+ ['除號後面的6，是除數。','除數是6',r=>cdOn(r,0),1200,0],
+ ['餘數要比6小，最大只能是5。','餘數最大是5',r=>cdOn(r,1),1300,1],
+ ['8比6還大，剩下8個還可以再分，所以不可能。','8＞6',r=>cdOn(r,2),1400,2],
+ ['所以要打叉。',null,null,1300,3]]),1);
+PR.k08=PTWO('所以，說「一定」的題目，只要找到一個不對的例子，就要打叉。',['40÷5＝8','商是8，除數是5','8 ＞ 5'],[
+ ['先用一個例子試試看：40除以5，等於8。','40÷5＝8',0],['這個算式中，商是8，除數是5。','',1],['商8比除數5還大。','8＞5',2]]);
+KQ('k08','8 商一定小於除數嗎','（　）除法算式中，商一定小於除數。（對的打○，錯的打✗）',['例：40÷5＝8','商8＞除數5','不是一定','答案：✗'],
+ ()=>LDF(40,5),[...LDL(40,5),X('商是8，除數是5，商比除數大。所以商不一定小於除數，要打叉。','8＞5',null,1600,3)],1);
+PR.k09=PREM(6,'所以，除以6，餘數到5以後，再多1就變成多一份，餘數又回到0。');
+KQ('k09','9 被除數每次多1','33÷6＝5…3\n34÷6＝(　　　)…(　　　)\n35÷6＝(　　　)…(　　　)\n36÷6＝(　　　)…(　　　)',['34÷6＝5…4','35÷6＝5…5','36÷6＝6…0'],
+ ()=>groupFig(36,6,'🔵'),XS([
+ ['33個，每6個一份，是5份，剩3個。','33÷6＝5…3',r=>{for(let j=0;j<5;j++)later(()=>itBox(r,j*6,6,`第${j+1}份`),j*280);later(()=>itLeft(r,30,3,'剩3'),1500);for(let i=33;i<36;i++)itFade(r,i,.12);animHold(2000)},1600],
+ ['多1個，變成34個：還是5份，剩下4個。','34÷6＝5…4',r=>{itFade(r,33,1);itLeft(r,30,4,'剩4')},1400,0],
+ ['再多1個，變成35個：還是5份，剩下5個。','35÷6＝5…5',r=>{itFade(r,34,1);itLeft(r,30,5,'剩5')},1400,1],
+ ['再多1個，變成36個：剩下的6個，剛好又是一份！變成6份，剩下0個。','36÷6＝6…0',r=>{itFade(r,35,1);itBox(r,30,6,'第6份')},1700,2]]),1);
+PR.k10=PCAR('所以，問「最少需要幾輛」，剩下的人也要再加1輛。');
+KQ('k10','10 最少需要幾輛車','三年二班師生共30個人要去參觀博物館，大家決定搭乘計程車前往。每輛計程車規定最多只能坐4個人，如果要把全部的人載走，最少需要幾輛計程車？',
+ ['30÷4＝7…2','剩下2個人，再1輛','7＋1＝8','答案：8輛'],()=>LDF(30,4),[...LDL(30,4),...XS([
+ ['坐滿7輛，還剩下2個人。這2個人也要坐車，所以要再多1輛。','7＋1＝8（輛）',null,1600,1],['最少需要8輛計程車。',null,null,1400,3]])],1);
+PR.k11=PCAR('所以，前面都坐滿，最後一輛坐的，就是剩下的人。');
+KQ('k11','11 最後一輛坐幾人','三年二班師生共30個人搭計程車，每輛最多只能坐4個人。如果前面幾輛計程車都坐滿，最後一輛計程車坐幾個人？',
+ ['30÷4＝7…2','前面7輛都坐滿','剩下2個人','答案：2個人'],()=>LDF(30,4),[...LDL(30,4),...XS([
+ ['前面7輛都坐滿4個人，剩下的2個人，坐最後一輛。','餘數2＝最後一輛的人數',null,1600,2],['最後一輛計程車坐2個人。',null,null,1400,3]])],1);
+PR.k12=PMOST('所以，問「最多可以裝滿幾杯」，答案就是商，剩下的不算。');
+KQ('k12','12 最多裝滿幾杯','有47毫升的果汁，每1杯裝6毫升，最多可以裝滿幾杯？',['47÷6＝7…5','剩下5毫升不夠1杯','答案：7杯'],()=>LDF(47,6),[...LDL(47,6),...XS([
+ ['剩下5毫升，不夠裝滿一杯，不能算。','',null,1300,1],['最多可以裝滿7杯。',null,null,1400,2]])],1);
+PR.k13=PDEAL('所以，平分給幾個人，商是每人分到的，餘數是剩下的。');
+KQ('k13','13 平分還剩下','有61顆彈珠，平分給8個小朋友，每個小朋友最多可以分得幾顆？還剩下幾顆彈珠？',['61÷8＝7…5','商7：每人7顆','餘數5：剩下5顆'],()=>LDF(61,8),[...LDL(61,8),...XS([
+ ['商是7，每個小朋友分得7顆；餘數是5，還剩下5顆彈珠。','',null,1600,2]])],1);
+PR.k14=PMOST('所以，問「最多可以買幾個」，剩下的錢不夠，不能再買。');
+KQ('k14','14 最多買幾個','一個布丁9元，小華有58元，最多可以買幾個？',['58÷9＝6…4','剩4元不夠買','答案：6個'],()=>LDF(58,9),[...LDL(58,9),...XS([
+ ['剩下4元，不夠買一個9元的布丁。','',null,1300,1],['最多可以買6個。',null,null,1400,2]])],1);
+PR.k15=PLACK('所以，還差多少，用一個的價錢，減掉剩下的錢。');
+KQ('k15','15 還差幾元','弟弟帶50元去買文具，他最多可以買幾枝8元的原子筆？還差幾元就可以再買一枝？',['50÷8＝6…2','最多買6枝','8－2＝6','答案：6枝，還差6元'],()=>LDF(50,8),[...LDL(50,8),...XS([
+ ['最多可以買6枝，剩下2元。','最多6枝',null,1300,1],
+ ['再買一枝要8元，還差8減2，等於6元。','8－2＝6（元）',null,1500,2],['答案是：6枝，還差6元。',null,null,1400,3]])],1);
+PR.k16=PTAKE('所以，要拿掉的，就是除完以後的餘數。');
+KQ('k16','16 最少拿掉幾顆','有53顆蘋果，最少要拿掉幾顆，才能剛好每6顆裝成一袋？',['53÷6＝8…5','多出5顆','答案：5顆'],()=>LDF(53,6),[...LDL(53,6),...XS([
+ ['裝了8袋，多出5顆。把這5顆拿掉，就剛好每6顆一袋。','拿掉＝餘數＝5',null,1600,1],['最少要拿掉5顆。',null,null,1400,2]])],1);
+PR.k17=PWEEK('所以，每7天算一個星期，商是星期，餘數是天。');
+KQ('k17','17 幾個星期又幾天','距離學校運動會還有45天！「45天」也就是幾個星期又幾天呢？',['一個星期有7天','45÷7＝6…3','答案：6個星期又3天'],()=>LDF(45,7),[...XS([['一個星期有7天，所以除以7。','45÷7',null,1100,0]]),...LDL(45,7),...XS([['商6是6個星期，餘數3是3天。45天是6個星期又3天。',null,null,1600,2]])],1);
+PR.k18=PTAPE('所以，問「最多剪成幾段、還剩下幾公分」，商是段數，餘數是剩下的長度。');
+KQ('k18','18 剪毛線','把68公分的毛線，每9公分剪成一段，最多剪成幾段？還剩下幾公分？',['68÷9＝7…5','7段','剩下5公分'],()=>LDF(68,9),[...LDL(68,9),...XS([['最多剪成7段，還剩下5公分。',null,null,1500,2]])],1);
+PR.k19=PTWO('所以，先算剩下多少，再除。',['先減：吃掉的不能裝','再除：剩下的每幾顆一袋'],[['有些題目要算兩次：吃掉的，不能再裝進袋子裡，要先減掉。','',0],['剩下的，再用除法算可以裝幾袋。','',1]]);
+KQ('k19','19 吃掉以後再裝','一包糖果有60顆，安安和同學吃掉4顆，剩下的每8顆裝成一袋，可以裝滿多少袋？',['60－4＝56','56÷8＝7','答案：7袋'],()=>LDF(56,8),[...XS([['先算剩下多少：60減4，等於56顆。','60－4＝56',null,1300,0]]),...LDL(56,8),...XS([['可以裝滿7袋。',null,null,1400,2]])],1);
+PR.k20=PTWO('所以，先換成5元，再把5元換成10元。',['5個1元 → 1個5元','2個5元 → 1個10元'],[['5個1元，可以換1個5元。','',0],['2個5元，可以換1個10元。','',1]]);
+KQ('k20','20 換硬幣','小安有39個1元硬幣，她先把這些硬幣換成5元的硬幣，再拿5元的硬幣換成10元的硬幣，最後最多可以換幾個10元的硬幣？',
+ ['39÷5＝7…4（7個5元）','7÷2＝3…1','答案：3個'],()=>LDF(39,5),[...LDL(39,5),...XS([
+ ['39個1元，可以換7個5元，剩下4元。','7個5元',null,1300,0],
+ ['2個5元換1個10元：7除以2，等於3，餘1。','7÷2＝3…1',r=>kqSwap(r,groupFig(7,2,'🪙','個')),1500,1],
+ ['最多可以換3個10元的硬幣。',null,r=>{for(let j=0;j<3;j++)later(()=>itBox(r,j*2,2,'10元'),j*300);later(()=>itLeft(r,6,1,'剩1'),1000);animHold(1500)},1500,2]])],1);
+PR.k21=PTWO('所以，兩種珠子都要夠，要選比較少的那個。',['紅珠子：夠做7個','白珠子：夠做6個','做第7個時，白珠子不夠'],[['紅珠子夠做7個，白珠子夠做6個。','',0],['',null,1],['要做第7個的時候，白珠子已經不夠了。','',2]].filter(x=>x[0]));
+KQ('k21','21 兩種珠子都要夠','做一個吊飾需要4顆紅珠子和7顆白珠子。小真有30顆紅珠子和45顆白珠子，她最多可以做成幾個吊飾？',
+ ['紅：30÷4＝7…2','白：45÷7＝6…3','兩種都要夠 → 6','答案：6個'],()=>LDF(30,4),[...LDL(30,4),...XS([['紅珠子夠做7個。','紅：7個',null,1100,0]]),...LDL(45,7),...XS([
+ ['白珠子只夠做6個。','白：6個',null,1100,1],['兩種珠子都要夠，所以最多只能做6個。','',null,1400,2],['答案是6個吊飾。',null,null,1300,3]])],1);
+PR.k22=PLAMP('所以，先算間隔有幾個，再用路長除以間隔。');
+KQ('k22','22 路燈的距離','一條道路長36公尺，從頭到尾設置了5盞路燈，而且每兩盞路燈的距離都相同，每兩盞路燈的距離是多少公尺？',
+ ['5盞路燈 → 4個間隔','36÷4＝9','答案：9公尺'],()=>lampFig(5,36),[...XS([
+ ['數一數：5盞路燈，中間有4個間隔。','5－1＝4',r=>lampGap(r,4),2200,0]]),...LDL(36,4),...XS([['每兩盞路燈的距離是9公尺。',null,null,1400,2]])],1);
+PR.k23=PORDER('所以，先算每隻分到幾條，剩下的從1號開始，一隻多1條。');
+KQ('k23','23 企鵝分魚','飼育員有22條魚，要分給6隻企鵝，從1號企鵝開始依序每次給1條魚，直到魚發完，哪幾號的企鵝會得到4條魚？',
+ ['22÷6＝3…4','每隻先3條','剩4條給1～4號','答案：1號、2號、3號、4號'],()=>LDF(22,6),[...LDL(22,6),...XS([
+ ['每隻企鵝先分到3條，剩下4條。','每隻3條，剩4條',null,1300,1],
+ ['剩下的4條，從1號開始給：1號、2號、3號、4號，各多1條，變成4條。','3＋1＝4（條）',null,1700,2],
+ ['所以1號、2號、3號、4號企鵝，會得到4條魚。',null,null,1500,3]])],1);
+PR.k24=PEXTRA('所以，先減掉多的，再平分，最後把多的加回去。');
+KQ('k24','24 甲組多3人','社團有6個小組，共45個學生，有5組的學生一樣多，只有甲組多3個人，甲組有多少個人？',
+ ['45－3＝42','42÷6＝7','7＋3＝10','答案：10個人'],()=>grpBar(6),[...XS([
+ ['先把甲組多的3個人拿走：45減3，等於42人。','45－3＝42',r=>{gxOn(r,1);later(()=>gxOn(r,.15),1200)},1600,0]]),...LDL(42,6),...XS([
+ ['每組7個人，甲組再多3個人：7加3，等於10。','7＋3＝10',null,1500,2],['甲組有10個人。',null,null,1300,3]])],1);
+PR.k25=PTWO('所以，要比划算，先算各要花多少錢，再比一比。',['大瓶：要幾瓶？花多少錢？','小瓶：要幾瓶？花多少錢？','比一比：錢少的比較划算'],[['先算買大瓶要幾瓶、花多少錢。','',0],['再算買小瓶要幾瓶、花多少錢。','',1],['花的錢比較少的，比較划算。','',2]]);
+KQ('k25','25 哪個比較划算','同樂會需要準備30杯飲料，一瓶大瓶紅茶60元，可以倒滿7杯；一瓶小瓶紅茶35元，可以倒滿4杯，如果都準備相同大小的紅茶，買大瓶的比較划算還是小瓶的比較划算？',
+ ['大瓶：30÷7＝4…2 → 5瓶，300元','小瓶：30÷4＝7…2 → 8瓶，280元','280＜300','答案：小瓶比較划算'],()=>LDF(30,7),[...LDL(30,7),...XS([
+ ['大瓶倒滿4瓶，還差2杯，要再買1瓶，一共5瓶。5乘以60，是300元。','4＋1＝5，5×60＝300（元）',null,1800,0]]),...LDL(30,4),...XS([
+ ['小瓶倒滿7瓶，還差2杯，要再買1瓶，一共8瓶。8乘以35，是280元。','7＋1＝8，8×35＝280（元）',null,1800,1],
+ ['280元比300元少，所以買小瓶的比較划算。','280＜300',null,1500,2]])],1);
+LES_SET.kw=['k01','k02','k03','k04','k05','k06','k07','k08','k09','k10','k11','k12','k13','k14','k15','k16','k17','k18','k19','k20','k21','k22','k23','k24','k25'];
+LES_NAME.kw='看懂題目';
+function clsKw37(st){const ids=LES_SET.kw,steps=lessonSteps('kw'),names=ids.map(id=>STEPNAME[id]||'');st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps,chaps:ids.map((id,i)=>({at:i,name:STEPNAME[id]})),names})}
+renderClass=function(){clsUnpause();$$('#clsTabs .btn').forEach((b,i)=>b.classList.toggle('sel',i===CLS.scene));try{lessonStop()}catch(e){}TTS.stop();
+  const st=$('#clsStage');st.classList.remove('free');
+  if(CLS.scene===0)clsLesson(st);else if(CLS.scene===1)clsShare(st);else if(CLS.scene===2)clsLd(st);else if(CLS.scene===3)clsKw37(st);else clsTkw(st)};
+{const _sp37=spoken;spoken=function(s){s=String(s).replace(/(袋|段|盞|天|顆|張|杯|瓶)數/g,'$1樹').replace(/\(　+\)…\(　+\)/g,'幾，餘幾').replace(/\(　+\)/g,'幾').replace(/(\d)●/g,'$1十幾').replace(/★/g,'星星').replace(/(\d|）|\))…(\d)/g,'$1，餘$2').replace(/…/g,'').replace(/(^|[^\d第])2(?=(袋|盤|輛|張|包|組|本|盞|枝|隻|天|週|瓶|元|公尺|位|個星期|份))/g,'$1兩');return _sp37(s)}}
+/* ---------- 關鍵字：問句關鍵詞 → 要做什麼 ---------- */
+TKW.length=0;TKW.push(
+ {k:'平分',g:'每份一樣多',c:'o',m:'「平分給幾個人」，用除法；商是每個人分到的。',e:'61顆平分給8人，每人7顆。',p:'61÷8'},
+ {k:'每…一份',g:'幾個一份',c:'o',m:'「每6顆裝一袋」，用除法；商是可以裝的袋數。',e:'53顆每6顆一袋，裝8袋。',p:'53÷6'},
+ {k:'可能剩下',g:'餘數比除數小',c:'s',m:'問「可能剩下幾個」，剩下的是餘數，一定比除數小。',e:'每6張一包，可能剩下1到5張。',p:'餘數＜除數'},
+ {k:'餘數最大',g:'除數減1',c:'s',m:'問「餘數最大是多少」，就是比除數少1。',e:'除以6，餘數最大是5。',p:'6－1＝5'},
+ {k:'最少需要',g:'商再加1',c:'t',m:'問「最少需要幾輛、幾個」，剩下的也要裝，所以商再加1。',e:'30人每輛4人：7…2，要8輛。',p:'7＋1＝8'},
+ {k:'最後一輛',g:'看餘數',c:'t',m:'前面都坐滿，「最後一輛」坐的就是餘數。',e:'30÷4＝7…2，最後一輛坐2人。',p:'餘數2'},
+ {k:'最多可以',g:'只看商',c:'t',m:'問「最多可以買幾個、裝滿幾杯」，剩下的不夠，答案就是商。',e:'58元買9元的布丁，最多6個。',p:'6…4 → 6'},
+ {k:'還差幾',g:'除數減餘數',c:'p',m:'問「還差幾個、幾元就可以再一個」，用除數減掉餘數。',e:'50÷8＝6…2，還差8－2＝6元。',p:'8－2'},
+ {k:'最少要拿掉',g:'就是餘數',c:'p',m:'問「最少要拿掉幾個才剛好」，拿掉的就是餘數。',e:'53÷6＝8…5，拿掉5顆。',p:'拿掉5'},
+ {k:'幾個星期又幾天',g:'除以7',c:'p',m:'一個星期有7天，用天數除以7；商是星期，餘數是天。',e:'45天＝6個星期又3天。',p:'45÷7'},
+ {k:'吃掉、用掉',g:'先減再除',c:'a',m:'有「吃掉、用掉」的，先把它減掉，剩下的再除。',e:'60－4＝56，56÷8＝7。',p:'先減'},
+ {k:'都要夠',g:'選少的',c:'a',m:'兩種東西「都要夠」，各算能做幾個，選比較少的那個。',e:'紅珠夠7個、白珠夠6個，最多6個。',p:'選6'},
+ {k:'路燈、間隔',g:'先數間隔',c:'a',m:'頭尾都有路燈，間隔比路燈少1；路長除以間隔數。',e:'5盞路燈有4個間隔，36÷4＝9。',p:'5－1＝4'},
+ {k:'比較划算',g:'算錢再比',c:'s',m:'問「哪個比較划算」，各算要花多少錢，花得少的比較划算。',e:'大瓶300元，小瓶280元，小瓶划算。',p:'280＜300'});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.kqf>svg.ag{width:100%;height:100%;max-height:100%}
+.cd37{display:flex;flex-direction:column;gap:.45em;font-size:calc(var(--u)*1.25);font-weight:900;width:100%;align-items:center}
+.cd37 div{background:#fff;border:2px solid #ced4da;border-radius:.6em;padding:.2em .8em;opacity:.15;transition:opacity .5s}
+.cd37 div.on{opacity:1;border-color:#1971c2}
+@media (max-aspect-ratio:1/1){.kqw .kq39 div{display:none}.kqw .kq39 div.cur{display:block;opacity:1}.kqw .kq39{font-size:calc(var(--u)*.95)}.kqw{gap:calc(var(--u)*.15)}}
+</style>`);
+
+/* ===== 2026-12 看懂題目 3-7 END ===== */
 init();
 
 /* ================= 點數、角色、獎勵商店（三個數學遊戲共用同一份點數） ================= */
@@ -3041,7 +3367,7 @@ if(GEN==='A'){
       const it=items[st.i],t=typeof it==='string'?it:it.t,on=typeof it==='string'?null:it.on,g=(typeof it!=='string'&&it&&it.gap!=null)?it.gap:gap;
       if(st.called<st.i){st.called=st.i;on&&on()}
       const txt=spoken(t||''),ep=st.ep;
-      const done=()=>{if(gen!==TTS.gen||ep!==st.ep)return;if(SP2.paused){st.waiting=true;return}st.i++;later(()=>{if(gen===TTS.gen&&ep===st.ep)next()},g)};
+      const done=()=>{if(gen!==TTS.gen||ep!==st.ep)return;if(SP2.paused){st.waiting=true;return}st.i++;later(()=>{if(gen===TTS.gen&&ep===st.ep)next()},Math.max(g,(window.ANIM_END||0)-performance.now()+250))};
       if(!S.voice||!TTS.ok||!txt.trim()){later(done,txt.trim()?(S.voice?TTS.est(txt)*0.5:Math.max(350,TTS.est(txt)*0.4)):150);return}
       TTS.one(txt,gen,done);
     };
