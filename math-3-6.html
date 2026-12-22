@@ -832,6 +832,13 @@ svg.paint rect.cell.pre{cursor:default}
 .obi span{font-size:calc(var(--u)*2.4);line-height:1.1}.obi b{font-size:calc(var(--u)*1)}.obi small{font-size:calc(var(--u)*.85);color:#c2255c;font-weight:800}
 .kbox small{font-size:.75em;color:#495057}
 .les-stage>svg.unitbig,.les-stage>svg.rule{position:absolute;left:3%;top:3%;width:94%;height:94%}
+.kqw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.3);width:100%;height:100%;min-height:0}
+.kq39{display:flex;flex-direction:column;gap:.15em;font-size:calc(var(--u)*.74);font-weight:900;flex:none;max-width:96%}
+.kq39 div{background:#fff4e6;border:2px solid #f08c00;border-radius:.6em;padding:.05em .6em;opacity:.18;transition:opacity .4s}
+.kq39 div.on{opacity:1}.kq39 div:last-child{background:#ebfbee;border-color:#2b8a3e;color:#2b8a3e}
+.kqf{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}.kqf svg{max-width:100%;max-height:100%}
+.k1f>svg{min-width:0;height:100%}.k1f>svg:first-child{flex:2 1 0}.lprob .kev{background:#d3f9d8;border-bottom:4px solid #2b8a3e;border-radius:.2em;display:inline-block}.lprob .fr.kev{outline:3px solid #2b8a3e;border-radius:.2em;background:#d3f9d8}.evb{display:flex;flex-direction:column;gap:.22em;width:100%;max-width:36em;max-height:100%;font-weight:900;font-size:calc(var(--u)*.72);margin:auto}.kqw:has(.evb) .kq39{display:none}.kqf:has(.evb){overflow-y:auto;align-items:flex-start}@media (max-width:700px){.evb{font-size:calc(var(--u)*1.0)}}.evh{color:#5f3dc4;font-size:1.15em;text-align:center}.evr{background:#fff;border:2px dashed #ced4da;border-radius:.5em;padding:.18em .6em;line-height:1.25;color:#adb5bd;transition:all .4s}.evr.on{border-style:solid;border-color:#f08c00;color:#1d2b3a;background:#fff9db}.evt.on{border-color:#e03131;background:#ffe3e3}.evs.on{border-color:#2b8a3e;background:#ebfbee}.lprob .kqs{background:#fff3bf;border-bottom:4px solid #f08c00;border-radius:.2em;transition:background .4s}.lprob .kwq{outline:3px solid #e03131;outline-offset:1px;border-radius:.25em;background:#ffe3e3;color:#c92a2a}.lprob .ku1{color:#1c7ed6;text-decoration:underline 3px}.lprob .ku2{color:#e8590c;text-decoration:underline 3px}.k1f>svg.bars,.k1f>svg.cake{flex:3 1 0}.k1f>svg.fr1{flex:1 1 0}
+@media (min-width:700px) and (min-aspect-ratio:4/3){.kqw{flex-direction:row;gap:calc(var(--u)*.6)}.kq39{max-width:40%;font-size:calc(var(--u)*.8)}.kqf{height:100%;width:auto;flex:1 1 0;min-width:0}.kqf svg{width:100%;height:100%}}
 </style>
 </head>
 <body>
@@ -865,7 +872,7 @@ svg.paint rect.cell.pre{cursor:default}
 
  <section class="scr" id="class">
   <div class="bar"><button class="btn" id="clsHome">回首頁</button><span class="sp"></span><button class="btn vbtn"></button></div>
-  <div class="seg" id="clsTabs" style="margin-top:calc(var(--u)*.5)"><button class="btn sel">完整課程</button><button class="btn">方格畫板</button><button class="btn">切割拼湊</button><button class="btn">關鍵字</button></div>
+  <div class="seg" id="clsTabs" style="margin-top:calc(var(--u)*.5)"><button class="btn sel">完整課程</button><button class="btn">方格畫板</button><button class="btn">切割拼湊</button><button class="btn">看懂題目</button><button class="btn">關鍵字</button></div>
   <div class="stage" id="clsStage" style="margin-top:calc(var(--u)*.4)"></div>
  </section>
 
@@ -3059,6 +3066,314 @@ function init(){
   window.__M36={S,go,startFloor,startBoss,startDaily,startGroup,GCFG,QM,LV,buildQs,buildBoss,CLK,RUN:()=>RUN,openClass,openSettings};
   go('cover');
 }
+/* ===== 2026-12 面積 3-6 START ===== */
+/* 3-6：畫圖用的小工具 */
+const K6={a:'#e8590c',b:'#1c7ed6',g:'#2f9e44',r:'#e03131',p:'#c2255c',v:'#7048e8',ink:'#1d2b3a',gray:'#868e96',h:'#d6336c'};
+function tx(x,y,t,o){o=o||{};return `<text class="${o.cls||''}"${o.data||''} x="${f1(x)}" y="${f1(y)}" text-anchor="${o.a||'middle'}" font-size="${o.fs||16}" font-weight="900" fill="${o.col||K6.ink}" paint-order="stroke" stroke="#fff" stroke-width="${o.sw==null?4:o.sw}" stroke-linejoin="round"${o.op!=null?` opacity="${o.op}"`:''}>${esc(t)}</text>`}
+const tap8=()=>{try{SFX.tap()}catch(e){}};
+
+/* ===== 5-9 面積：會慢慢動的圖（剪、移、轉、推、拉長） ===== */
+window.ANIM_END=0;
+function animHold(ms){if(window.__fast)return;window.ANIM_END=Math.max(window.ANIM_END||0,performance.now()+ms)}
+const ez=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function an9(ms,f,done){animHold(ms+250);const n=Math.max(1,Math.round(ms/33));for(let i=1;i<=n;i++)later(()=>{f(ez(i/n));if(i===n&&done)done()},i*33)}
+const POP9=e=>{if(e&&e.animate)e.animate([{transform:'scale(1.35)',transformOrigin:'center',transformBox:'fill-box'},{transform:'scale(1)',transformOrigin:'center',transformBox:'fill-box'}],{duration:700})};
+const ARC=[['#d3f9d8','#2f9e44'],['#fff3bf','#f08c00'],['#d0ebff','#1c7ed6'],['#ffdeeb','#c2255c'],['#e5dbff','#7048e8'],['#ffe3e3','#e03131'],['#f1f3f5','#868e96']];
+const AR={};let ARID=0;
+/* 圖：o={view:[x0,y0,x1,y1](單位，y 往下), shapes:[{id,p,c,op,dash,hide}], grid:bool, H:像素高} */
+function arFig(o){const [x0,y0,x1,y1]=o.view,W=420,Hm=o.H||290,u=Math.min((W-30)/(x1-x0),(Hm-20)/(y1-y0)),H=(y1-y0)*u+20,ox=(W-(x1-x0)*u)/2,oy=10,id=++ARID;
+  const D={u,ox,oy,x0,y0,sh:{},W,H};AR[id]=D;let s='';
+  if(o.grid){for(let x=Math.ceil(x0);x<=x1;x++)s+=`<line x1="${f1(ox+(x-x0)*u)}" y1="${oy}" x2="${f1(ox+(x-x0)*u)}" y2="${f1(oy+(y1-y0)*u)}" stroke="#dee2e6" stroke-width="1"/>`;for(let y=Math.ceil(y0);y<=y1;y++)s+=`<line x1="${ox}" y1="${f1(oy+(y-y0)*u)}" x2="${f1(ox+(x1-x0)*u)}" y2="${f1(oy+(y-y0)*u)}" stroke="#dee2e6" stroke-width="1"/>`}
+  let sb='',ss='',st='';(o.shapes||[]).forEach(sh=>{const [fc,sc]=sh.col||ARC[sh.c||0];const pg=`<polygon data-k="${sh.id}" points="${ptsStr(D,sh.p)}" fill="${sh.white?'#fff':fc}" stroke="${sc}" stroke-width="${sh.thin?1.6:3}" stroke-linejoin="round"${sh.dash?' stroke-dasharray="7 5"':''} opacity="${sh.hide?0:(sh.op==null?1:sh.op)}"/>`;if(sh.back)sb+=pg;else ss+=pg;
+    D.sh[sh.id]={p:sh.p.map(q=>q.slice()),el:null,lab:null,labT:sh.lab,labC:sc};
+    if(sh.lab){const c=sh.p.reduce((a,q)=>[a[0]+q[0]/sh.p.length,a[1]+q[1]/sh.p.length],[0,0]);st+=tx(PX(D,c[0]),PY(D,c[1])+6,sh.lab,{fs:17,col:sc,sw:3,cls:'arsl',data:` data-k="${sh.id}"`,op:sh.hide?0:1})}});
+  s+=`<g class="arb">${sb}</g><g class="ars">${ss}</g><g class="arl"></g><g class="art">${st}</g>`;
+  const sv=`<svg class="ag ar9" viewBox="0 0 ${W} ${f1(H+30)}" data-id="${id}">${s}<text class="arn" x="${W/2}" y="${f1(H+22)}" text-anchor="middle" font-size="19" font-weight="900" fill="#e03131" paint-order="stroke" stroke="#fff" stroke-width="4"></text></svg>`;
+  return sv}
+const arSv=r=>r&&(r.matches&&r.matches('svg.ar9')?r:r.querySelector('svg.ar9'));
+const arD=r=>{const sv=arSv(r);if(!sv)return null;const D=AR[sv.dataset.id];if(D)Object.keys(D.sh).forEach(k=>{const S=D.sh[k];if(!S.el){S.el=sv.querySelector(`polygon[data-k="${k}"]`);S.lab=sv.querySelector(`.arsl[data-k="${k}"]`)}});return D};
+const PX=(D,x)=>D.ox+(x-D.x0)*D.u,PY=(D,y)=>D.oy+(y-D.y0)*D.u;
+const ptsStr=(D,p)=>p.map(([x,y])=>`${f1(PX(D,x))},${f1(PY(D,y))}`).join(' ');
+function arAdd(sv,s){const D=AR[sv.dataset.id];const [fc,sc]=s.col||ARC[s.c||0];const g=sv.querySelector(s.back?'.arb':'.ars');
+  g.insertAdjacentHTML('beforeend',`<polygon data-k="${s.id}" points="${ptsStr(D,s.p)}" fill="${s.white?'#fff':fc}" stroke="${sc}" stroke-width="${s.thin?1.6:3}" stroke-linejoin="round"${s.dash?' stroke-dasharray="7 5"':''} opacity="${s.hide?0:(s.op==null?1:s.op)}"/>`);
+  D.sh[s.id]={p:s.p.map(q=>q.slice()),el:g.lastElementChild,lab:null};if(s.lab)arShapeLab(sv,s.id,s.lab,sc)}
+function arShapeLab(sv,k,t,col){const D=AR[sv.dataset.id],S=D.sh[k];const c=S.p.reduce((a,q)=>[a[0]+q[0]/S.p.length,a[1]+q[1]/S.p.length],[0,0]);
+  sv.querySelector('.art').insertAdjacentHTML('beforeend',tx(PX(D,c[0]),PY(D,c[1])+6,t,{fs:17,col:col||K6.ink,sw:3,cls:'arsl',data:` data-k="${k}"`}));S.lab=sv.querySelector('.art').lastElementChild}
+function arSetP(D,k,p){const S=D.sh[k];S.p=p;S.el.setAttribute('points',ptsStr(D,p));if(S.lab){const c=p.reduce((a,q)=>[a[0]+q[0]/p.length,a[1]+q[1]/p.length],[0,0]);S.lab.setAttribute('x',f1(PX(D,c[0])));S.lab.setAttribute('y',f1(PY(D,c[1])+6))}}
+/* 新增一塊 */
+function arNew(r,s,ms){const sv=arSv(r);if(!sv)return;arD(r);s=Object.assign({hide:true},s);arAdd(sv,s);const S=AR[sv.dataset.id].sh[s.id];an9(ms||800,t=>S.el.setAttribute('opacity',(t*(s.op==null?1:s.op)).toFixed(2)));tap8()}
+function arOp(r,k,to,ms){const D=arD(r);if(!D||!D.sh[k])return;const e=D.sh[k].el,o0=+(e.getAttribute('opacity')||1);an9(ms||800,t=>{e.setAttribute('opacity',(o0+(to-o0)*t).toFixed(2));if(D.sh[k].lab)D.sh[k].lab.setAttribute('opacity',(o0+(to-o0)*t).toFixed(2))})}
+/* 變形：每一個點慢慢移到新的位置 */
+function arMorph(r,k,to,ms){const D=arD(r);if(!D||!D.sh[k])return;const a=D.sh[k].p.map(q=>q.slice());an9(ms||2200,t=>arSetP(D,k,a.map((q,i)=>[q[0]+(to[i][0]-q[0])*t,q[1]+(to[i][1]-q[1])*t])))}
+function arMove(r,k,dx,dy,ms){const D=arD(r);if(!D||!D.sh[k])return;arMorph(r,k,D.sh[k].p.map(q=>[q[0]+dx,q[1]+(dy||0)]),ms||2600);tap8()}
+/* 繞著一個點轉 deg 度（慢慢轉） */
+function arRot(r,k,cx,cy,deg,ms){const D=arD(r);if(!D||!D.sh[k])return;const a=D.sh[k].p.map(q=>q.slice());an9(ms||3000,t=>{const th=deg*t*Math.PI/180,c=Math.cos(th),s=Math.sin(th);arSetP(D,k,a.map(([x,y])=>[cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c]))});tap8()}
+/* 線：k、兩點，慢慢畫出來 */
+function arLine(r,k,p,q,o){o=o||{};const D=arD(r);if(!D)return;const sv=arSv(r);const col=o.col||K6.h;sv.querySelector('.arl').insertAdjacentHTML('beforeend',`<line data-k="${k}" x1="${f1(PX(D,p[0]))}" y1="${f1(PY(D,p[1]))}" x2="${f1(PX(D,p[0]))}" y2="${f1(PY(D,p[1]))}" stroke="${col}" stroke-width="${o.w||3}"${o.dash===false?'':' stroke-dasharray="7 5"'} stroke-linecap="round"/>`);
+  const e=sv.querySelector('.arl').lastElementChild;an9(o.ms||1400,t=>{e.setAttribute('x2',f1(PX(D,p[0]+(q[0]-p[0])*t)));e.setAttribute('y2',f1(PY(D,p[1]+(q[1]-p[1])*t)))},()=>{if(o.sq){const x=PX(D,q[0]),y=PY(D,q[1]),d=o.sq;sv.querySelector('.arl').insertAdjacentHTML('beforeend',`<path data-k="${k}" d="M${f1(x+10*d)} ${f1(y)} v-10 h${-10*d}" fill="none" stroke="${col}" stroke-width="2"/>`)}if(o.t)arText(r,k,(p[0]+q[0])/2+(o.tx||0),(p[1]+q[1])/2+(o.ty||0),o.t,{col,a:o.a})});tap8()}
+/* 高：從頂點慢慢往下畫，畫完加直角記號 */
+const arHt=(r,k,top,foot,t,o)=>arLine(r,k,top,foot,Object.assign({sq:1,t,tx:.15,a:'start',ms:1600},o||{}));
+function arText(r,k,x,y,t,o){o=o||{};const D=arD(r);if(!D)return;const sv=arSv(r);sv.querySelector('.art').insertAdjacentHTML('beforeend',tx(PX(D,x),PY(D,y)+6,t,{fs:o.fs||17,col:o.col||K6.ink,sw:3,a:o.a,cls:'arx',data:` data-k="${k}"`}));const e=sv.querySelector('.art').lastElementChild;e.setAttribute('opacity','0');an9(500,v=>e.setAttribute('opacity',v.toFixed(2)))}
+function arSetText(r,k,t,col){const sv=arSv(r);if(!sv)return;sv.querySelectorAll(`.art [data-k="${k}"]`).forEach(e=>{e.textContent=t;if(col)e.setAttribute('fill',col)})}
+function arDel(r,k){const sv=arSv(r);if(!sv)return;sv.querySelectorAll(`[data-k="${k}"]`).forEach(e=>{const o0=+(e.getAttribute('opacity')||1);an9(500,t=>e.setAttribute('opacity',(o0*(1-t)).toFixed(2)),()=>e.remove())});const D=AR[sv.dataset.id];if(D)delete D.sh[k]}
+function arNote(r,t,col){const sv=arSv(r);if(!sv)return;const e=sv.querySelector('.arn');e.textContent=t;e.setAttribute('fill',col||'#e03131');POP9(e);animHold(500)}
+/* 一格一格塗：x0,y0 開始 w×h 格，一排一排，標上編號 */
+function arFill(r,x0,y0,w,h,o){o=o||{};const D=arD(r);if(!D)return;const sv=arSv(r),g=sv.querySelector('.arb'),u=D.u,per=o.per||220;let n=0;const st0=o.start||0;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=++n;later(()=>{const kk=k+st0;g.insertAdjacentHTML('beforeend',`<g><rect x="${f1(PX(D,x0+i)+2)}" y="${f1(PY(D,y0+j)+2)}" width="${f1(u-4)}" height="${f1(u-4)}" rx="4" fill="${o.col||'#b2f2bb'}"/>${o.num===false?'':tx(PX(D,x0+i+.5),PY(D,y0+j+.5)+6,String(kk),{fs:Math.min(18,u*.4),col:'#2b8a3e',sw:0})}</g>`);tap8()},k*per)}
+  animHold(n*per+400)}
+/* 數字慢慢變：k 的文字，從 a 變到 b（例如面積） */
+function arCount(r,k,fmt,a,b,ms){an9(ms||1500,t=>arSetText(r,k,fmt(Math.round(a+(b-a)*t))))}
+
+/* ===== 2026-12 看懂題目（6-9）：小偵探，題目都來自課本、習作、考卷 ===== */
+function lfx(){tap8()}
+{const _sp9=spoken;spoken=function(s){s=String(s).replace(/是（　　）形/g,'是什麼形').replace(/（　　）倍/g,'幾倍').replace(/（　　）/g,'多少').replace(/（　）/g,'').replace(/（對的打○，錯的打✗）/g,'。對的打圈，錯的打叉。').replace(/\((\d)\)/g,'，第$1小題，').replace(/第([①②③④])個/g,(m,c)=>'第'+'一二三四'['①②③④'.indexOf(c)]+'個').replace(/選([①②③④])/g,(m,c)=>'選'+'一二三四'['①②③④'.indexOf(c)]).replace(/①/g,'，選項一，').replace(/②/g,'，選項二，').replace(/③/g,'，選項三，').replace(/④/g,'，選項四，').replace(/○/g,'圈').replace(/✗/g,'叉').replace(/(\d+(?:\.\d+)?)％/g,'百分之$1').replace(/(\d)cm/g,'$1公分').replace(/≈/g,'大約').replace(/(^|[^\d.])2張/g,'$1兩張');return _sp9(s).replace(/邊長度/g,'邊長').replace(/周長度/g,'周長')}}
+const kqHTML=rows=>`<div class="kq39">${rows.map((t,i)=>`<div data-i="${i}">${tokH(t)}</div>`).join('')}</div>`;
+const kqOn=(r,i)=>{const e=r&&r.querySelector(`.kq39 div[data-i="${i}"]`);if(e){[...e.parentNode.children].forEach(x=>x.classList.toggle('cur',x===e));e.classList.add('on');lfx()}};
+const kqStage=(rows,fig)=>`<div class="kqw">${kqHTML(rows)}<div class="kqf">${fig}</div></div>`;
+const kqSwap=(r,fig)=>{const f=r&&r.querySelector('.kqf');if(f)f.innerHTML=fig};
+function kwMark(root,word,cls){if(!root||!word)return null;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n,first=null;const hits=[];
+  while((n=w.nextNode())){if(n.parentNode&&n.parentNode.closest&&(n.parentNode.closest('.fr')||n.parentNode.closest('.lpt')))continue;if(n.nodeValue.indexOf(word)>=0)hits.push(n)}
+  hits.forEach(t=>{let s=t.nodeValue,i,frag=document.createDocumentFragment(),last=0;while((i=s.indexOf(word,last))>=0){frag.appendChild(document.createTextNode(s.slice(last,i)));const sp=document.createElement('span');sp.className=cls;sp.textContent=word;frag.appendChild(sp);if(!first)first=sp;last=i+word.length;if(cls==='kqs')break}frag.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(frag,t)});return first}
+const kwP=r=>(r&&r.querySelector&&r.querySelector('.lprob'))||document.querySelector('.les-stage .lprob');
+function frMark(root,ab){if(!root)return;const[a,b]=ab.split('/');const e=[...root.querySelectorAll('.fr')].find(f=>{const i=f.querySelectorAll('i');return i.length===2&&i[0].textContent===a&&i[1].textContent===b});if(e){e.classList.add('kev');if(e.animate)e.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:800})}}
+const evBoard=d=>`<div class="evb"><div class="evh">🕵️ 小偵探證據板</div><div class="evr evt">任務：？</div>${d.ev.map((e,j)=>`<div class="evr eve" data-j="${j}">證據${j+1}：？</div>`).join('')}<div class="evr evs">破案：？</div></div>`;
+function evSet(r,sel,html){const e=r.querySelector('.evb '+sel);if(!e)return;e.innerHTML=html;e.classList.add('on');try{e.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}if(e.animate)e.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:600});lfx()}
+const DTL=(d,ask,swap)=>{const kws=d.kw.map(x=>`「${x}」`).join('、'),n=d.ev.length,L=[
+  {t:`小偵探，我們來破案！先看最後一句問句：「${d.say||d.q+'？'}」`,gap:900,on:r=>{kwMark(kwP(r),d.q,'kqs');lfx()}},
+  {t:`任務的關鍵詞是${kws}。${d.m}`,gap:1400,on:r=>{const p=kwP(r),s=p&&(p.querySelector('.kqs')||p);d.kw.forEach((w,i)=>later(()=>{kwMark(s,w,'kwq');lfx()},i*700));evSet(r,'.evt','任務：'+d.kw.join('、')+' → '+tokH(d.m))}},
+  {t:`這個任務要找${n}個證據。小偵探，拿出放大鏡，我們一個一個找。`,gap:900}];
+  d.ev.forEach((e,j)=>{if(ask)L.push({t:`證據${j+1}在哪裡呢？`,gap:2200});
+    const said=e.u?`兩種單位「${d.u[0]}」和「${d.u[1]}」`:(e.s||e.mk);
+    L.push({t:`證據${j+1}：${e.u?'':'「'}${said}${e.u?'':'」'}。找到了！${e.m}。`,gap:1300,on:r=>{const p=kwP(r);if(e.u){kwMark(p,d.u[0],'ku1');later(()=>kwMark(p,d.u[1],'ku2'),700)}else if(e.fr)frMark(p,e.fr);else{const x=kwMark(p,e.mk,'kev');if(x&&x.animate)x.animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:800})}
+      evSet(r,`.eve[data-j="${j}"]`,`證據${j+1}：${tokH(e.u?d.u[0]+' 和 '+d.u[1]:(e.s||e.mk))} → ${tokH(e.m)}`)}})});
+  L.push({t:`證據都找齊了，破案！${d.solve}。`,gap:1400,on:r=>evSet(r,'.evs','破案：'+tokH(d.solve))});
+  if(d.ch)L.push({t:d.ch+'。',gap:1500,on:r=>{const e=r.querySelector('.evb .evs');if(e){e.insertAdjacentHTML('beforeend','<br>'+tokH(d.ch));try{e.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}}lfx()}});
+  L.push({t:d.pr?'為什麼可以這樣想呢？我們先用圖，把道理看清楚。':'接著，我們用圖再看一次。',gap:900,on:r=>{if(swap)later(()=>swap(r),1500)}});return L};
+const PR={};
+const kqFirst=(o,pre)=>Object.assign({},o,{on:(r,eq)=>{pre(r);o.on&&o.on(r,eq)}});
+const KQ=(id,name,prob,rows,fig,lines,ask)=>{STEPNAME[id]=name;
+  LSTEP[id]={f:S=>{const pr=PR[id],d=Object.assign({pr:!!pr},KWD[id],DTE[id]);
+    const kl=DTL(d,ask,r=>{if(r.querySelector('.kqf .evb'))kqSwap(r,pr?pr.fig():fig())});
+    let pl=[];if(pr){pl=pr.L.slice();pl[0]=kqFirst(pl[0],r=>{if(r.querySelector('.kqf .evb'))kqSwap(r,pr.fig())});pl.push({t:'道理懂了，接著我們用圖，一步一步算。',gap:900})}
+    const ml=lines.slice();if(ml[0])ml[0]=kqFirst(ml[0],r=>{if(pr||r.querySelector('.kqf .evb'))kqSwap(r,fig())});
+    S.prob(prob);S.stage(kqStage(rows,evBoard(d)));lsRun(S,[{t:prob,gap:900},...kl,...pl,...ml],()=>S.ready())}}};
+/* 一句說明：[唸的話, 畫面算式, 圖的變動, 等多久, 亮第幾行] */
+const X=(t,e,f,g,ri)=>({t,gap:g==null?1100:g,on:(r,eq)=>{f&&f(r);e&&eq(tokH(e));if(ri!=null)kqOn(r,ri)}});
+const XS=a=>a.map(x=>X(...x));
+
+/* ===== 3-6 看懂題目：小偵探（題目照考卷的問法改寫，換了物品和數字） ===== */
+const G6f=(view,shapes,o)=>()=>arFig(Object.assign({view,shapes,grid:true},o||{}));
+const SQ6=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+const GRAY6=['#ced4da','#495057'];
+/* ---------- 先看懂道理（小數字） ---------- */
+const P_UNIT=end=>({fig:G6f([-.5,-.5,4.5,2.5],[{id:'A',p:SQ6(0,0,1,1),c:2}]),L:XS([
+ ['先看一個小正方形：每一邊都是1公分。','邊長1公分',r=>{arText(r,'a',.5,1.45,'1公分',{fs:15});arText(r,'b',1.1,.5,'1公分',{fs:15,a:'start'})},1400],
+ ['這樣一個小正方形的面積，叫做1平方公分，大約是小指頭的指甲那麼大。','1平方公分',null,1600],
+ [end||'面積有幾個這樣的小正方形，就是幾平方公分。',null,null,1400]])});
+const P_COUNT=end=>({fig:G6f([-.5,-.5,4.5,3.5],[{id:'R',p:SQ6(0,0,4,3),col:['#fff','#495057'],op:.6}]),L:XS([
+ ['先用小一點的圖形想一想：一格一格數，一格是1平方公分。','',r=>arFill(r,0,0,4,3,{per:330}),1300],
+ ['一共12格，面積就是12平方公分。','12格 → 12平方公分',null,1300],
+ [end||'數一數有幾格，就是幾平方公分。',null,null,1300]])});
+const P_HALF=end=>({fig:G6f([-.5,-.5,3.5,1.5],[{id:'A',p:[[0,0],[1,1],[0,1]],c:1},{id:'B',p:[[2,0],[3,0],[3,1]],c:1}]),L:XS([
+ ['先看這兩個半格：都是一格沿著斜線切一半。','半格',null,1300],
+ ['把右邊的半格，慢慢轉過來，拼到左邊。','',r=>arRot(r,'B',1.5,.5,180,3200),3400],
+ ['兩個半格，拼成一整格，就是1平方公分。','半格＋半格＝1格',null,1400],
+ [end||'看到半格，兩個兩個配成一格。',null,null,1300]])});
+const P_CELL2=end=>({fig:G6f([-.5,-.5,3.5,1.5],[{id:'R',p:SQ6(0,0,3,1),col:['#fff','#495057'],op:.6}]),L:XS([
+ ['先用小一點的數字想一想：如果一格是2平方公分。','一格＝2平方公分',r=>arFill(r,0,0,3,1,{per:500}),1600],
+ ['3格就是3個2，2加2加2，等於6平方公分。','3×2＝6',null,1400],
+ [end||'一格不是1平方公分的時候，格數還要乘上一格的面積。',null,null,1500]])});
+const P_EST=end=>({fig:G6f([-.5,-.5,10.5,4.5],[{id:'A',p:SQ6(0,0,1,1),c:2,lab:'1'},{id:'B',p:SQ6(2,0,5,2),c:1,lab:'10'},{id:'C',p:SQ6(8,0,2,4),c:0,lab:'8'}]),L:XS([
+ ['先比一比大小：1平方公分，大約是小指甲那麼大。','1平方公分：小指甲',null,1400],
+ ['10平方公分，大約是10個小指甲排在一起。','',null,1300],
+ [end||'估面積時，先想一想：裡面大約可以排幾個1平方公分。',null,null,1500]])});
+const P_PERIM=end=>({fig:G6f([-.5,-.5,6.5,3.5],[{id:'R',p:SQ6(0,0,5,1),c:2}]),L:XS([
+ ['先看長5公分、寬1公分的長方形：周長是12公分，面積是5平方公分。','周長12，面積5',r=>arText(r,'A',3,2.6,'周長 12　面積 5',{col:K6.r}),1600],
+ ['慢慢變成長4公分、寬2公分：周長還是12公分，面積卻變成8平方公分。','周長12，面積8',r=>{arMorph(r,'R',SQ6(0,0,4,2),2800);later(()=>arSetText(r,'A','周長 12　面積 8',K6.r),2600)},3200],
+ [end||'周長一樣，面積不一定一樣大。',null,null,1400]])});
+const P_SAME=end=>({fig:G6f([-.5,-.5,8.5,3.5],[{id:'A',p:SQ6(0,0,6,1),c:2},{id:'B',p:SQ6(0,2,3,2),c:0}]),L:XS([
+ ['先看兩個長方形：6格排一排，和3格排兩排，都是6格，面積都是6平方公分。','面積都是6',null,1600],
+ ['數一數周長：上面的是14公分，下面的是10公分。','周長14、周長10',r=>{arText(r,'a',7,.5,'周長 14',{a:'start',col:K6.r});arText(r,'b',3.6,3,'周長 10',{a:'start',col:K6.r})},1600],
+ [end||'面積一樣，周長不一定一樣。',null,null,1400]])});
+const P_TRI=end=>({fig:G6f([-.5,-.5,3.5,2.5],[{id:'R',p:[[0,0],[3,0],[3,2]],c:1},{id:'T',p:[[0,0],[3,2],[0,2]],c:2}]),L:XS([
+ ['先看長3公分、寬2公分的長方形，面積是6平方公分。','3×2＝6',null,1400],
+ ['沿著對角線剪開，變成兩個一樣的三角形。把上面的一個，慢慢移開。','',r=>arMove(r,'R',.8,-.4,2400),2600],
+ [end||'一個三角形，是長方形的一半。',null,null,1400]])});
+const P_SQ=end=>({fig:G6f([-.5,-.5,4.5,3.5],[{id:'R',p:SQ6(0,0,3,3),col:['#fff','#495057'],op:.6}]),L:XS([
+ ['先用小一點的數字想一想：正方形的每一邊一樣長。一邊排3格。','一邊3格',r=>arFill(r,0,0,3,3,{per:330}),1500],
+ ['3排，每排3格，一共9格。所以9平方公分的正方形，一邊是3格。','3×3＝9',null,1500],
+ [end||'找一個數，自己乘自己，等於面積。',null,null,1400]])});
+
+/* ---------- 問句、證據 ---------- */
+const KWD={
+ k01:{q:'一張公車卡的面積大約是多少平方公分',say:'一張公車卡的面積大約是多少平方公分？',kw:['大約','公車卡'],m:'想一想公車卡有多大，選合理的'},
+ k02:{q:'也可以用英文記成1（　　）',say:'1平方公分，也可以用英文記成什麼？',kw:['平方公分','英文'],m:'平方公分的英文寫法'},
+ k03:{q:'灰色圖形的面積是多少平方公分',say:'灰色圖形的面積是多少平方公分？',kw:['邊長都是1公分','面積'],m:'一格是1平方公分，數一數有幾格'},
+ k04:{q:'它的面積是多少平方公分',say:'這個圖形的面積是多少平方公分？',kw:['1平方公分方格','半格'],m:'整格先數，半格兩個配成一格'},
+ k05:{q:'灰色圖形的面積是多少平方公分',say:'灰色圖形的面積是多少平方公分？',kw:['2平方公分'],m:'一格是2平方公分，格數要乘2'},
+ k06:{q:'哪一個面積比較大',say:'A圖和B圖，哪一個面積比較大？',kw:['4平方公分','A圖和B圖'],m:'格子一樣大，數一數哪個格數多'},
+ k07:{q:'還需要多少個1平方公分',say:'還需要多少個1平方公分，才能排成9平方公分的正方形？',kw:['還需要','9平方公分大的正方形'],m:'先想正方形要幾格，再減掉已經有的'},
+ k08:{q:'大約有10平方公分',say:'小指頭指甲的面積，大約有10平方公分嗎？',kw:['小指頭指甲','10平方公分'],m:'想一想1平方公分有多大'},
+ k09:{q:'比1平方公分大，比9平方公分小',say:'1元硬幣的面積，比1平方公分大，比9平方公分小嗎？',kw:['1元硬幣','比1平方公分大','比9平方公分小'],m:'把硬幣放在方格上比一比'},
+ k10:{q:'哪一個圖形的面積和乙一樣大',say:'哪一個圖形的面積和乙一樣大？',kw:['和乙一樣大'],m:'每個圖形都數一數格子'},
+ k11:{q:'一本作業簿封面的面積大約是',say:'一本作業簿封面的面積，大約是4、40，還是400平方公分？',kw:['大約','作業簿封面'],m:'想一想作業簿有多大'},
+ k12:{q:'這幅拼貼畫的面積是幾平方公分',say:'這幅拼貼畫的面積是幾平方公分？',kw:['邊長1公分的正方形紙'],m:'一張是1平方公分，數一數用了幾張'},
+ k13:{q:'面積從大到小的順序是什麼',say:'甲、乙、丙的面積，從大到小的順序是什麼？',kw:['從大到小'],m:'每個圖形數一數，再排順序'},
+ k14:{q:'面積也一定一樣大',say:'兩個長方形的周長一樣長，面積也一定一樣大嗎？',kw:['周長一樣長','一定'],m:'找一個例子試試看'},
+ k15:{q:'周長一定一樣長',say:'面積都是6平方公分的長方形，周長一定一樣長嗎？',kw:['面積都是6平方公分','一定'],m:'用6格排排看不同的長方形'},
+ k16:{q:'一個三角形的面積是多少平方公分',say:'一個三角形的面積是多少平方公分？',kw:['對角線剪開','一個三角形'],m:'三角形是長方形的一半'},
+ k17:{q:'叫做（　　）',say:'每格面積都是1平方公分的透明方格板，叫做什麼？',kw:['透明方格板'],m:'說出它的名稱'},
+ k18:{q:'這個圖形的面積是多少平方公分',say:'這個圖形的面積是多少平方公分？',kw:['2平方公分','半格'],m:'半格配成整格，再乘以2'},
+ k19:{q:'一邊要排幾格',say:'排成16平方公分的正方形，一邊要排幾格？',kw:['正方形','16平方公分'],m:'正方形每一邊一樣長'},
+ k20:{q:'哪一個圖形的面積是8cm²',say:'哪一個圖形的面積是8平方公分？',kw:['8cm²'],m:'每個圖形數一數，找出8格的'}};
+const DTE={
+ k01:{ev:[{mk:'公車卡',m:'公車卡大約是手掌一半大'},{mk:'50平方公分',m:'5和15都太小，50才合理'}],solve:'一張公車卡大約50平方公分'},
+ k02:{ev:[{mk:'平方公分',m:'公分是cm，平方公分要在右上角加小小的2'}],solve:'1平方公分記成1cm²'},
+ k03:{ev:[{mk:'邊長都是1公分',m:'一格是1平方公分'},{mk:'灰色圖形',m:'數一數有8格'}],solve:'8格，面積是8平方公分'},
+ k04:{ev:[{mk:'1平方公分方格',m:'一格是1平方公分'},{mk:'半格',m:'4個整格，2個半格'}],solve:'2個半格是1格，4＋1＝5，面積是5平方公分'},
+ k05:{ev:[{mk:'2平方公分',m:'一格是2平方公分'},{mk:'灰色圖形',m:'有5格'}],solve:'5×2＝10，面積是10平方公分'},
+ k06:{ev:[{mk:'4平方公分',m:'兩個圖形的格子一樣大'},{mk:'A圖和B圖',m:'A圖9格，B圖6格'}],solve:'A圖格數比較多，A圖的面積比較大'},
+ k07:{ev:[{mk:'9平方公分大的正方形',m:'要3排，每排3格，9格'},{mk:'已經排了6格',m:'已經有6格'}],solve:'9－6＝3，還需要3個'},
+ k08:{ev:[{mk:'小指頭指甲',m:'小指甲大約1平方公分'},{mk:'10平方公分',m:'10平方公分是10個小指甲，太大了'}],solve:'不是10平方公分，要打叉'},
+ k09:{ev:[{mk:'1元硬幣',m:'放在方格上，比1格大'},{mk:'比9平方公分小',m:'比3格乘3格的正方形小'}],solve:'1元硬幣比1平方公分大，比9平方公分小，要打圈'},
+ k10:{ev:[{mk:'和乙一樣大',m:'乙有6格'}],solve:'甲5格、丙6格、丁7格，丙和乙一樣大'},
+ k11:{ev:[{mk:'作業簿封面',m:'比課本小一點，大約長20、寬20'},{mk:'400平方公分',m:'4和40都太小'}],solve:'大約400平方公分'},
+ k12:{ev:[{mk:'邊長1公分的正方形紙',m:'一張是1平方公分'},{mk:'拼貼畫',m:'一共用了14張'}],solve:'14張，面積是14平方公分'},
+ k13:{ev:[{mk:'甲、乙、丙',m:'甲7格，乙9格，丙5格'}],solve:'乙＞甲＞丙'},
+ k14:{ev:[{mk:'周長一樣長',m:'長5寬1和長4寬2，周長都是12'},{mk:'一定',m:'面積是5和8，不一樣'}],solve:'面積不一定一樣大，要打叉'},
+ k15:{ev:[{mk:'面積都是6平方公分',m:'6格排一排、3格排兩排'},{mk:'一定',m:'周長是14和10，不一樣'}],solve:'周長不一定一樣，要打叉'},
+ k16:{ev:[{mk:'長3公分、寬2公分',m:'長方形是3×2＝6平方公分'},{mk:'對角線剪開',m:'剪成兩個一樣的三角形'}],solve:'6÷2＝3，一個三角形是3平方公分'},
+ k17:{ev:[{mk:'1平方公分',m:'每格都是1平方公分'},{mk:'透明方格板',m:'用來量面積的板子'}],solve:'叫做平方公分板'},
+ k18:{ev:[{mk:'2平方公分',m:'一格是2平方公分'},{mk:'半格',m:'3個整格，2個半格'}],solve:'2個半格是1格，3＋1＝4格，4×2＝8，面積是8平方公分'},
+ k19:{ev:[{mk:'正方形',m:'每一邊一樣長'},{mk:'16平方公分',m:'一共16格'}],solve:'4×4＝16，一邊要排4格'},
+ k20:{ev:[{mk:'8cm²',m:'就是8平方公分，8格'}],solve:'甲9格、乙8格、丙7格，乙是8cm²'}};
+
+/* ---------- 20 題 ---------- */
+PR.k01=P_EST('所以，公車卡大約可以排50個小方格，是50平方公分。');
+KQ('k01','1 估一估','一張公車卡的面積大約是多少平方公分？( 5平方公分 ， 15平方公分 ， 50平方公分 )',['5：太小','15：太小','答案：50平方公分'],G6f([-.5,-.5,10.5,6.5],[{id:'C',p:SQ6(0,0,9,5.5),c:2,op:.8}]),XS([
+ ['公車卡大約長9公分、寬5公分多，裡面可以排很多個1平方公分。','',null,1400,0],
+ ['5平方公分只有5個小指甲，15也太小。','',null,1300,1],
+ ['所以大約是50平方公分。',null,null,1300,2]]),1);
+PR.k02=P_UNIT('所以，平方公分的英文寫法，是cm的右上角加一個小小的2。');
+KQ('k02','2 平方公分的寫法','1「平方公分」也可以用英文記成1（　　）。',['公分：cm','平方公分：cm²'],G6f([-.5,-.5,4.5,2.5],[{id:'A',p:SQ6(0,0,1,1),c:2}]),XS([
+ ['公分的英文是cm。','公分＝cm',null,1200,0],
+ ['平方公分，要在cm的右上角，寫一個小小的2，記成cm²。','平方公分＝cm²',null,1500,1]]),1);
+PR.k03=P_COUNT('所以，灰色圖形有幾格，就是幾平方公分。');
+KQ('k03','3 數一數格子','圖中每一個小正方格的邊長都是1公分，灰色圖形的面積是多少平方公分？',['一格＝1平方公分','數一數：8格','答案：8平方公分'],G6f([-.5,-.5,5.5,3.5],[{id:'S',p:[[0,0],[2,0],[2,1],[3,1],[3,3],[0,3]],col:GRAY6,op:.6}]),XS([
+ ['每一格的邊長是1公分，一格就是1平方公分。','一格＝1平方公分',null,1300,0],
+ ['一格一格數。','',r=>{arFill(r,0,0,2,1,{per:400});later(()=>arFill(r,0,1,3,2,{per:400,start:2}),900)},4600,1],
+ ['一共8格，面積是8平方公分。','8平方公分',null,1300,2]]),1);
+PR.k04=P_HALF('所以，先數整格，再把半格兩個兩個配成一格。');
+KQ('k04','4 有半格的圖形','下面的圖形是用1平方公分方格拼成的，有整格也有半格，它的面積是多少平方公分？',['整格：4格','半格：2個＝1格','4＋1＝5'],G6f([-.5,-.5,5.5,2.5],[{id:'S',p:[[1,0],[3,0],[3,2],[1,2],[0,1]],col:GRAY6,op:.6}]),XS([
+ ['先數整格：一共4格。','整格4格',r=>arFill(r,1,0,2,2,{per:400}),1200,0],
+ ['左邊上面、下面，各有一個半格。兩個半格，合起來是1格。','半格2個＝1格',null,1600,1],
+ ['4加1，等於5，面積是5平方公分。','4＋1＝5（平方公分）',null,1400,2]]),1);
+PR.k05=P_CELL2('所以，數出有幾格，再乘以2。');
+KQ('k05','5 一格是2平方公分','下面每個方格的面積都是2平方公分，灰色圖形的面積是多少平方公分？',['數一數：5格','一格2平方公分','5×2＝10'],G6f([-.5,-.5,4.5,2.5],[{id:'S',p:[[0,0],[3,0],[3,1],[2,1],[2,2],[0,2]],col:GRAY6,op:.6}]),XS([
+ ['先數一數：灰色圖形有5格。','5格',r=>{arFill(r,0,0,3,1,{per:400});later(()=>arFill(r,0,1,2,1,{per:400,start:3}),1300)},2500,0],
+ ['每一格是2平方公分，不是1平方公分。','一格＝2平方公分',null,1300,1],
+ ['5格就是5個2，5乘以2，等於10平方公分。','5×2＝10（平方公分）',null,1500,2]]),1);
+PR.k06=P_COUNT('所以，格子一樣大，格數多的面積比較大。');
+KQ('k06','6 A圖和B圖','下面每個方格的面積都是4平方公分。A圖和B圖哪一個面積比較大？',['A圖：9格','B圖：6格','答案：A圖'],G6f([-.5,-.5,8.5,3.5],[{id:'A',p:SQ6(0,0,3,3),c:2,lab:'A'},{id:'B',p:SQ6(5,0,3,2),c:1,lab:'B'}]),XS([
+ ['A圖：3排，每排3格，一共9格。','A：9格',r=>arFill(r,0,0,3,3,{per:280}),2900,0],
+ ['B圖：2排，每排3格，一共6格。','B：6格',r=>arFill(r,5,0,3,2,{per:280}),2100,1],
+ ['格子一樣大，9格比6格多，A圖的面積比較大。','9＞6',null,1500,2]]),1);
+PR.k07=P_SQ('所以，9平方公分的正方形是3排3格，再看還少幾格。');
+KQ('k07','7 還需要幾格','每一個方格是1平方公分，已經排了6格，還需要多少個1平方公分，才能排成一個9平方公分大的正方形？',['正方形：3×3＝9格','已經排了6格','9－6＝3'],G6f([-.5,-.5,3.5,3.5],[{id:'Q',p:SQ6(0,0,3,3),col:['#fff','#adb5bd'],dash:true},{id:'S',p:SQ6(0,0,3,2),c:2}]),XS([
+ ['9平方公分的正方形，是3排，每排3格。','3×3＝9',null,1300,0],
+ ['已經排了6格。','6格',null,1100,1],
+ ['還少最下面一排：9減6，等於3。還需要3個。','9－6＝3',r=>arFill(r,0,2,3,1,{per:500,col:'#ffd8a8'}),2000,2]]),1);
+PR.k08=P_UNIT('所以，小指甲大約只有1平方公分。');
+KQ('k08','8 小指甲多大','（　）你的小指頭指甲的面積，大約有10平方公分。（對的打○，錯的打✗）',['1平方公分：小指甲','10平方公分：10個','答案：✗'],G6f([-.5,-.5,10.5,2.5],[{id:'A',p:SQ6(0,0,1,1),c:2,lab:'1'},{id:'B',p:SQ6(3,0,5,2),c:1,lab:'10'}]),XS([
+ ['小指頭的指甲，大約只有1平方公分。','小指甲≈1平方公分',null,1300,0],
+ ['10平方公分，是10個小指甲那麼大，太大了。','',null,1300,1],
+ ['所以要打叉。',null,null,1100,2]]),1);
+PR.k09=P_EST('所以，把硬幣放在方格上比一比。');
+KQ('k09','9 1元硬幣','（　）1元硬幣的面積比1平方公分大，比9平方公分小。（對的打○，錯的打✗）',['比1格大','比3×3的9格小','答案：○'],G6f([-.5,-.5,3.5,3.5],[{id:'Q',p:SQ6(0,0,3,3),col:['#fff','#adb5bd'],dash:true},{id:'C',p:Array.from({length:24},(_,i)=>[1.5+1.05*Math.cos(i/24*2*Math.PI),1.5+1.05*Math.sin(i/24*2*Math.PI)]),col:['#ffe066','#e67700'],lab:'1元'}]),XS([
+ ['1元硬幣放在方格上，比1格大。','比1平方公分大',null,1300,0],
+ ['可是它比3排3格的9平方公分小。','比9平方公分小',null,1300,1],
+ ['所以這句話是對的，要打圈。',null,null,1200,2]]),1);
+PR.k10=P_SAME('所以，形狀不一樣，格數一樣，面積就一樣大。');
+KQ('k10','10 和乙一樣大','每一個方格是1平方公分，哪一個圖形的面積和乙一樣大？①甲　②丙　③丁　④都不一樣',['乙：6格','甲5格、丙6格、丁7格','答案：丙'],G6f([-.5,-.5,13.5,4.5],[{id:'A',p:[[0,0],[3,0],[3,1],[2,1],[2,2],[0,2]],c:0,lab:'甲'},{id:'B',p:SQ6(4,0,2,3),c:1,lab:'乙'},{id:'C',p:SQ6(7,0,3,2),c:2,lab:'丙'},{id:'D',p:[[11,0],[13,0],[13,4],[12,4],[12,3],[11,3]],c:3,lab:'丁'}]),XS([
+ ['先數乙：2排，每排3格，6格。','乙：6格',null,1300,0],
+ ['甲5格，丙6格，丁7格。','甲5、丙6、丁7',null,1300,1],
+ ['丙和乙一樣，都是6格。答案是丙。',null,null,1300,2]]),1);
+PR.k11=P_EST('所以，作業簿的封面很大，大約可以排400個小方格。');
+KQ('k11','11 作業簿封面','一本作業簿封面的面積大約是( 4平方公分 ， 40平方公分 ， 400平方公分 )。',['4：太小','40：太小','答案：400平方公分'],G6f([-.5,-.5,10.5,7.5],[{id:'C',p:SQ6(0,0,7,7),c:1,op:.8,lab:'作業簿'}]),XS([
+ ['作業簿封面，長大約20公分，寬大約20公分。','',null,1300,0],
+ ['4平方公分只有4個小指甲；40平方公分也只有一張卡片那麼大。','',null,1500,1],
+ ['所以大約是400平方公分。',null,null,1200,2]]),1);
+PR.k12=P_COUNT('所以，用了幾張1平方公分的紙，面積就是幾平方公分。');
+KQ('k12','12 拼貼畫','美勞課時，小安用每張都是邊長1公分的正方形紙完成拼貼畫，這幅拼貼畫的面積是幾平方公分？',['一張＝1平方公分','數一數：14張','答案：14平方公分'],G6f([-.5,-.5,6.5,4.5],[{id:'S',p:[[1,0],[3,0],[3,1],[5,1],[5,3],[4,3],[4,4],[2,4],[2,3],[0,3],[0,1],[1,1]],col:GRAY6,op:.6}]),XS([
+ ['每一張紙的邊長是1公分，一張就是1平方公分。','一張＝1平方公分',null,1300,0],
+ ['一張一張數。','',r=>{arFill(r,1,0,2,1,{per:300});later(()=>arFill(r,0,1,5,2,{per:300,start:2}),700);later(()=>arFill(r,2,3,2,1,{per:300,start:12}),3900)},4800,1],
+ ['一共14張，面積是14平方公分。','14平方公分',null,1300,2]]),1);
+PR.k13=P_COUNT('所以，每個圖形先數格子，再比大小。');
+KQ('k13','13 排順序','每一個方格是1平方公分，甲、乙、丙三個圖形的面積從大到小的順序是什麼？',['甲：7格','乙：9格','丙：5格','乙＞甲＞丙'],G6f([-.5,-.5,12.5,3.5],[{id:'A',p:[[0,0],[3,0],[3,2],[1,2],[1,3],[0,3]],c:0,lab:'甲'},{id:'B',p:SQ6(4,0,3,3),c:1,lab:'乙'},{id:'C',p:[[8,0],[11,0],[11,1],[10,1],[10,2],[8,2]],c:2,lab:'丙'}]),XS([
+ ['甲有7格。','甲：7',null,1100,0],
+ ['乙有9格。','乙：9',null,1100,1],
+ ['丙有5格。','丙：5',null,1100,2],
+ ['從大到小：乙、甲、丙。','乙＞甲＞丙',null,1300,3]]),1);
+PR.k14=P_PERIM('所以，周長一樣，面積不一定一樣大。');
+KQ('k14','14 周長一樣，面積呢','（　）兩個長方形的周長一樣長，面積也一定一樣大。（對的打○，錯的打✗）',['長5寬1：周長12，面積5','長4寬2：周長12，面積8','答案：✗'],G6f([-.5,-.5,11.5,3.5],[{id:'A',p:SQ6(0,0,5,1),c:2},{id:'B',p:SQ6(7,0,4,2),c:0}]),XS([
+ ['長5寬1的長方形：周長12，面積5。','周長12，面積5',null,1300,0],
+ ['長4寬2的長方形：周長也是12，面積卻是8。','周長12，面積8',null,1300,1],
+ ['周長一樣，面積不一定一樣，要打叉。',null,null,1300,2]]),1);
+PR.k15=P_SAME('所以，面積一樣，周長不一定一樣。');
+KQ('k15','15 面積一樣，周長呢','（　）面積都是6平方公分的長方形，周長一定一樣長。（對的打○，錯的打✗）',['6格排一排：周長14','3格排兩排：周長10','答案：✗'],G6f([-.5,-.5,8.5,3.5],[{id:'A',p:SQ6(0,0,6,1),c:2},{id:'B',p:SQ6(0,2,3,2),c:0}]),XS([
+ ['6格排一排，周長是14公分。','周長14',null,1200,0],
+ ['3格排兩排，周長是10公分。','周長10',null,1200,1],
+ ['面積一樣，周長不一定一樣，要打叉。',null,null,1300,2]]),1);
+PR.k16=P_TRI('所以，三角形的面積，是長方形的一半。');
+KQ('k16','16 剪成三角形','在方格紙上，一個長3公分、寬2公分的長方形，沿著對角線剪開，一個三角形的面積是多少平方公分？',['長方形：3×2＝6','剪成一樣的兩半','6÷2＝3'],G6f([-.5,-.5,3.5,2.5],[{id:'R',p:[[0,0],[3,0],[3,2]],c:1},{id:'T',p:[[0,0],[3,2],[0,2]],c:2}]),XS([
+ ['長方形有2排，每排3格，是6平方公分。','3×2＝6',null,1300,0],
+ ['沿著對角線剪開，兩個三角形一樣大。','',r=>arMove(r,'R',.6,-.3,2200),2400,1],
+ ['一個三角形是6的一半，6除以2，等於3平方公分。','6÷2＝3（平方公分）',null,1500,2]]),1);
+PR.k17=P_UNIT('所以，每格都是1平方公分的透明板，叫做平方公分板。');
+KQ('k17','17 量面積的板子','每格面積都是1平方公分的透明方格板，叫做（　　）。',['每格1平方公分','答案：平方公分板'],G6f([-.5,-.5,5.5,3.5],[{id:'B',p:SQ6(0,0,5,3),col:['#e7f5ff88','#1c7ed6'],op:.7}]),XS([
+ ['這種透明的板子，每一格都是1平方公分，可以放在東西上面量面積。','',null,1500,0],
+ ['它叫做平方公分板。','平方公分板',null,1200,1]]),1);
+PR.k18=P_HALF('所以，半格先配成整格，再乘以一格的面積。');
+KQ('k18','18 半格又是2平方公分','下面每個方格的面積都是2平方公分。這個圖形有3個整格和2個半格，這個圖形的面積是多少平方公分？',['半格2個＝1格','3＋1＝4格','4×2＝8'],G6f([-.5,-.5,5.5,1.5],[{id:'S',p:[[0,1],[1,0],[4,0],[5,1]],col:GRAY6,op:.6}]),XS([
+ ['中間有3個整格。','整格3格',r=>arFill(r,1,0,3,1,{per:400}),1700,0],
+ ['左右兩邊各有半格，合起來是1格。一共4格。','3＋1＝4（格）',null,1500,1],
+ ['一格是2平方公分，4乘以2，等於8平方公分。','4×2＝8（平方公分）',null,1500,2]]),1);
+PR.k19=P_SQ('所以，16平方公分的正方形，找一個數自己乘自己等於16。');
+KQ('k19','19 排成正方形','用1平方公分的方格，排成一個面積是16平方公分的正方形，一邊要排幾格？',['正方形：每一邊一樣長','4×4＝16','答案：4格'],G6f([-.5,-.5,4.5,4.5],[{id:'R',p:SQ6(0,0,4,4),col:['#fff','#495057'],op:.6}]),XS([
+ ['正方形每一邊一樣長。試試看：3乘以3是9，太少。','3×3＝9',null,1400,0],
+ ['4乘以4，等於16，剛好。','4×4＝16',r=>arFill(r,0,0,4,4,{per:200}),3700,1],
+ ['一邊要排4格。',null,null,1200,2]]),1);
+PR.k20=P_COUNT('所以，8cm²就是8平方公分，找出有8格的圖形。');
+KQ('k20','20 哪一個是8cm²','每一個方格是1平方公分，下面哪一個圖形的面積是8cm²？①甲　②乙　③丙',['甲：9格','乙：8格','丙：7格','答案：乙'],G6f([-.5,-.5,12.5,3.5],[{id:'A',p:SQ6(0,0,3,3),c:0,lab:'甲'},{id:'B',p:SQ6(4,0,4,2),c:1,lab:'乙'},{id:'C',p:[[9,0],[12,0],[12,2],[10,2],[10,3],[9,3]],c:2,lab:'丙'}]),XS([
+ ['甲：3排3格，9格。','甲：9',null,1100,0],
+ ['乙：2排4格，8格。','乙：8',null,1100,1],
+ ['丙：7格。','丙：7',null,1000,2],
+ ['8cm²就是8平方公分，答案是乙。',null,null,1300,3]]),1);
+LES_SET.kw=Object.keys(KWD);LES_NAME.kw='看懂題目';
+function clsKw36(st){const ids=LES_SET.kw,steps=lessonSteps('kw'),names=ids.map(id=>STEPNAME[id]||'');st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps,chaps:ids.map((id,i)=>({at:i,name:STEPNAME[id]})),names})}
+renderClass=function(){clsUnpause();$$('#clsTabs .btn').forEach((b,i)=>b.classList.toggle('sel',i===CLS.scene));try{lessonStop()}catch(e){}TTS.stop();
+  const st=$('#clsStage');st.classList.remove('free');
+  if(CLS.scene===0)clsLesson(st);else if(CLS.scene===1)clsPaint(st);else if(CLS.scene===2)clsCutDemo(st);else if(CLS.scene===3)clsKw36(st);else clsTkw(st)};
+{const _sp=spoken;spoken=function(s){s=String(s).replace(/一格一格數/g,'一格一格鼠').replace(/格數/g,'格樹').replace(/(^|[^\d.])2平方/g,'$1兩平方').replace(/叫做（　+）/g,'叫做什麼').replace(/記成1（　+）/g,'記成什麼').replace(/一格一格數/g,'一格一格鼠').replace(/一張一張數/g,'一張一張鼠').replace(/cm²/g,'平方公分').replace(/([①②③④])/g,(m,c)=>'選項'+'一二三四'['①②③④'.indexOf(c)]+'，').replace(/\(\s*([^()，,]+?)\s*[，,]\s*([^()，,]+?)\s*[，,]\s*([^()]+?)\s*\)/g,'$1，$2，還是$3').replace(/\(\s*([^()，,]+?)\s*[，,]\s*([^()]+?)\s*\)/g,'$1，還是$2');return _sp(s)}}
+/* ---------- 關鍵字 ---------- */
+TKW.length=0;TKW.push(
+ {k:'平方公分',g:'1格的面積',c:'o',m:'邊長1公分的正方形，面積是「1平方公分」，大約小指甲那麼大。',e:'有8格，就是8平方公分。',p:'1cm×1cm'},
+ {k:'cm²',g:'平方公分',c:'o',m:'「cm²」是平方公分的寫法，cm右上角寫小小的2。',e:'8平方公分記成8cm²。',p:'8cm²'},
+ {k:'邊長1公分',g:'一格1平方公分',c:'t',m:'「每一格的邊長是1公分」，一格就是1平方公分，數格子就好。',e:'灰色有8格，就是8平方公分。',p:'▦'},
+ {k:'每格2平方公分',g:'格數×2',c:'t',m:'一格不是1平方公分時，要用「格數×一格的面積」。',e:'5格×2＝10平方公分。',p:'×2'},
+ {k:'半格',g:'兩個配一格',c:'t',m:'看到「半格」，兩個半格合起來是一整格。',e:'4格＋2個半格＝5格。',p:'◢◣'},
+ {k:'大約',g:'估一估',c:'s',m:'問「大約多少平方公分」，想一想裡面可以排幾個小指甲。',e:'公車卡大約50平方公分。',p:'≈'},
+ {k:'還需要',g:'要的減有的',c:'p',m:'問「還需要幾格」，先算一共要幾格，再減掉已經有的。',e:'9－6＝3格。',p:'9－6'},
+ {k:'一樣大',g:'格數一樣',c:'a',m:'格子一樣大的時候，格數一樣，面積就「一樣大」，形狀可以不一樣。',e:'2排3格和1排6格，都是6格。',p:'＝'},
+ {k:'周長一樣',g:'面積不一定一樣',c:'s',m:'「周長一樣」，面積不一定一樣；「面積一樣」，周長也不一定一樣。',e:'周長都是12，面積5和8。',p:'≠'},
+ {k:'對角線剪開',g:'剪成一半',c:'p',m:'長方形沿「對角線剪開」，兩個三角形一樣大，各是一半。',e:'6平方公分的一半是3平方公分。',p:'÷2'},
+ {k:'正方形',g:'每邊一樣長',c:'a',m:'排成「正方形」，每一邊一樣長，找一個數自己乘自己。',e:'16平方公分：一邊4格。',p:'4×4'});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.kqf>svg.ar9{width:100%;height:100%;max-height:100%}
+@media (max-aspect-ratio:1/1){.kqw .kq39 div{display:none}.kqw .kq39 div.cur{display:block;opacity:1}.kqw .kq39{font-size:calc(var(--u)*.95)}.kqw{gap:calc(var(--u)*.15)}}
+</style>`);
+
+/* ===== 2026-12 面積 3-6 END ===== */
 init();
 
 /* ================= 點數、角色、獎勵商店（三個數學遊戲共用同一份點數） ================= */
@@ -3266,7 +3581,7 @@ if(GEN==='A'){
       const it=items[st.i],t=typeof it==='string'?it:it.t,on=typeof it==='string'?null:it.on,g=(typeof it!=='string'&&it&&it.gap!=null)?it.gap:gap;
       if(st.called<st.i){st.called=st.i;on&&on()}
       const txt=spoken(t||''),ep=st.ep;
-      const done=()=>{if(gen!==TTS.gen||ep!==st.ep)return;if(SP2.paused){st.waiting=true;return}st.i++;later(()=>{if(gen===TTS.gen&&ep===st.ep)next()},g)};
+      const done=()=>{if(gen!==TTS.gen||ep!==st.ep)return;if(SP2.paused){st.waiting=true;return}st.i++;later(()=>{if(gen===TTS.gen&&ep===st.ep)next()},Math.max(g,(window.ANIM_END||0)-performance.now()+250))};
       if(!S.voice||!TTS.ok||!txt.trim()){later(done,txt.trim()?(S.voice?TTS.est(txt)*0.5:Math.max(350,TTS.est(txt)*0.4)):150);return}
       TTS.one(txt,gen,done);
     };
