@@ -917,6 +917,13 @@ svg.bk,svg.cvt,svg.vcs,svg.lmb{width:100%;height:100%;max-height:100%}
 .ocard small{font-size:calc(var(--u)*.85);color:#c2255c;font-weight:800}
 svg.bk.tapr .tk{cursor:pointer}svg.bk.tapr .tk:hover{fill:#ffe06633}
 
+.kqw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.3);width:100%;height:100%;min-height:0}
+.kq39{display:flex;flex-direction:column;gap:.15em;font-size:calc(var(--u)*.74);font-weight:900;flex:none;max-width:96%}
+.kq39 div{background:#fff4e6;border:2px solid #f08c00;border-radius:.6em;padding:.05em .6em;opacity:.18;transition:opacity .4s}
+.kq39 div.on{opacity:1}.kq39 div:last-child{background:#ebfbee;border-color:#2b8a3e;color:#2b8a3e}
+.kqf{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}.kqf svg{max-width:100%;max-height:100%}
+.k1f>svg{min-width:0;height:100%}.k1f>svg:first-child{flex:2 1 0}.lprob .kev{background:#d3f9d8;border-bottom:4px solid #2b8a3e;border-radius:.2em;display:inline-block}.lprob .fr.kev{outline:3px solid #2b8a3e;border-radius:.2em;background:#d3f9d8}.evb{display:flex;flex-direction:column;gap:.22em;width:100%;max-width:36em;max-height:100%;font-weight:900;font-size:calc(var(--u)*.72);margin:auto}.kqw:has(.evb) .kq39{display:none}.kqf:has(.evb){overflow-y:auto;align-items:flex-start}@media (max-width:700px){.evb{font-size:calc(var(--u)*1.0)}}.evh{color:#5f3dc4;font-size:1.15em;text-align:center}.evr{background:#fff;border:2px dashed #ced4da;border-radius:.5em;padding:.18em .6em;line-height:1.25;color:#adb5bd;transition:all .4s}.evr.on{border-style:solid;border-color:#f08c00;color:#1d2b3a;background:#fff9db}.evt.on{border-color:#e03131;background:#ffe3e3}.evs.on{border-color:#2b8a3e;background:#ebfbee}.lprob .kqs{background:#fff3bf;border-bottom:4px solid #f08c00;border-radius:.2em;transition:background .4s}.lprob .kwq{outline:3px solid #e03131;outline-offset:1px;border-radius:.25em;background:#ffe3e3;color:#c92a2a}.lprob .ku1{color:#1c7ed6;text-decoration:underline 3px}.lprob .ku2{color:#e8590c;text-decoration:underline 3px}.k1f>svg.bars,.k1f>svg.cake{flex:3 1 0}.k1f>svg.fr1{flex:1 1 0}
+@media (min-width:700px) and (min-aspect-ratio:4/3){.kqw{flex-direction:row;gap:calc(var(--u)*.6)}.kq39{max-width:40%;font-size:calc(var(--u)*.8)}.kqf{height:100%;width:auto;flex:1 1 0;min-width:0}.kqf svg{width:100%;height:100%}}
 </style>
 </head>
 <body>
@@ -947,7 +954,7 @@ svg.bk.tapr .tk{cursor:pointer}svg.bk.tapr .tk:hover{fill:#ffe06633}
  </section>
  <section class="scr" id="class">
   <div class="bar"><button class="btn" id="clsHome">回首頁</button><span class="sp"></span><button class="btn vbtn"></button></div>
-  <div class="seg" id="clsTabs" style="margin-top:calc(var(--u)*.5)"><button class="btn sel">完整課程</button><button class="btn">量杯倒倒看</button><button class="btn">公升毫升換一換</button><button class="btn">關鍵字</button></div>
+  <div class="seg" id="clsTabs" style="margin-top:calc(var(--u)*.5)"><button class="btn sel">完整課程</button><button class="btn">量杯倒倒看</button><button class="btn">公升毫升換一換</button><button class="btn">看懂題目</button><button class="btn">關鍵字</button></div>
   <div class="stage" id="clsStage" style="margin-top:calc(var(--u)*.4)"></div>
  </section>
  <section class="scr" id="result">
@@ -1061,7 +1068,7 @@ function speakSeq(items,onAll,gap){
     const it=items[st.i],t=typeof it==='string'?it:it.t,on=typeof it==='string'?null:it.on,g=(typeof it!=='string'&&it&&it.gap!=null)?it.gap:gap;
     if(st.called<st.i){st.called=st.i;try{on&&on()}catch(e){console.error(e)}}
     const txt=spoken(t||''),ep=st.ep;
-    const done=()=>{if(gen!==TTS.gen||ep!==st.ep)return;if(SP.paused){st.waiting=true;return}st.i++;later(()=>{if(gen===TTS.gen&&ep===st.ep)next()},g*gapMul())};
+    const done=()=>{if(gen!==TTS.gen||ep!==st.ep)return;if(SP.paused){st.waiting=true;return}st.i++;later(()=>{if(gen===TTS.gen&&ep===st.ep)next()},Math.max(g*gapMul(),(window.ANIM_END||0)-performance.now()+250))};
     if(!S.voice||!TTS.ok||!txt.trim()){later(done,txt.trim()?(S.voice?TTS.est(txt)*0.5:Math.max(500,TTS.est(txt)*0.45)):150);return}
     TTS.one(txt,gen,done);
   };
@@ -1996,6 +2003,367 @@ function init(){
   window.__M38={S,go,startFloor,startBoss,startDaily,startGroup,GCFG,QM,LV,buildQs,buildBoss,CLK,RUN:()=>RUN,openClass,openSettings,tryMake,LESSON,CLS,renderClass};
   go('cover');
 }
+/* ===== 2026-12 看懂題目 3-8 START ===== */
+/* ===== 3-8 看懂題目：小偵探（題目為自編，字數、問法和考卷相同） ===== */
+const tap8=()=>{try{SFX.tap()}catch(e){}};
+const LSTEP={},STEPNAME={},LES_SET={},LES_NAME={};
+function lsRun(S,lines,cb){S.sp(lines.map(l=>typeof l==='string'?{t:l}:l),cb)}
+function lessonSteps(kind){return (LES_SET[kind]||[]).map(k=>({name:STEPNAME[k]||'',f:S=>LSTEP[k].f(S)}))}
+window.ANIM_END=0;
+function animHold(ms){if(window.__fast)return;window.ANIM_END=Math.max(window.ANIM_END||0,performance.now()+ms)}
+const POP=e=>{if(e&&e.animate)e.animate([{transform:'scale(1.4)',transformOrigin:'center',transformBox:'fill-box'},{transform:'scale(1)',transformOrigin:'center',transformBox:'fill-box'}],{duration:700})};
+
+/* ===== 2026-12 看懂題目（6-9）：小偵探，題目都來自課本、習作、考卷 ===== */
+function lfx(){tap8()}
+{const _sp9=spoken;spoken=function(s){s=String(s).replace(/是（　　）形/g,'是什麼形').replace(/（　　）倍/g,'幾倍').replace(/（　　）/g,'多少').replace(/（　）/g,'').replace(/（對的打○，錯的打✗）/g,'。對的打圈，錯的打叉。').replace(/\((\d)\)/g,'，第$1小題，').replace(/第([①②③④])個/g,(m,c)=>'第'+'一二三四'['①②③④'.indexOf(c)]+'個').replace(/選([①②③④])/g,(m,c)=>'選'+'一二三四'['①②③④'.indexOf(c)]).replace(/①/g,'，選項一，').replace(/②/g,'，選項二，').replace(/③/g,'，選項三，').replace(/④/g,'，選項四，').replace(/○/g,'圈').replace(/✗/g,'叉').replace(/(\d+(?:\.\d+)?)％/g,'百分之$1').replace(/(\d)cm/g,'$1公分').replace(/≈/g,'大約').replace(/(^|[^\d.])2張/g,'$1兩張');return _sp9(s).replace(/邊長度/g,'邊長').replace(/周長度/g,'周長')}}
+const kqHTML=rows=>`<div class="kq39">${rows.map((t,i)=>`<div data-i="${i}">${tokH(t)}</div>`).join('')}</div>`;
+const kqOn=(r,i)=>{const e=r&&r.querySelector(`.kq39 div[data-i="${i}"]`);if(e){[...e.parentNode.children].forEach(x=>x.classList.toggle('cur',x===e));e.classList.add('on');lfx()}};
+const kqStage=(rows,fig)=>`<div class="kqw">${kqHTML(rows)}<div class="kqf">${fig}</div></div>`;
+const kqSwap=(r,fig)=>{const f=r&&r.querySelector('.kqf');if(f)f.innerHTML=fig};
+function kwMark(root,word,cls){if(!root||!word)return null;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n,first=null;const hits=[];
+  while((n=w.nextNode())){if(n.parentNode&&n.parentNode.closest&&(n.parentNode.closest('.fr')||n.parentNode.closest('.lpt')))continue;if(n.nodeValue.indexOf(word)>=0)hits.push(n)}
+  hits.forEach(t=>{let s=t.nodeValue,i,frag=document.createDocumentFragment(),last=0;while((i=s.indexOf(word,last))>=0){frag.appendChild(document.createTextNode(s.slice(last,i)));const sp=document.createElement('span');sp.className=cls;sp.textContent=word;frag.appendChild(sp);if(!first)first=sp;last=i+word.length;if(cls==='kqs')break}frag.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(frag,t)});return first}
+const kwP=r=>(r&&r.querySelector&&r.querySelector('.lprob'))||document.querySelector('.les-stage .lprob');
+function frMark(root,ab){if(!root)return;const[a,b]=ab.split('/');const e=[...root.querySelectorAll('.fr')].find(f=>{const i=f.querySelectorAll('i');return i.length===2&&i[0].textContent===a&&i[1].textContent===b});if(e){e.classList.add('kev');if(e.animate)e.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:800})}}
+const evBoard=d=>`<div class="evb"><div class="evh">🕵️ 小偵探證據板</div><div class="evr evt">任務：？</div>${d.ev.map((e,j)=>`<div class="evr eve" data-j="${j}">證據${j+1}：？</div>`).join('')}<div class="evr evs">破案：？</div></div>`;
+function evSet(r,sel,html){const e=r.querySelector('.evb '+sel);if(!e)return;e.innerHTML=html;e.classList.add('on');try{e.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}if(e.animate)e.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:600});lfx()}
+const DTL=(d,ask,swap)=>{const kws=d.kw.map(x=>`「${x}」`).join('、'),n=d.ev.length,L=[
+  {t:`小偵探，我們來破案！先看最後一句問句：「${d.say||d.q+'？'}」`,gap:900,on:r=>{kwMark(kwP(r),d.q,'kqs');lfx()}},
+  {t:`任務的關鍵詞是${kws}。${d.m}`,gap:1400,on:r=>{const p=kwP(r),s=p&&(p.querySelector('.kqs')||p);d.kw.forEach((w,i)=>later(()=>{kwMark(s,w,'kwq');lfx()},i*700));evSet(r,'.evt','任務：'+d.kw.join('、')+' → '+tokH(d.m))}},
+  {t:`這個任務要找${n}個證據。小偵探，拿出放大鏡，我們一個一個找。`,gap:900}];
+  d.ev.forEach((e,j)=>{if(ask)L.push({t:`證據${j+1}在哪裡呢？`,gap:2200});
+    const said=e.u?`兩種單位「${d.u[0]}」和「${d.u[1]}」`:(e.s||e.mk);
+    L.push({t:`證據${j+1}：${e.u?'':'「'}${said}${e.u?'':'」'}。找到了！${e.m}。`,gap:1300,on:r=>{const p=kwP(r);if(e.u){kwMark(p,d.u[0],'ku1');later(()=>kwMark(p,d.u[1],'ku2'),700)}else if(e.fr)frMark(p,e.fr);else{const x=kwMark(p,e.mk,'kev');if(x&&x.animate)x.animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:800})}
+      evSet(r,`.eve[data-j="${j}"]`,`證據${j+1}：${tokH(e.u?d.u[0]+' 和 '+d.u[1]:(e.s||e.mk))} → ${tokH(e.m)}`)}})});
+  L.push({t:`證據都找齊了，破案！${d.solve}。`,gap:1400,on:r=>evSet(r,'.evs','破案：'+tokH(d.solve))});
+  if(d.ch)L.push({t:d.ch+'。',gap:1500,on:r=>{const e=r.querySelector('.evb .evs');if(e){e.insertAdjacentHTML('beforeend','<br>'+tokH(d.ch));try{e.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}}lfx()}});
+  L.push({t:d.pr?'為什麼可以這樣想呢？我們先用圖，把道理看清楚。':'接著，我們用圖再看一次。',gap:900,on:r=>{if(swap)later(()=>swap(r),1500)}});return L};
+const PR={};
+const kqFirst=(o,pre)=>Object.assign({},o,{on:(r,eq)=>{pre(r);o.on&&o.on(r,eq)}});
+const KQ=(id,name,prob,rows,fig,lines,ask)=>{STEPNAME[id]=name;
+  LSTEP[id]={f:S=>{const pr=PR[id],d=Object.assign({pr:!!pr},KWD[id],DTE[id]);
+    const kl=DTL(d,ask,r=>{if(r.querySelector('.kqf .evb'))kqSwap(r,pr?pr.fig():fig())});
+    let pl=[];if(pr){pl=pr.L.slice();pl[0]=kqFirst(pl[0],r=>{if(r.querySelector('.kqf .evb'))kqSwap(r,pr.fig())});pl.push({t:'道理懂了，接著我們用圖，一步一步算。',gap:900})}
+    const ml=lines.slice();if(ml[0])ml[0]=kqFirst(ml[0],r=>{if(pr||r.querySelector('.kqf .evb'))kqSwap(r,fig())});
+    S.prob(prob);S.stage(kqStage(rows,evBoard(d)));lsRun(S,[{t:prob,gap:900},...kl,...pl,...ml],()=>S.ready())}}};
+/* 一句說明：[唸的話, 畫面算式, 圖的變動, 等多久, 亮第幾行] */
+const X=(t,e,f,g,ri)=>({t,gap:g==null?1100:g,on:(r,eq)=>{f&&f(r);e&&eq(tokH(e));if(ri!=null)kqOn(r,ri)}});
+const XS=a=>a.map(x=>X(...x));
+
+/* 換圖（圖在 .swap 裡）；量杯慢慢倒滿要等 */
+const sw38=(r,h,ms)=>{swapTo(r,h);animHold(ms==null?2600:ms)};
+const bk=(cap,lv,lab,o)=>`<div class="cup">${beakerSVG(Object.assign({cap,major:cap>=1000?100:50,minor:cap>=1000?100:10,level:lv,from:0,W:90,H:150,hand:false,lab:true},o||{}))}<b>${lab}</b></div>`;
+const cups2=(...a)=>`<div class="cups">${a.join('')}</div>`;
+const cards38=(rows)=>`<div class="cd38">${rows.map((x,i)=>`<div data-i="${i}">${tokH(x)}</div>`).join('')}</div>`;
+const cdOn38=(r,i)=>{const e=r&&r.querySelector(`.cd38 div[data-i="${i}"]`);if(e){e.classList.add('on');tap8()}animHold(700)};
+/* 長條比較圖：rows=[{lab,v,col,t}] */
+function bcFig(rows,o){o=o||{};const W=380,L=230,x0=118,mx=o.max||Math.max(...rows.map(r=>r.v)),sc=L/mx,H=rows.length*58+(o.title?44:20)+30;let s=o.title?T(W/2,18,o.title,{fs:15}):'';
+  rows.forEach((r,i)=>{const y=(o.title?40:16)+i*58;s+=T(x0-8,y+18,r.lab,{fs:17,anc:'end'})+`<rect class="bcb" data-i="${i}" data-w="${f1(r.v*sc)}" x="${x0}" y="${y}" width="0" height="36" rx="5" fill="${r.col||'#74c0fc'}" stroke="#1d2b3a" stroke-width="1.5"/>`+`<g class="bct" data-i="${i}" opacity="0">${T(x0+r.v*sc/2,y+18,r.t||String(r.v),{fs:16,sw:3})}</g>`});
+  return `<svg class="bc38" viewBox="0 0 ${W} ${H}" data-x0="${x0}" data-sc="${sc}" data-t="${o.title?40:16}">${s}<g class="bcx"></g></svg>`}
+function bcShow(r,i,ms){const sv=r&&r.querySelector('svg.bc38');if(!sv)return;const b=sv.querySelector(`.bcb[data-i="${i}"]`),t=sv.querySelector(`.bct[data-i="${i}"]`),w=+b.dataset.w,n=Math.round((ms||1200)/33);animHold((ms||1200)+300);
+  for(let k=1;k<=n;k++)later(()=>{b.setAttribute('width',f1(w*k/n));if(k===n){t.setAttribute('opacity',1);tap8()}},k*33)}
+function bcMark(r,i,a,b,lab,col){const sv=r&&r.querySelector('svg.bc38');if(!sv)return;const x0=+sv.dataset.x0,sc=+sv.dataset.sc,y=+sv.dataset.t+i*58;
+  sv.querySelector('.bcx').insertAdjacentHTML('beforeend',`<g><rect x="${f1(x0+a*sc)}" y="${y-3}" width="${f1((b-a)*sc)}" height="42" rx="5" fill="none" stroke="${col||'#e03131'}" stroke-width="3" stroke-dasharray="6 4"/>${T(Math.min(x0+(a+b)/2*sc,310),y+52,lab,{fs:15,col:col||'#e03131'})}</g>`);POP(sv.querySelector('.bcx').lastElementChild);tap8();animHold(800)}
+/* 用 3-8 原本的直式和公升毫升板，一步一步算 */
+const VS=(a,b,op,u)=>vSteps(a,b,op,u||'毫升');
+const LMS=(a,b,op)=>lmSteps(a,b,op);
+
+/* ---------- 先看懂道理（小數字） ---------- */
+const PUNIT=end=>({fig:()=>SW(cups2(bk(250,15,'一湯匙 15毫升'),bk(1000,1000,'一大瓶 1公升'))),L:XS([
+ ['先想一想有多大：一湯匙的水，大約15毫升，只在量杯底部一點點。','一湯匙：大約15毫升',null,1600],
+ ['一大瓶水，大約1公升，就是1000毫升，可以裝滿一個大量杯。','一大瓶：1公升＝1000毫升',null,1600],
+ ['所以，小小的、一點點的，用毫升；大大的、很多的，用公升。','小的用毫升，大的用公升',null,1300],
+ [end||'看東西有多大，選合理的單位。',null,null,1400]])});
+const PCONV=end=>({fig:()=>SW(cupsRow(1000,{anim:true})),L:XS([
+ ['先用小一點的數字想一想：1000毫升的水，剛好裝滿一個1公升的量杯。','1000毫升＝1公升',r=>animHold(2600),1300],
+ ['再多300毫升，就要用第2個量杯，裝到300毫升的地方。','1公升300毫升',r=>sw38(r,cupsRow(1300,{anim:true})),1400],
+ ['1公升是1000毫升，再加上300毫升，一共是1300毫升。','1公升300毫升＝1000毫升＋300毫升＝1300毫升',r=>sw38(r,convTable(1300,{anim:true,both:true}),2400),1500],
+ [end||'公升換成毫升：1公升就是1000毫升。',null,null,1400]])});
+const PZERO=end=>({fig:()=>SW(convTable(2005,{anim:true})),L:XS([
+ ['先看2公升5毫升。公升寫在千位，毫升要佔百位、十位、個位，三個位置。','公升｜毫升（百、十、個）',r=>animHold(1800),1500],
+ ['毫升只有5，寫在個位；百位和十位沒有數字，要補0。','5毫升 → 005',null,1400],
+ ['所以，2公升5毫升，等於2005毫升，不是25毫升。','2公升5毫升＝2005毫升',r=>sw38(r,convTable(2005,{anim:true,both:true}),2400),1500],
+ [end||'毫升一定要寫滿三位，不夠就補0。',null,null,1400]])});
+const PADD=end=>({fig:()=>SW(cupsRow(600,{anim:true})),L:XS([
+ ['先用小一點的數字想一想：600毫升，再倒入500毫升。','600毫升＋500毫升',r=>animHold(2600),1300],
+ ['600加500，等於1100毫升，比1000毫升還多。','600＋500＝1100（毫升）',null,1200],
+ ['1000毫升裝滿1公升的量杯，還剩100毫升。所以1100毫升，就是1公升100毫升。','1100毫升＝1公升100毫升',r=>sw38(r,cupsRow(1100,{anim:true})),1600],
+ [end||'毫升加起來滿1000，就換成1公升。',null,null,1400]])});
+const PSUB=end=>({fig:()=>SW(cupsRow(1200,{anim:true})),L:XS([
+ ['先用小一點的數字想一想：有1公升200毫升，要倒掉500毫升。','1公升200毫升－500毫升',r=>animHold(2600),1400],
+ ['200毫升不夠倒出500毫升。把1公升打開，換成1000毫升。','1公升 → 1000毫升',null,1300],
+ ['1000加200，一共1200毫升；1200減500，剩下700毫升。','1200－500＝700（毫升）',r=>sw38(r,cupsRow(700,{anim:true})),1600],
+ [end||'毫升不夠減，就向公升借1公升，換成1000毫升。',null,null,1400]])});
+const PDIFF=end=>({fig:()=>SW(bcFig([{lab:'大瓶',v:9,col:'#ffa94d',t:'9杯'},{lab:'小瓶',v:5,col:'#74c0fc',t:'5杯'}],{title:'先用小數字想一想'})),L:XS([
+ ['先用小一點的數字想一想：大瓶可以倒9杯，小瓶可以倒5杯。','',r=>{bcShow(r,0);later(()=>bcShow(r,1),1300)},1400],
+ ['把兩條排在一起比，多出來的那一段，就是相差的部分。','',r=>bcMark(r,0,5,9,'相差 9－5＝4杯'),1400],
+ ['所以，相差多少，用大的減小的。','相差：大－小',null,1200],
+ [end||'問「相差」或「少幾毫升」，用大的減小的。',null,null,1400]])});
+const PMORE=(end,A,B)=>{A=A||'上午';B=B||'下午';return {fig:()=>SW(bcFig([{lab:A,v:5,col:'#74c0fc',t:'5杯'},{lab:B,v:7,col:'#ffa94d',t:'？'}],{title:'先用小數字想一想'})),L:XS([
+ [`先用小一點的數字想一想：${A}用了5杯，比${B}少2杯。`,`${A}5杯，比${B}少2杯`,r=>bcShow(r,0),1400],
+ [`「${A}比${B}少」，表示${B}比較多。${B}的長條要畫得比較長。`,'',r=>bcShow(r,1),1400],
+ [`${B}比${A}多出2杯，所以${B}是5加2，等於7杯。`,'5＋2＝7（杯）',r=>bcMark(r,1,5,7,'多2杯'),1500],
+ [end||'看到「比……少」，先想清楚誰比較多，不能看到「少」就用減法。',null,null,1500]])}};
+const PPART=end=>({fig:()=>SW(bcFig([{lab:'全部',v:10,col:'#d0bfff',t:'10杯'},{lab:'一部分',v:4,col:'#74c0fc',t:'4杯'}],{title:'先用小數字想一想'})),L:XS([
+ ['先用小一點的數字想一想：全部是10杯，其中4杯是果汁，另一部分是汽水。','',r=>{bcShow(r,0);later(()=>bcShow(r,1),1300)},1500],
+ ['全部，減掉已經知道的一部分，剩下的，就是另一部分。','',r=>bcMark(r,0,4,10,'另一部分 10－4＝6杯'),1500],
+ [end||'知道全部和一部分，用減法求另一部分。',null,null,1400]])});
+const POVER=end=>({fig:()=>SW(cups2(bk(500,300,'倒進去 300毫升'),bk(500,250,'杯子容量 250毫升',{hi:250}))),L:XS([
+ ['先用小一點的數字想一想：有300毫升的果汁，要倒進一個只能裝250毫升的杯子。','300毫升 → 250毫升的杯子',null,1600],
+ ['300比250多，杯子裝滿以後，還多出50毫升，就會溢出來。','300－250＝50（毫升）溢出來',null,1500],
+ [end||'倒進去的比容量多，就會溢出來；先比大小，再算多多少。',null,null,1500]])});
+const PFILL=end=>({fig:()=>SW(bcFig([{lab:'倒出來的',v:8,col:'#74c0fc',t:'8杯'},{lab:'水壺裝的',v:6,col:'#ffa94d',t:'？'}],{title:'先用小數字想一想'})),L:XS([
+ ['先用小一點的數字想一想：一共倒出8杯水，水壺裝滿以後，還剩下2杯。','',r=>bcShow(r,0),1500],
+ ['倒出來的8杯，減掉剩下的2杯，就是水壺裝進去的6杯。','8－2＝6（杯）',r=>{bcShow(r,1);later(()=>bcMark(r,0,6,8,'剩下2杯'),1300)},1700],
+ [end||'水壺的容量，是倒出來的水，減掉剩下的水。',null,null,1500]])});
+
+/* ---------- 問句、證據 ---------- */
+const U38=['公升','毫升'];
+const KWD={
+ k01:{q:'一盒保久乳的容量大約是',say:'一盒保久乳的容量大約是多少？',kw:['容量','大約'],m:'想一想一盒保久乳有多大，選合理的容量'},
+ k02:{q:'喝一次止咳糖漿的量是10',say:'弟弟喝一次止咳糖漿的量是10毫升，還是10公升？',kw:['一次','10'],m:'一次只喝一點點，選合理的單位'},
+ k03:{q:'6000毫升＝(　　　)公升',say:'6000毫升等於幾公升？',kw:['公升'],m:'把毫升換成公升',u:U38},
+ k04:{q:'5公升328毫升＝(　　　)毫升',say:'5公升328毫升等於幾毫升？',kw:['毫升'],m:'把公升和毫升，全部換成毫升',u:U38},
+ k05:{q:'3公升6毫升＝(　　　)毫升',say:'3公升6毫升等於幾毫升？',kw:['毫升'],m:'全部換成毫升，小心毫升要寫三位',u:U38},
+ k06:{q:'6070毫升＝(　　　)公升(　　　)毫升',say:'6070毫升等於幾公升幾毫升？',kw:['公升','毫升'],m:'把毫升分成幾公升和幾毫升',u:U38},
+ k07:{q:'也可以說是(　　　)公升(　　　)毫升',say:'1350毫升，也可以說是幾公升幾毫升？',kw:['公升','毫升'],m:'把毫升換成幾公升幾毫升',u:U38},
+ k08:{q:'200 mL就是200公升',say:'200 mL就是200公升嗎？',kw:['mL','公升'],m:'先弄清楚mL是什麼單位，再判斷對不對'},
+ k09:{q:'可以倒滿30個1公升的量杯',say:'3公升的果汁，可以倒滿30個1公升的量杯嗎？',kw:['30個','1公升'],m:'算一算3公升可以倒滿幾個1公升的量杯'},
+ k10:{q:'6毫升＋4公升＝(　　　)毫升',say:'6毫升加4公升，等於幾毫升？',kw:['毫升'],m:'答案要寫成毫升，先把公升換成毫升',u:U38},
+ k11:{q:'各買1瓶共有多少公升多少毫升',say:'各買1瓶共有多少公升多少毫升？',kw:['共有','多少公升多少毫升'],m:'兩瓶合起來，用加法，答案寫幾公升幾毫升',u:U38},
+ k12:{q:'2個熱水瓶共可裝幾公升幾毫升的水',say:'2個熱水瓶共可裝幾公升幾毫升的水？',kw:['共可裝','幾公升幾毫升'],m:'兩個合起來，用加法',u:U38},
+ k13:{q:'4210毫升＋1公升150毫升＝(　　　)公升(　　　)毫升',say:'4210毫升加1公升150毫升，等於幾公升幾毫升？',kw:['公升','毫升'],m:'先換成一樣的單位，再相加',u:U38},
+ k14:{q:'下午煮了幾公升幾毫升的紅茶',say:'下午煮了幾公升幾毫升的紅茶？',kw:['下午','幾公升幾毫升'],m:'要算下午煮了多少，答案寫幾公升幾毫升',u:U38},
+ k15:{q:'這個月加了幾公升幾毫升的汽油',say:'這個月加了幾公升幾毫升的汽油？',kw:['這個月','幾公升幾毫升'],m:'要算這個月加了多少，先想清楚哪個月比較多',u:U38},
+ k16:{q:'大、小兩瓶豆漿相差多少毫升',say:'大、小兩瓶豆漿相差多少毫升？',kw:['相差','毫升'],m:'相差多少，用大的減小的'},
+ k17:{q:'1瓶檸檬汁比1桶冬瓜茶少幾毫升',say:'1瓶檸檬汁比1桶冬瓜茶少幾毫升？',kw:['少幾毫升'],m:'兩個相差多少，用大的減小的，答案寫毫升',u:U38},
+ k18:{q:'還剩下多少毫升',say:'喝了以後，還剩下多少毫升？',kw:['還剩下','毫升'],m:'原來的減掉喝掉的，答案寫毫升',u:U38},
+ k19:{q:'6公升－750毫升＝(　　　)毫升',say:'6公升減750毫升，等於幾毫升？',kw:['毫升'],m:'先把公升換成毫升，再相減',u:U38},
+ k20:{q:'水桶裡還剩下多少毫升的水',say:'水桶裡還剩下多少毫升的水？',kw:['還剩下','毫升'],m:'原來的減掉用掉的，答案寫毫升',u:U38},
+ k21:{q:'還剩下多少毫升',say:'用了兩週以後，還剩下多少毫升？',kw:['還剩下','毫升'],m:'原來的減掉兩週用掉的，答案寫毫升',u:U38},
+ k22:{q:'媽媽加入多少毫升的紅茶',say:'媽媽加入多少毫升的紅茶？',kw:['加入','多少毫升'],m:'全部的奶茶，減掉鮮奶，就是紅茶',u:U38},
+ k23:{q:'可以全部倒完不溢出來嗎',say:'可以全部倒完不溢出來嗎？',kw:['全部倒完','不溢出來'],m:'比一比果汁合起來有多少，和瓶子的容量哪個大',u:U38},
+ k24:{q:'夠不夠讓爸爸、媽媽、小明和妹妹四人各喝一杯500毫升的鮮奶',say:'2公升的鮮奶，夠不夠讓四人各喝一杯500毫升？',kw:['夠不夠','四人','各喝一杯'],m:'算四杯一共多少，和2公升比一比',u:U38},
+ k25:{q:'這個水壺的容量是幾公升幾毫升',say:'這個水壺的容量是幾公升幾毫升？',kw:['水壺的容量','幾公升幾毫升'],m:'倒出來的水，減掉剩下的，就是水壺裝的',u:U38}};
+const DTE={
+ k01:{ev:[{mk:'一盒保久乳',m:'一小盒，大約一個手掌大'},{mk:'20毫升',m:'20毫升大約一湯匙多，太少了'},{mk:'200毫升',m:'200毫升大約一杯，剛好合理'}],solve:'一盒保久乳的容量大約是200毫升'},
+ k02:{ev:[{mk:'喝一次',m:'只喝一次，喝的很少'},{mk:'毫升',m:'毫升是很小的單位，一湯匙大約15毫升'},{mk:'公升',m:'1公升是一大瓶，不可能一次喝10大瓶'}],solve:'喝一次止咳糖漿的量是10毫升'},
+ k03:{ev:[{mk:'6000毫升',m:'6000裡面有6個1000'},{u:1,m:'1公升＝1000毫升'}],solve:'6000毫升＝6公升'},
+ k04:{ev:[{mk:'5公升',m:'5公升＝5000毫升'},{mk:'328毫升',m:'再加上328毫升'}],solve:'5000＋328＝5328，答案是5328毫升'},
+ k05:{ev:[{mk:'3公升',m:'3公升＝3000毫升'},{mk:'6毫升',m:'6毫升寫成006，百位、十位補0'}],solve:'3公升6毫升＝3006毫升'},
+ k06:{ev:[{mk:'6070毫升',m:'千位的6是6公升，剩下070毫升'},{u:1,m:'1000毫升換1公升'}],solve:'6070毫升＝6公升70毫升'},
+ k07:{ev:[{mk:'1350毫升',m:'1350裡面有1個1000，剩下350'}],solve:'1350毫升＝1公升350毫升'},
+ k08:{ev:[{mk:'mL',m:'mL是毫升的英文寫法'},{mk:'200公升',m:'公升的英文是L，不是mL'}],solve:'200 mL是200毫升，不是200公升，要打叉'},
+ k09:{ev:[{mk:'3公升',m:'3公升就是3個1公升'},{mk:'30個1公升',m:'3個1公升，只能倒滿3個量杯'}],solve:'3公升只能倒滿3個1公升的量杯，要打叉'},
+ k10:{ev:[{mk:'6毫升',m:'6毫升寫成006'},{mk:'4公升',m:'4公升＝4000毫升'}],solve:'4000＋6＝4006，答案是4006毫升'},
+ k11:{ev:[{mk:'870毫升',m:'葡萄汁870毫升'},{mk:'465毫升',m:'蘋果汁465毫升'}],solve:'870＋465＝1335毫升＝1公升335毫升'},
+ k12:{ev:[{mk:'1公升740毫升',m:'小瓶'},{mk:'2公升580毫升',m:'大瓶'}],solve:'1公升740毫升＋2公升580毫升＝4公升320毫升'},
+ k13:{ev:[{mk:'4210毫升',m:'4210毫升＝4公升210毫升'},{mk:'1公升150毫升',m:'公升對公升，毫升對毫升'}],solve:'4公升210毫升＋1公升150毫升＝5公升360毫升'},
+ k14:{ev:[{mk:'2600毫升',m:'上午煮了2600毫升，就是2公升600毫升'},{mk:'多煮了1公升250毫升',m:'下午比較多，用加法'}],solve:'2公升600毫升＋1公升250毫升＝3公升850毫升'},
+ k15:{ev:[{mk:'20公升300毫升',m:'上個月加了20公升300毫升'},{mk:'比這個月加油的量少3公升450毫升',m:'上個月比較少，這個月比較多，要用加法'}],solve:'20公升300毫升＋3公升450毫升＝23公升750毫升'},
+ k16:{ev:[{mk:'270毫升',m:'小瓶270毫升'},{mk:'915毫升',m:'大瓶915毫升'}],solve:'915－270＝645，相差645毫升'},
+ k17:{ev:[{mk:'4公升',m:'4公升＝4000毫升'},{mk:'1700毫升',m:'檸檬汁1700毫升'}],solve:'4000－1700＝2300，少2300毫升'},
+ k18:{ev:[{mk:'4公升50毫升',m:'4公升50毫升＝4050毫升'},{mk:'喝了1370毫升',m:'喝掉的要減掉'}],solve:'4050－1370＝2680，還剩下2680毫升'},
+ k19:{ev:[{mk:'6公升',m:'6公升＝6000毫升'},{mk:'750毫升',m:'減掉750毫升'}],solve:'6000－750＝5250，答案是5250毫升'},
+ k20:{ev:[{mk:'5200毫升',m:'原來有5200毫升'},{mk:'2公升850毫升',m:'用掉2公升850毫升＝2850毫升'}],solve:'5200－2850＝2350，還剩下2350毫升'},
+ k21:{ev:[{mk:'3公升',m:'原來有3公升＝3000毫升'},{mk:'450毫升',m:'第一週用掉450毫升'},{mk:'380毫升',m:'第二週用掉380毫升'}],solve:'450＋380＝830，3000－830＝2170，還剩下2170毫升'},
+ k22:{ev:[{mk:'650毫升',m:'鮮奶650毫升，是一部分'},{mk:'2公升的奶茶',m:'全部是2公升＝2000毫升'}],solve:'2000－650＝1350，加入1350毫升的紅茶'},
+ k23:{ev:[{mk:'690毫升',m:'蘋果汁690毫升'},{mk:'870毫升',m:'葡萄汁870毫升，合起來用加法'},{mk:'1公升480毫升',m:'瓶子的容量是1480毫升'}],solve:'690＋870＝1560，1560比1480多80毫升，會溢出來，不可以'},
+ k24:{ev:[{mk:'2公升',m:'鮮奶有2公升＝2000毫升'},{mk:'四人',m:'一共4個人'},{mk:'500毫升',m:'每人一杯500毫升'}],solve:'500×4＝2000毫升，剛好2公升，夠'},
+ k25:{ev:[{mk:'740毫升',m:'一個保溫瓶740毫升'},{mk:'2個保溫瓶',m:'兩瓶一共740＋740＝1480毫升'},{mk:'還剩下230毫升',m:'沒有倒進水壺的，要減掉'}],solve:'1480－230＝1250毫升＝1公升250毫升'}};
+
+/* ---------- 25題 ---------- */
+const P=KQ;
+PR.k01=PUNIT('所以，一盒保久乳差不多一杯，用200毫升才合理。');
+P('k01','1 合理的容量','一盒保久乳的容量大約是( 20毫升 ， 200毫升 )。',
+ ['20毫升：大約一湯匙多','200毫升：大約一杯','一盒保久乳差不多一杯','答案：200毫升'],
+ ()=>SW(cups2(bk(250,20,'20毫升'),bk(250,200,'200毫升'))),XS([
+ ['先看20毫升：只在量杯底部一點點，大約一湯匙多。','20毫升：一點點',r=>animHold(2400),1400,0],
+ ['再看200毫升：差不多一杯飲料那麼多。','200毫升：差不多一杯',null,1300,1],
+ ['一盒保久乳，差不多一杯，所以是200毫升。',null,null,1300,2],
+ ['答案是200毫升。',null,null,1400,3]]),1);
+PR.k02=PUNIT('所以，喝一次藥水只有一點點，要用毫升。');
+P('k02','2 合理的單位','弟弟喝一次止咳糖漿的量是10( 毫升，公升 )。',
+ ['10毫升：比一湯匙還少','10公升：10大瓶','一次只喝一點點','答案：毫升'],
+ ()=>SW(cups2(bk(250,10,'10毫升'),bk(1000,1000,'1公升'))),XS([
+ ['10毫升，比一湯匙還少，喝一次剛剛好。','10毫升：一點點',r=>animHold(2400),1400,0],
+ ['1公升是一大瓶，10公升就是10大瓶，一次不可能喝那麼多。','10公升：10大瓶',null,1500,1],
+ ['喝一次藥水只有一點點，所以用毫升。',null,null,1300,2],
+ ['答案是毫升。',null,null,1400,3]]),1);
+PR.k03=PCONV('所以，6000毫升裡有6個1000毫升，就是6公升。');
+P('k03','3 毫升換公升','6000毫升＝(　　　)公升',
+ ['1000毫升＝1公升','6000毫升＝6個1000毫升','6000毫升＝6公升','答案：6'],
+ ()=>SW(cupsRow(6000,{anim:true})),XS([
+ ['1000毫升，剛好裝滿一個1公升的量杯。','1000毫升＝1公升',r=>animHold(3600),1300,0],
+ ['6000毫升，可以裝滿6個1公升的量杯。','6000毫升＝6個1000毫升',null,1300,1],
+ ['所以6000毫升，等於6公升。','6000毫升＝6公升',null,1300,2],
+ ['答案是6。',null,null,1400,3]]),1);
+PR.k04=PCONV('所以，5公升328毫升，就是5000毫升加上328毫升。');
+P('k04','4 公升換毫升','5公升328毫升＝(　　　)毫升',
+ ['5公升＝5000毫升','5000＋328＝5328','5公升328毫升＝5328毫升','答案：5328'],
+ ()=>SW(convTable(5328,{anim:true})),XS([
+ ['5公升，就是5個1000毫升，等於5000毫升。','5公升＝5000毫升',r=>animHold(1800),1300,0],
+ ['再加上328毫升：5000加328，等於5328。','5000＋328＝5328',r=>sw38(r,convTable(5328,{anim:true,both:true}),2400),1500,1],
+ ['看換算表：公升的5寫在千位，毫升的328寫在百位、十位、個位。',null,null,1500,2],
+ ['答案是5328毫升。',null,null,1400,3]]),1);
+PR.k05=PZERO('所以，3公升6毫升，毫升要寫成006，等於3006毫升。');
+P('k05','5 毫升要補0','3公升6毫升＝(　　　)毫升',
+ ['3公升＝3000毫升','6毫升 → 006','3000＋6＝3006','答案：3006'],
+ ()=>SW(convTable(3006,{anim:true})),XS([
+ ['3公升，等於3000毫升。','3公升＝3000毫升',r=>animHold(1800),1300,0],
+ ['6毫升只有個位，百位和十位要補0，寫成006。','6毫升 → 006',null,1400,1],
+ ['3000加6，等於3006毫升。','3000＋6＝3006',r=>sw38(r,convTable(3006,{anim:true,both:true}),2400),1400,2],
+ ['答案是3006，不是36。',null,null,1400,3]]),1);
+PR.k06=PZERO('所以，6070毫升，千位的6是6公升，剩下的070就是70毫升。');
+P('k06','6 毫升換幾公升幾毫升','6070毫升＝(　　　)公升(　　　)毫升',
+ ['千位的6 → 6公升','百、十、個位：070 → 70毫升','6070毫升＝6公升70毫升','答案：6公升70毫升'],
+ ()=>SW(convTable(6070,{mode:'m',anim:true})),XS([
+ ['6070毫升，千位是6，就是6個1000毫升，等於6公升。','千位的6 → 6公升',r=>animHold(1800),1400,0],
+ ['剩下百位、十位、個位是070，就是70毫升。','070 → 70毫升',r=>sw38(r,convTable(6070,{mode:'m',anim:true,both:true}),2400),1400,1],
+ ['所以6070毫升，等於6公升70毫升。','6070毫升＝6公升70毫升',null,1300,2],
+ ['答案是6公升70毫升，不是6公升7毫升。',null,null,1500,3]]),1);
+PR.k07=PCONV('所以，1350毫升，就是1個1000毫升，再加350毫升。');
+P('k07','7 一瓶洗碗精','一瓶洗碗精1350毫升，也可以說是(　　　)公升(　　　)毫升。',
+ ['1350＝1000＋350','1000毫升＝1公升','1350毫升＝1公升350毫升','答案：1公升350毫升'],
+ ()=>SW(cupsRow(1350,{anim:true})),XS([
+ ['1350毫升，先裝滿一個1公升的量杯，用掉1000毫升。','1350＝1000＋350',r=>animHold(3000),1400,0],
+ ['1000毫升就是1公升。','1000毫升＝1公升',null,1100,1],
+ ['剩下350毫升，裝在第二個量杯。所以是1公升350毫升。','1350毫升＝1公升350毫升',null,1400,2],
+ ['答案是1公升350毫升。',null,null,1400,3]]),1);
+PR.k08=PUNIT('所以，mL是毫升，L才是公升。');
+P('k08','8 mL是什麼','（　）200 mL就是200公升。（對的打○，錯的打✗）',
+ ['mL＝毫升','L＝公升','200 mL＝200毫升','答案：✗'],
+ ()=>SW(cards38(['mL ＝ 毫升','L ＝ 公升','200 mL ＝ 200毫升','200毫升 ≠ 200公升'])),XS([
+ ['mL是毫升的英文寫法。','mL＝毫升',r=>cdOn38(r,0),1200,0],
+ ['L才是公升的英文寫法。','L＝公升',r=>cdOn38(r,1),1200,1],
+ ['所以200 mL，是200毫升。','200 mL＝200毫升',r=>cdOn38(r,2),1200,2],
+ ['200毫升和200公升差很多，所以要打叉。',null,r=>cdOn38(r,3),1400,3]]),1);
+PR.k09=PCONV('所以，3公升就是3個1公升，只能倒滿3個量杯。');
+P('k09','9 可以倒滿幾個量杯','（　）3公升的果汁可以倒滿30個1公升的量杯。（對的打○，錯的打✗）',
+ ['3公升＝3個1公升','可以倒滿3個量杯','不是30個','答案：✗'],
+ ()=>SW(cupsRow(3000,{anim:true})),XS([
+ ['3公升，就是3個1公升。','3公升＝3個1公升',r=>animHold(3200),1300,0],
+ ['一個量杯裝1公升，所以只能倒滿3個量杯。','可以倒滿3個量杯',null,1300,1],
+ ['題目說30個，太多了。',null,null,1100,2],
+ ['所以要打叉。',null,null,1300,3]]),1);
+PR.k10=PZERO('所以，4公升換成4000毫升，再加6毫升，等於4006毫升。');
+P('k10','10 單位不一樣也能加','6毫升＋4公升＝(　　　)毫升',
+ ['4公升＝4000毫升','6毫升 → 006','4000＋6＝4006','答案：4006'],
+ ()=>SW(convTable(4006,{anim:true})),XS([
+ ['答案要寫成毫升，先把4公升換成4000毫升。','4公升＝4000毫升',r=>animHold(1800),1400,0],
+ ['6毫升寫在個位，百位、十位補0。','6毫升 → 006',null,1300,1],
+ ['4000加6，等於4006毫升。','4000＋6＝4006',r=>sw38(r,convTable(4006,{anim:true,both:true}),2400),1400,2],
+ ['答案是4006，不是10。',null,null,1400,3]]),1);
+PR.k11=PADD('所以，870加465超過1000毫升，要換成幾公升幾毫升。');
+P('k11','11 兩瓶果汁合起來','一瓶葡萄汁有870毫升，一瓶蘋果汁有465毫升，各買1瓶共有多少公升多少毫升？',
+ ['870＋465＝1335（毫升）','1335毫升＝1公升335毫升','答案：1公升335毫升'],
+ ()=>SW(vcalcSVG(870,465,'+',{unit:'毫升'})),[...VS(870,465,'+'),...XS([
+ ['1335毫升，有1個1000毫升，剩下335毫升，就是1公升335毫升。','1335毫升＝1公升335毫升',r=>sw38(r,cupsRow(1335,{anim:true})),1500,1],
+ ['答案是1公升335毫升。',null,null,1400,2]])],1);
+PR.k12=PADD('所以，740加580毫升滿1000，換成1公升，送到公升那邊。');
+P('k12','12 兩個熱水瓶','爺爺買了2個熱水瓶，小瓶有1公升740毫升，大瓶有2公升580毫升，2個熱水瓶共可裝幾公升幾毫升的水？',
+ ['毫升：740＋580＝1320','1320毫升＝1公升320毫升','公升：1＋2＋1＝4','答案：4公升320毫升'],
+ ()=>SW(lmBoard(1740,2580,'+',{})),[...LMS(1740,2580,'+'),...XS([['答案是4公升320毫升。',null,null,1400,3]])],1);
+PR.k13=PCONV('所以，先把4210毫升換成4公升210毫升，公升對公升、毫升對毫升。');
+P('k13','13 單位不一樣先換','4210毫升＋1公升150毫升＝(　　　)公升(　　　)毫升',
+ ['4210毫升＝4公升210毫升','毫升：210＋150＝360','公升：4＋1＝5','答案：5公升360毫升'],
+ ()=>SW(convTable(4210,{mode:'m',anim:true,both:true})),[...XS([['4210毫升，先換成4公升210毫升。','4210毫升＝4公升210毫升',r=>animHold(2400),1400,0]]),...LMS(4210,1150,'+'),...XS([['答案是5公升360毫升。',null,null,1400,3]])],1);
+PR.k14=PMORE('所以，下午比上午多煮1公升250毫升，下午是上午加上多的。');
+P('k14','14 下午煮了多少','咖啡店上午煮了2600毫升的紅茶，下午比上午多煮了1公升250毫升，下午煮了幾公升幾毫升的紅茶？',
+ ['2600毫升＝2公升600毫升','下午比較多 → 加法','2公升600毫升＋1公升250毫升','答案：3公升850毫升'],
+ ()=>SW(bcFig([{lab:'上午',v:2600,col:'#74c0fc',t:'2公升600毫升'},{lab:'下午',v:3850,col:'#ffa94d',t:'？'}])),[...XS([
+ ['上午煮了2600毫升，就是2公升600毫升。','2600毫升＝2公升600毫升',r=>bcShow(r,0),1400,0],
+ ['下午比上午多煮，下午的長條比較長，要用加法。','下午比較多 → 加法',r=>{bcShow(r,1);later(()=>bcMark(r,1,2600,3850,'多1公升250毫升'),1300)},1600,1]]),...LMS(2600,1250,'+'),...XS([['答案是3公升850毫升。',null,null,1400,3]])],1);
+PR.k15=PMORE('所以，上個月比這個月少，這個月比較多，要用加法。','上個月','這個月');
+P('k15','15 比這個月少','爸爸上個月幫汽車加油20公升300毫升，比這個月加油的量少3公升450毫升，這個月加了幾公升幾毫升的汽油？',
+ ['上個月比較少，這個月比較多','加法：20公升300毫升＋3公升450毫升','毫升：300＋450＝750　公升：20＋3＝23','答案：23公升750毫升'],
+ ()=>SW(bcFig([{lab:'上個月',v:20300,col:'#74c0fc',t:'20公升300毫升'},{lab:'這個月',v:23750,col:'#ffa94d',t:'？'}])),[...XS([
+ ['上個月比這個月少，所以這個月比較多。','',r=>{bcShow(r,0);later(()=>bcShow(r,1),1300)},1600,0],
+ ['這個月，是上個月再多3公升450毫升，要用加法，不是減法。','加法',r=>bcMark(r,1,20300,23750,'多3公升450毫升'),1600,1]]),...LMS(20300,3450,'+'),...XS([['答案是23公升750毫升。',null,null,1400,3]])],1);
+PR.k16=PDIFF('所以，兩瓶豆漿相差多少，用915減270。');
+P('k16','16 兩瓶相差多少','一瓶小瓶豆漿是270毫升，一瓶大瓶豆漿是915毫升，大、小兩瓶豆漿相差多少毫升？',
+ ['相差：大－小','915－270＝645（毫升）','答案：645毫升'],
+ ()=>SW(vcalcSVG(915,270,'-',{unit:'毫升'})),[...VS(915,270,'-'),...XS([['兩瓶相差645毫升。',null,null,1400,2]])],1);
+PR.k17=PDIFF('所以，少幾毫升，就是相差多少，用4000減1700。');
+P('k17','17 少幾毫升','一桶冬瓜茶4公升，一瓶檸檬汁1700毫升，1瓶檸檬汁比1桶冬瓜茶少幾毫升？',
+ ['4公升＝4000毫升','4000－1700＝2300（毫升）','答案：2300毫升'],
+ ()=>SW(vcalcSVG(4000,1700,'-',{unit:'毫升'})),[...XS([['答案要寫毫升，先把4公升換成4000毫升。','4公升＝4000毫升',null,1400,0]]),...VS(4000,1700,'-'),...XS([['檸檬汁比冬瓜茶少2300毫升。',null,null,1400,2]])],1);
+PR.k18=PSUB('所以，4公升50毫升換成4050毫升，再減掉喝掉的1370毫升。');
+P('k18','18 喝了以後還剩下','有4公升50毫升的牛奶，喝了1370毫升後，還剩下多少毫升？',
+ ['4公升50毫升＝4050毫升','4050－1370＝2680（毫升）','答案：2680毫升'],
+ ()=>SW(convTable(4050,{anim:true,both:true})),[...XS([['4公升50毫升，毫升寫成050，等於4050毫升。','4公升50毫升＝4050毫升',r=>animHold(2400),1500,0]]),...VS(4050,1370,'-'),...XS([['還剩下2680毫升。',null,null,1400,2]])],1);
+PR.k19=PSUB('所以，6公升先換成6000毫升，再減750毫升。');
+P('k19','19 公升減毫升','6公升－750毫升＝(　　　)毫升',
+ ['6公升＝6000毫升','6000－750＝5250','答案：5250'],
+ ()=>SW(vcalcSVG(6000,750,'-',{unit:'毫升'})),[...XS([['先把6公升換成6000毫升。','6公升＝6000毫升',null,1300,0]]),...VS(6000,750,'-'),...XS([['答案是5250毫升。',null,null,1400,2]])],1);
+PR.k20=PSUB('所以，用掉的2公升850毫升換成2850毫升，再相減。');
+P('k20','20 拖地用掉的水','水桶裡有5200毫升的水，拖地用掉2公升850毫升的水後，水桶裡還剩下多少毫升的水？',
+ ['2公升850毫升＝2850毫升','5200－2850＝2350（毫升）','答案：2350毫升'],
+ ()=>SW(vcalcSVG(5200,2850,'-',{unit:'毫升'})),[...XS([['用掉2公升850毫升，先換成2850毫升。','2公升850毫升＝2850毫升',null,1400,0]]),...VS(5200,2850,'-'),...XS([['水桶裡還剩下2350毫升的水。',null,null,1400,2]])],1);
+PR.k21=PSUB('所以，兩週用掉的先加起來，再從3000毫升減掉。');
+P('k21','21 用了兩週','一瓶洗手乳有3公升，第一週用掉450毫升，第二週用掉380毫升，還剩下多少毫升？',
+ ['兩週用掉：450＋380＝830','3公升＝3000毫升','3000－830＝2170（毫升）','答案：2170毫升'],
+ ()=>SW(vcalcSVG(450,380,'+',{unit:'毫升'})),[...XS([['先算兩週一共用掉多少。',null,null,1000,0]]),...VS(450,380,'+'),...XS([['3公升是3000毫升，再減掉用掉的830毫升。','3公升＝3000毫升',null,1300,1]]),...VS(3000,830,'-'),...XS([['還剩下2170毫升。',null,null,1400,3]])],1);
+PR.k22=PPART('所以，奶茶是全部，鮮奶是一部分，紅茶就是全部減鮮奶。');
+P('k22','22 加入多少紅茶','媽媽把650毫升的鮮奶和一些紅茶加在一起，調製成2公升的奶茶，媽媽加入多少毫升的紅茶？',
+ ['全部：2公升＝2000毫升','鮮奶：650毫升','紅茶：2000－650＝1350','答案：1350毫升'],
+ ()=>SW(bcFig([{lab:'奶茶',v:2000,col:'#d0bfff',t:'2000毫升'},{lab:'鮮奶',v:650,col:'#74c0fc',t:'650'}])),[...XS([
+ ['奶茶是全部，2公升就是2000毫升；鮮奶是其中的一部分，650毫升。','2公升＝2000毫升',r=>{bcShow(r,0);later(()=>bcShow(r,1),1300)},1600,0],
+ ['剩下的那一部分，就是紅茶。','紅茶＝全部－鮮奶',r=>bcMark(r,0,650,2000,'紅茶'),1400,1]]),...VS(2000,650,'-'),...XS([['媽媽加入1350毫升的紅茶。',null,null,1400,3]])],1);
+PR.k23=POVER('所以，先把兩種果汁合起來，再和瓶子的容量比一比。');
+P('k23','23 會不會溢出來','小安將690毫升的蘋果汁和870毫升的葡萄汁混合在一起後，倒入一個容量1公升480毫升的空瓶裡，可以全部倒完不溢出來嗎？',
+ ['合起來：690＋870＝1560（毫升）','容量：1公升480毫升＝1480毫升','1560＞1480，多80毫升','答案：不可以，會溢出來'],
+ ()=>SW(vcalcSVG(690,870,'+',{unit:'毫升'})),[...VS(690,870,'+'),...XS([
+ ['瓶子的容量是1公升480毫升，就是1480毫升。','1公升480毫升＝1480毫升',r=>sw38(r,bcFig([{lab:'果汁',v:1560,col:'#ffa94d',t:'1560毫升'},{lab:'瓶子容量',v:1480,col:'#74c0fc',t:'1480毫升'}]),300),1400,1],
+ ['1560比1480多，多出80毫升，倒不完，會溢出來。','1560－1480＝80（毫升）',r=>{bcShow(r,0);later(()=>{bcShow(r,1);later(()=>bcMark(r,0,1480,1560,'溢出80'),1300)},1300)},1700,2],
+ ['所以不可以全部倒完。',null,null,1400,3]])],1);
+PR.k24=PCONV('所以，2公升換成2000毫升，再和四杯一共多少比一比。');
+P('k24','24 夠不夠喝','一瓶鮮奶的容量是2公升，夠不夠讓爸爸、媽媽、小明和妹妹四人各喝一杯500毫升的鮮奶？( 夠，不夠 )',
+ ['2公升＝2000毫升','四杯：500＋500＋500＋500＝2000','2000＝2000，剛好夠','答案：夠'],
+ ()=>SW(cupsRow(2000,{anim:true})),XS([
+ ['2公升，就是2000毫升，可以裝滿2個1公升的量杯。','2公升＝2000毫升',r=>animHold(3000),1400,0],
+ ['四個人各喝一杯500毫升：500加500加500加500，等於2000毫升。','500＋500＋500＋500＝2000',r=>sw38(r,cups2(bk(500,500,'爸爸'),bk(500,500,'媽媽'),bk(500,500,'小明'),bk(500,500,'妹妹'))),1500,1],
+ ['2000毫升剛好等於2000毫升，剛好喝完，夠喝。','2000＝2000',null,1300,2],
+ ['答案是夠。',null,null,1400,3]]),1);
+PR.k25=PFILL('所以，水壺的容量，是兩個保溫瓶的水，減掉剩下的水。');
+P('k25','25 水壺的容量','一個保溫瓶的容量是740毫升，小佑將2個保溫瓶裝滿水，倒入同一個水壺裡，水壺裝滿水後，保溫瓶內還剩下230毫升的水。這個水壺的容量是幾公升幾毫升？',
+ ['2瓶的水：740＋740＝1480','剩下230毫升沒倒進去','1480－230＝1250（毫升）','答案：1公升250毫升'],
+ ()=>SW(vcalcSVG(740,740,'+',{unit:'毫升'})),[...VS(740,740,'+'),...XS([['保溫瓶還剩下230毫升，沒有倒進水壺，要減掉。','',null,1300,1]]),...VS(1480,230,'-'),...XS([
+ ['1250毫升，就是1公升250毫升。','1250毫升＝1公升250毫升',r=>sw38(r,cupsRow(1250,{anim:true})),1500,2],
+ ['這個水壺的容量是1公升250毫升。',null,null,1400,3]])],1);
+LES_SET.kw=['k01','k02','k03','k04','k05','k06','k07','k08','k09','k10','k11','k12','k13','k14','k15','k16','k17','k18','k19','k20','k21','k22','k23','k24','k25'];
+LES_NAME.kw='看懂題目';
+function clsKw38(st){const ids=LES_SET.kw,steps=lessonSteps('kw');const chaps=ids.map((id,i)=>({at:i,name:STEPNAME[id]}));st.innerHTML='<div class="lesbox"></div>';lessonStart($('.lesbox',st),{cls:true,watch:true,steps,chaps})}
+/* ---------- 關鍵字：問句關鍵詞 → 要做什麼 ---------- */
+TKW.length=0;TKW.push(
+ {k:'大約是',g:'選合理的',c:'s',m:'問「大約是」，想一想東西有多大，選合理的容量或單位。',e:'一盒保久乳的容量大約是200毫升。',p:()=>'🥛 200毫升'},
+ {k:'毫升',g:'小的用毫升',c:'a',m:'一點點的，用「毫升」。毫升英文記作mL。',e:'喝一次藥水大約10毫升。',p:()=>'10 mL'},
+ {k:'公升',g:'大的用公升',c:'a',m:'很多的，用「公升」。公升英文記作L。1公升＝1000毫升。',e:'一大瓶鮮奶是2公升。',p:()=>'1L＝1000mL'},
+ {k:'＝(　)毫升',g:'全部換成毫升',c:'p',m:'答案要寫毫升，公升要先換成1000毫升。',e:'5公升328毫升＝5328毫升。',p:()=>'5|328'},
+ {k:'補0',g:'毫升寫三位',c:'p',m:'公升換毫升，毫升要寫成三位數，不夠就「補0」。',e:'3公升6毫升＝3006毫升。',p:()=>'3|006'},
+ {k:'幾公升幾毫升',g:'千位是公升',c:'p',m:'毫升換成「幾公升幾毫升」：千位是公升，後面三位是毫升。',e:'6070毫升＝6公升70毫升。',p:()=>'6|070'},
+ {k:'共有、共可裝',g:'用加法',c:'t',m:'問「共有」「共可裝」，合起來，用加法；毫升滿1000，換成1公升。',e:'870毫升＋465毫升＝1公升335毫升。',p:()=>'870＋465'},
+ {k:'還剩下',g:'用減法',c:'t',m:'問「還剩下」，原來的減掉用掉的、喝掉的。',e:'4050毫升－1370毫升＝2680毫升。',p:()=>'4050－1370'},
+ {k:'相差、少多少',g:'大減小',c:'t',m:'問「相差」「少幾毫升」，用大的減小的。',e:'915毫升和270毫升相差645毫升。',p:()=>'915－270'},
+ {k:'比……少',g:'先想誰多',c:'s',m:'看到「比……少」，先想清楚誰比較多，不能看到「少」就用減法。',e:'上個月比這個月少 → 這個月比較多，用加法。',p:()=>'少≠減'},
+ {k:'加入多少',g:'全部減一部分',c:'s',m:'知道全部和其中一部分，「加入多少」用全部減掉一部分。',e:'2000毫升－650毫升＝1350毫升。',p:()=>'全部－部分'},
+ {k:'不溢出來',g:'和容量比',c:'o',m:'問會不會「溢出來」，把倒進去的合起來，和容量比一比。',e:'1560毫升比1480毫升多，會溢出來。',p:()=>'1560＞1480'},
+ {k:'夠不夠',g:'算總共再比',c:'o',m:'問「夠不夠」，先算需要多少，再和有的比一比。',e:'4杯500毫升是2000毫升，2公升剛好夠。',p:()=>'2000＝2000'},
+ {k:'水壺的容量',g:'倒的減剩的',c:'o',m:'倒出來的水，減掉剩下沒倒進去的，就是「容量」。',e:'1480毫升－230毫升＝1250毫升。',p:()=>'1480－230'});
+renderClass=function(){spUnfreeze();$$('#clsTabs .btn').forEach((b,i)=>b.classList.toggle('sel',i===CLS.scene));lessonStop();TTS.stop();
+  const st=$('#clsStage');st.classList.remove('free');[clsLesson,clsPour,clsConv,clsKw38,clsTkw][CLS.scene](st)};
+document.head.insertAdjacentHTML('beforeend',`<style>
+.kqf .swap{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.kqf .swap>svg{max-width:100%;max-height:100%;width:100%}
+.kqf .cups{height:100%}
+@media (max-aspect-ratio:1/1){.kqw .kq39 div{display:none}.kqw .kq39 div.cur{display:block;opacity:1}.kqw .kq39{font-size:calc(var(--u)*.95)}.kqw{gap:calc(var(--u)*.15)}}
+.cd38{display:flex;flex-direction:column;gap:.45em;font-size:calc(var(--u)*1.25);font-weight:900;width:100%;align-items:center}
+.cd38 div{background:#fff;border:2px solid #ced4da;border-radius:.6em;padding:.2em .8em;opacity:.15;transition:opacity .5s}
+.cd38 div.on{opacity:1;border-color:#1971c2}
+</style>`);
+{const _sp38=spoken;spoken=function(s){s=String(s).replace(/(\d+)\(\s*([^()，\s]+)\s*，\s*([^()\s]+)\s*\)/g,'$1$2，還是$1$3').replace(/\(\s*([^()，,]+?)\s*[，,]\s*([^()]+?)\s*\)/g,'$1，還是$2').replace(/\(　+\)/g,'幾').replace(/mL/g,'M L');return _sp38(s)}}
+
+/* ===== 2026-12 看懂題目 3-8 END ===== */
 init();
 </script>
 <style id="probTop">
