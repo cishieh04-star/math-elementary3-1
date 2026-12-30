@@ -924,6 +924,8 @@ svg.cf .dim{opacity:.25}
 
 #clsStage .rcbox .btn.b,#clsStage .rcbox .btn.r{margin:.1em}
 
+
+.segmode #clsTabs{display:none!important}.segmode #lsChap{pointer-events:none;-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center}
 </style>
 </head>
 <body>
@@ -1773,7 +1775,7 @@ function lessonStart(host,opt){
   host.classList.remove('land');
   host.innerHTML=`<div class="les"><div class="les-dots"></div><div class="les-say"></div><div class="les-stage"></div><div class="les-eq"></div><div class="les-q"></div><div class="les-btns"><button class="btn" id="lsSkip">${opt&&opt.cls?'再看一次':'跳過教學'}</button><button class="btn g big" id="lsNext" disabled>下一步</button></div></div>`;
   LES.steps=LES.opt.steps||lessonSteps(LES.opt.kind||1);
-  if(opt&&opt.watch){lq('.les-dots').outerHTML='<div class="les-chap"><select id="lsChap"></select></div>';lq('.les-eq').insertAdjacentHTML('afterend','<div class="les-scrubbox">'+scrubHTML(opt)+'</div>');scrubBind(opt);const sel=lq('#lsChap');sel.innerHTML=opt.chaps.map((c,k)=>`<option value="${c.at}">第${c.no||k+1}段　${c.name}</option>`).join('');sel.onchange=()=>{TTS.stop();runLesson(+sel.value)};lq('#lsSkip').textContent='⏮ 上一步'}
+  if(opt&&opt.watch){lq('.les-dots').outerHTML='<div class="les-chap"><select id="lsChap"></select></div>';lq('.les-eq').insertAdjacentHTML('afterend','<div class="les-scrubbox">'+scrubHTML(opt)+'</div>');scrubBind(opt);const sel=lq('#lsChap');sel.innerHTML=opt.chaps.map((c,k)=>`<option value="${c.at}">${c.lab?'':'第'+(c.no||k+1)+'段　'}${c.name}</option>`).join('');sel.onchange=()=>{TTS.stop();runLesson(+sel.value)};lq('#lsSkip').textContent='⏮ 上一步'}
   else lq('.les-dots').innerHTML=LES.steps.map(()=>'<i></i>').join('');
   lq('#lsSkip').onclick=()=>{if(!guard(400))return;TTS.stop();if(opt&&opt.watch){runLesson(Math.max(0,LES.cur-1));return}LES.tok++;if(opt&&opt.cls)lessonStart(host,opt);else opt.onDone&&opt.onDone()};
   LES.go=()=>{
@@ -2572,12 +2574,16 @@ function renderClass(){
   const st=$('#clsStage');st.classList.remove('free');
   if(CLS.scene===0)clsLesson(st);else if(CLS.scene===1)clsRoll(st);else if(CLS.scene===2)clsFan(st);else if(CLS.scene===3)clsKw39(st);else clsTkw(st);
 }
-/* 紙本 QR 碼用：網址加 seg=3，進名師教室時只播第3段（只用一次） */
-let SEG_USED=false;
-function segPick(ch){if(SEG_USED)return -1;SEG_USED=true;const m=/[?&]seg=(\d+)\b/.exec(location.search);return m&&ch[+m[1]-1]?+m[1]-1:-1}
+/* 紙本 QR 碼用：網址有 seg=3 只播第3段；seg=10&q=6 只播看懂題目的第6題。
+   這時候上面的「完整課程」等按鈕都收起來，要按最後的「看全部課程」才會打開全部 */
+let SEG_ALL=false;
+const segNum=k=>{const m=new RegExp('[?&]'+k+'=(\\d+)\\b').exec(location.search);return m?+m[1]:0};
+function segInfo(){const s=segNum('seg'),k=CLS_CH[s-1];if(SEG_ALL||!k)return null;
+  const set=LES_SET[k]||[],q=segNum('q'),id=set[q-1];
+  return {i:s-1,q:id?q:0,name:id?String(STEPNAME[id]||'').replace(/^\d+\s+/,''):LES_NAME[k],label:id?'':`第${s}段　`}}
 /* 只播書上的那一段，播完停下來；按「看全部課程」才會播全部 */
 function segEnd(S){S.prob('');S.stage('<div class="chapcard" style="gap:.5em"><b>這一段看完了</b><small>回到書上，做做看</small><button class="btn b" id="segAll" style="font-size:calc(var(--u)*1.1)">看全部課程</button></div>');
-  const b=document.getElementById('segAll');if(b)b.onclick=()=>{TTS.stop();renderClass()};S.sp([{t:'這一段看完了。回到書上，做做看。'}],()=>S.ready())}
+  const b=document.getElementById('segAll');if(b)b.onclick=()=>{TTS.stop();SEG_ALL=true;renderClass()};S.sp([{t:'這一段看完了。回到書上，做做看。'}],()=>S.ready())}
 function clsLesson(st){
   const L=CLS_CH,steps=[],chaps=[],names=[];
   L.forEach((k,n)=>{chaps.push({at:steps.length,name:LES_NAME[k]});(LES_SET[k]||[]).forEach(id=>names.push((typeof STEPNAME!=='undefined'&&STEPNAME[id])||''));
@@ -2587,9 +2593,9 @@ function clsLesson(st){
         S.sp([{t:n===0?'歡迎來到名師教室。今天我們學分數：平分、幾分之幾、分母分子，還有比大小。':''},{t:`第${n+1}段，${LES_NAME[k]}。`,gap:1400}].filter(x=>x.t),()=>f(S))};
       g.q=f.q;steps.push(g)})});
   st.innerHTML='<div class="lesbox"></div>';
-  const sg=segPick(chaps);
-  if(sg>=0){const a=chaps[sg].at,z=chaps[sg+1]?chaps[sg+1].at:steps.length;
-    lessonStart($('.lesbox',st),{cls:true,watch:true,steps:steps.slice(a,z).concat([segEnd]),chaps:[{at:0,name:chaps[sg].name,no:sg+1}],names:names.slice(a,z).concat(['看完了'])});return}
+  const si=segInfo();document.body.classList.toggle('segmode',!!si);
+  if(si){const sg=si.i;let a=chaps[sg].at,z=chaps[sg+1]?chaps[sg+1].at:steps.length;if(si.q){a+=si.q-1;z=a+1}
+    lessonStart($('.lesbox',st),{cls:true,watch:true,steps:steps.slice(a,z).concat([segEnd]),chaps:[{at:0,name:si.name,no:sg+1,lab:si.q?si.name:''}],names:names.slice(a,z).concat(['看完了'])});return}
   lessonStart($('.lesbox',st),{cls:true,watch:true,steps,chaps,names});
 }
 /* ================= 名師教室：分數（從平分開始） ================= */
@@ -3800,7 +3806,7 @@ if(GEN==='C'&&typeof txtHtml==='function'&&typeof fracHTML==='function'){
   /* 從目錄頁的「名師教室」進來（網址有 class=1）：點封面後直接進名師教室 */
   var wire=function(){try{
     if(/[?&]class=1\b/.test(location.search)&&typeof SC!=='undefined'&&SC.cover){
-      var h=SC.cover.querySelector('.hint');if(h)h.textContent='點一下，進入名師教室';
+      var h=SC.cover.querySelector('.hint');var si=typeof segInfo==='function'&&segInfo();if(h)h.innerHTML=si?si.label+si.name+'<br>點一下，開始聽':'點一下，進入名師教室';
       var c1=SC.cover.onclick;
       SC.cover.onclick=function(e){if(e&&e.target&&e.target.closest&&e.target.closest('.vbtn'))return;
         try{c1&&c1.call(this,e)}catch(x){}
