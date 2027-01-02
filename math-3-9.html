@@ -2867,7 +2867,7 @@ function frSet(r,o){const sv=sp8(r,'fr1');if(!sv)return;const T=(c,v)=>{const e=
   /* 分子、分母都標出數的單位（片、個、枝…）；「分子」「分母」兩個字寫在單位後面 */
   const nm=v=>v===''||/^分[子母]$/.test(v||''),pre=sv.querySelector('.fn').textContent,prd=sv.querySelector('.fd').textContent;
   T('fn',o.n);T('fd',o.d);T('fnu',nm(o.nu)?o.nu:null);T('fdu',nm(o.du)?o.du:null);
-  [['fn','fnx',o.nu,pre],['fd','fdx',o.du,prd]].forEach(([a,b,u,was])=>{const v=sv.querySelector('.'+a).textContent,e=sv.querySelector('.'+b),t=u&&!nm(u)?u:/^\d+$/.test(v)?FRUNIT:'';if(e.textContent!==t){if(t)T(b,t);else e.textContent=''}});if(o.mk!=null){const m=sv.querySelector('.fmk');m.textContent=o.mk;m.setAttribute('fill',o.mk==='✓'?'#2b8a3e':'#e03131')}lfx('ding')}
+  [['fn','fnx',o.nu,pre],['fd','fdx',o.du,prd]].forEach(([a,b,u,was])=>{const v=sv.querySelector('.'+a).textContent,e=sv.querySelector('.'+b),_x=e.setAttribute('x',v.length>1?111:105),t=u&&!nm(u)?u:/^\d+$/.test(v)?FRUNIT:'';if(e.textContent!==t){if(t)T(b,t);else e.textContent=''}});if(o.mk!=null){const m=sv.querySelector('.fmk');m.textContent=o.mk;m.setAttribute('fill',o.mk==='✓'?'#2b8a3e':'#e03131')}lfx('ding')}
 const MAIN=fig=>`<div class="k1f" style="display:flex;align-items:center;justify-content:center;gap:4%;width:100%;height:100%">${fig}${frSvg()}</div>`;
 const K1FIG=()=>MAIN(pieFig(1,6,0,{col:'#ffd8a8',num:true,lab:false}));
 
