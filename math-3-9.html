@@ -2879,7 +2879,7 @@ function frSvg(){return svg8(205,220,`<text class="fn" x="70" y="82" text-anchor
   <text class="fd" x="70" y="178" text-anchor="middle" font-size="58" font-weight="900" fill="#e8590c">?</text>
   <text class="fnx" x="105" y="82" font-size="38" font-weight="900" fill="#1c7ed6"></text><text class="fdx" x="105" y="178" font-size="38" font-weight="900" fill="#e8590c"></text><text class="fnu" x="149" y="80" font-size="27" font-weight="900" fill="#1c7ed6"></text><text class="fdu" x="149" y="176" font-size="27" font-weight="900" fill="#e8590c"></text>
   <text class="fmk" x="176" y="122" text-anchor="middle" font-size="40" font-weight="900"></text>`,'fr1')}
-let FRUNIT='';const FRU={k01:'片',k09:'段',k16:'片',k17:'個',k18:'小塊',k22:'片',k24:'片',n2:'片',n3a:'片',n3b:'片',n3d:'塊',n4:'片',n5a:'個',n5b:'個',n5c:'個',n9:'片',d1:'枝',d2:'枝',d3:'枝',d4:'枝'};
+let FRUNIT='';const FRU={k01:'片',k09:'段',k16:'片',k17:'個',k18:'小塊',k22:'片',k24:'片',n2:'片',n2b:'片',n3a:'片',n3b:'片',n3d:'塊',n4:'片',n5a:'個',n5b:'個',n5c:'個',n9:'片',d1:'枝',d2:'枝',d3:'枝',d4:'枝'};
 function frSet(r,o){const L=SYL;syFr(o,p=>frSet0(r,p))}
 function frSet0(r,o){const sv=sp8(r,'fr1');if(!sv)return;const T=(c,v)=>{const e=sv.querySelector('.'+c);if(e&&v!=null){e.textContent=v;e.animate&&e.animate([{transform:'scale(1.25)',transformOrigin:'center',transformBox:'fill-box'},{transform:'scale(1)'}],{duration:500})}};
   /* 分子、分母都標出數的單位（片、個、枝…）；「分子」「分母」兩個字寫在單位後面 */
@@ -3309,6 +3309,25 @@ LS('n2','分母和分子','一張蛋餅平分成4片，1片是多少張蛋餅？
   {t:'分母和分子，單位一樣，都是「片」。',gap:1500,on:r=>{frPop(r,'fdx');later(()=>frPop(r,'fnx'),900)}},
   {t:'所以，1片是[1/4]張蛋餅。',gap:1200,on:(r,eq)=>{pgPop(r,[0]);eq(tokH('1片＝[1/4]張'))}},
   {t:'記住：全部有幾片，寫在下面。其中的幾片，寫在上面。',gap:1600,on:(r,eq)=>{frPop(r,'fd');later(()=>frPop(r,'fn'),2600);eq(KEYQ('全部寫下面，其中的幾片寫上面'))}}]);
+/* 為什麼數的是「片」，答案寫「張」 */
+/* 把1片放大，再平分成4小塊 */
+function sliceFig(){const cx=70,cy=262,R=222,P=a=>[cx+R*Math.sin(a*Math.PI/180),cy-R*Math.cos(a*Math.PI/180)];let s='';
+  for(let j=0;j<4;j++){const a=P(j*22.5),b=P(j*22.5+22.5),m=(j*22.5+11.25)*Math.PI/180;s+=`<path class="sl" data-j="${j}" d="M${cx} ${cy} L${f1(a[0])} ${f1(a[1])} A${R} ${R} 0 0 1 ${f1(b[0])} ${f1(b[1])} Z" fill="#a5d8ff" style="transition:fill .5s"/>`+`<text class="sn" data-j="${j}" x="${f1(cx+R*.74*Math.sin(m))}" y="${f1(cy-R*.74*Math.cos(m)+9)}" text-anchor="middle" font-size="26" font-weight="900" fill="#c92a2a" stroke="#fff" stroke-width="4" paint-order="stroke" opacity="0" style="transition:opacity .4s">${j+1}</text>`}
+  for(let j=1;j<4;j++){const a=P(j*22.5);s+=`<line class="sc" data-j="${j}" x1="${cx}" y1="${cy}" x2="${f1(a[0])}" y2="${f1(a[1])}" stroke="${K9.ink}" stroke-width="3" opacity="0" style="transition:opacity .4s"/>`}
+  return svg8(340,330,s+`<path d="M${cx} ${cy} L${cx} ${cy-R} A${R} ${R} 0 0 1 ${cx+R} ${cy} Z" fill="none" stroke="${K9.ink}" stroke-width="3.5"/>`+tx(cx+R/2,cy+42,'1片蛋餅',{fs:26,col:'#e8590c',sw:4}),'slc')}
+/* 拿出1片，整張蛋餅的外框留著 */
+const outKeep=r=>{pgOut(r,0);pgQ(r,'.pgo').forEach(c=>{c.parentNode.insertBefore(c,c.parentNode.firstChild);c.style.opacity=1;c.setAttribute('stroke','#e8590c');c.setAttribute('stroke-dasharray','9 7')})};
+LS('n2b','為什麼寫「張」','一張蛋餅平分成4片，1片是多少張蛋餅？',()=>FST(pieG(4,{cap:'1張蛋餅'})),[
+  {t:'分子是1片，分母是4片。',gap:1300,on:r=>{pgNums(r);pgOut(r,0);frSet(r,{n:'1',d:'4'});syDo(3,()=>{frPop(r,'fn');frPop(r,'fnx')});syDo(9,()=>{frPop(r,'fd');frPop(r,'fdx')})}},
+  {t:'這4片合起來，就是1張蛋餅。',gap:1600,on:(r,eq)=>{pgSplit(r,0);pgQ(r,'.pgo').forEach(c=>c.style.opacity=1);eq('4片＝1張')}},
+  {t:'1片，是這1張蛋餅的[1/4]。',gap:1500,on:r=>outKeep(r)},
+  {t:'所以，寫成[1/4]張。',gap:1500,on:(r,eq)=>{pgPop(r,[0]);eq(tokH('1片＝[1/4]張'))}},
+  {t:'不可以寫成[1/4]片。',gap:1300,on:(r,eq)=>eq(tokH('[1/4]片 ✗'))},
+  {t:'[1/4]片，是把1片再平分成4小塊，只拿1小塊。',gap:1800,on:r=>{kqSwap(r,MAIN(sliceFig()));const Q=s=>[...r.querySelectorAll('svg.slc '+s)];
+    syDo(14,()=>{Q('.sc').forEach((e,i)=>later(()=>{e.setAttribute('opacity',1);lfx('cut',i)},i*300));Q('.sn').forEach((e,i)=>later(()=>e.setAttribute('opacity',1),900+i*150))});
+    syDo(22,()=>{Q('.sl').forEach((e,i)=>e.setAttribute('fill',i?'#f1f3f5':'#ff922b'));lfx('pop');frSet0(r,{n:'1',d:'4',nu:'小塊',du:'小塊'})})}},
+  {t:'記住：數的時候用「片」，答案要看是誰的[1/4]。',gap:1400,on:r=>{kqSwap(r,MAIN(pieG(4,{cap:'1張蛋餅'})));pgNums(r);pgFill(r,0,'#a5d8ff');frSet0(r,{n:'1',d:'4'});syDo(7,()=>{frPop(r,'fnx');frPop(r,'fdx')})}},
+  {t:'是1張蛋餅的[1/4]，就寫「張」。',gap:1800,on:(r,eq)=>{outKeep(r);eq(KEYQ('1張蛋餅的[1/4] → [1/4]張'))}}]);
 /* ---------- 第3段 幾分之幾 ---------- */
 LS('n3a','2片、3片是多少張','一張蛋餅平分成4片，2片是多少張蛋餅？3片呢？',()=>FST(pieG(4,{cap:'1張蛋餅'})),[
   {t:'這張蛋餅，平分成4片。',gap:1300,on:r=>{pgCut(r,450);later(()=>pgNums(r),2000)}},
@@ -3468,7 +3487,7 @@ LES_SET.dt=['d1','d2','d3','d4'];LES_NAME.dt='小偵探看懂題目';
 
 CLS_CH.length=0;CLS_CH.push('s1','s2','s3','s4','s5','s6','s7','s8','s9','kw','dt');
 Object.assign(LES_NAME,{s1:'平分',s2:'分母和分子',s3:'幾分之幾',s4:'全部合起來是1',s5:'一盒裡的分數',s6:'數線排一排',s7:'分母一樣比大小',s8:'幾分之一比大小',s9:'重點整理'});
-Object.assign(LES_SET,{s1:['n1a','n1b'],s2:['n2'],s3:['n3a','n3b','n3d'],s4:['n4'],s5:['n5a','n5b','n5c'],s6:['n6'],s7:['n7a'],s8:['n8a'],s9:['n9'],
+Object.assign(LES_SET,{s1:['n1a','n1b'],s2:['n2','n2b'],s3:['n3a','n3b','n3d'],s4:['n4'],s5:['n5a','n5b','n5c'],s6:['n6'],s7:['n7a'],s8:['n8a'],s9:['n9'],
   lv1:['n2'],lv2:['n3a'],lv3:['n3b'],lv4:['n4'],lv5:['n5a'],lv6:['n6'],lv7:['n7a'],lv8:['n8a']});
 
 
