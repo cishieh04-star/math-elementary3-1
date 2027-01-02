@@ -1855,7 +1855,24 @@ const KEYS={ping:'平分，就是每一塊一樣大',eq:'分數一定要平分�
 const keyH=k=>`<span class="keyp">🔑 ${KEYS[k]}</span>`;
 function keyLine(k,pre){return {t:(pre==null?'記住這句重要的話：':pre)+KEYS[k]+'。',gap:1600,on:(r,eq)=>{eq(keyH(k));try{SFX.ok()}catch(e){}}}}
 // 把題目說明的 lines 放到教學畫面上播放
-function lsRun(S,lines,cb){S.sp(lines.map(l=>typeof l==='string'?{t:l}:{t:l.t,gap:l.gap,on:()=>{if(l.prob){S.prob(l.prob);S.eq(null)}l.on&&l.on(lstg(),S.eq)}}),cb)}
+/* ---- 算式和分數跟著聲音出現：說到那個數，畫面才寫出那個數 ---- */
+let SYL=null,SYQ=[];const SYA=.305,SYB=.55;
+function syFlush(){const q=SYQ;SYQ=[];q.forEach(x=>{if(!x.done){x.done=1;try{x.fn()}catch(e){}}})}
+/* 說到第 i 個字的時間（毫秒），照錄音的速度和目前的語速算 */
+function syMs(t,i){if(i<=0)return 0;let p='';try{p=String(spoken(t.slice(0,i)))}catch(e){p=t.slice(0,i)}const c=(p.match(/[\u4e00-\u9fff]/g)||[]).length,q=(p.match(/[，。、：？！；]/g)||[]).length;let v=1;try{v=window.GVmath?GVmath.rate()||1:1}catch(e){}return (c*SYA+q*SYB+.1)*1000/v}
+function syDo(i,fn){const L=SYL;if(!L||i<=0)return fn();const ms=syMs(L.t,i)-(performance.now()-L.at);if(ms<120)return fn();const x={fn,done:0};SYQ.push(x);later(()=>{if(!x.done){x.done=1;fn()}},ms)}
+function syPlain(h){const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.fr').forEach(e=>{const i=e.querySelectorAll('i');if(i.length>1)e.textContent=`[${i[0].textContent}/${i[1].textContent}]`});return d.textContent.replace(/\s/g,'').replace(/^[①②③④]/,'')}
+function syEq(t,eq){return h=>{if(!h||typeof h!=='string')return eq(h);const s=syPlain(h);
+  if(s.includes('🔑')){const k=t.search(/[：，]/);return syDo(/^(記住|第.)/.test(t)?k+1:0,()=>eq(h))}
+  const m=s.match(/^(.*)＝([^＝]+)$/);
+  if(m){const R=m[2].replace(/[（(].*$/,''),L=m[1].replace(/^.*[：]/,'');let l=t.indexOf(L),q=l>=0?t.indexOf(R,l+L.length):t.lastIndexOf(R);if(q<0)q=t.lastIndexOf(R);if(q<0)return eq(h);
+    const cut=h.lastIndexOf('＝');if(cut>0&&q-(l>0?l:0)>2&&!/[？?]/.test(s))syDo(l,()=>eq(h.slice(0,cut)+'＝？'+(h.slice(cut).match(/(<\/(?:b|span)>)+$/)||[''])[0]));return syDo(q,()=>eq(h))}
+  const u=s.replace(/^.*：/,'').replace(/[（(].*$/,''),P=[s,u,u.split('、').pop(),(u.match(/\[\d+\/\d+\]/)||[''])[0]];for(const p of P){if(!p||p.length<2)continue;const k=t.indexOf(p);if(k>=0)return syDo(k,()=>eq(h))}
+  return eq(h)}}
+function syFr(o,go){const t=SYL&&SYL.t;if(!t)return go(o);const A={},B={},C={};Object.keys(o).forEach(k=>{(k==='n'&&/^\d+$/.test(o[k])||k==='nu'?A:k==='d'&&/^\d+$/.test(o[k])||k==='du'?B:C)[k]=o[k]});
+  const cue=(re,v,w)=>{let k=t.search(re);if(k>=0)return k;if(v==null)return 0;const F=[...t.matchAll(/\[(\d+)\/(\d+)\]/g)].filter(f=>f[w]===String(v));if(F.length)return F[F.length-1].index;return Math.max(0,t.indexOf('唸作'))};
+  if(Object.keys(C).length)go(C);if(Object.keys(B).length)syDo(cue(/分母寫|寫在下面/,B.d,2),()=>go(B));if(Object.keys(A).length)syDo(cue(/分子寫|寫在上面/,A.n,1),()=>go(A))}
+function lsRun(S,lines,cb){S.sp(lines.map(l=>typeof l==='string'?{t:l,on:()=>{syFlush();SYL=null}}:{t:l.t,gap:l.gap,on:()=>{syFlush();SYL={t:l.t,at:performance.now()};if(l.prob){S.prob(l.prob);S.eq(null)}l.on&&l.on(lstg(),syEq(l.t,S.eq))}}),()=>{syFlush();SYL=null;cb&&cb()})}
 const sumBox=arr=>`<div class="sumb3${arr.length>5?' six':''}">${arr.map((t,i)=>`<div><span>${'①②③④⑤⑥'[i]}</span>${tokH(t).replace(/\*(.+?)\*/g,'<b>$1</b>')}</div>`).join('')}</div>`;
 const sumSay=arr=>arr.map(t=>({t:t.replace(/\*/g,'')}));
 function lessonSteps(kind){
@@ -2863,7 +2880,8 @@ function frSvg(){return svg8(205,220,`<text class="fn" x="70" y="82" text-anchor
   <text class="fnx" x="105" y="82" font-size="38" font-weight="900" fill="#1c7ed6"></text><text class="fdx" x="105" y="178" font-size="38" font-weight="900" fill="#e8590c"></text><text class="fnu" x="149" y="80" font-size="27" font-weight="900" fill="#1c7ed6"></text><text class="fdu" x="149" y="176" font-size="27" font-weight="900" fill="#e8590c"></text>
   <text class="fmk" x="176" y="122" text-anchor="middle" font-size="40" font-weight="900"></text>`,'fr1')}
 let FRUNIT='';const FRU={k01:'片',k09:'段',k16:'片',k17:'個',k18:'小塊',k22:'片',k24:'片',n2:'片',n3a:'片',n3b:'片',n3d:'塊',n4:'片',n5a:'個',n5b:'個',n5c:'個',n9:'片',d1:'枝',d2:'枝',d3:'枝',d4:'枝'};
-function frSet(r,o){const sv=sp8(r,'fr1');if(!sv)return;const T=(c,v)=>{const e=sv.querySelector('.'+c);if(e&&v!=null){e.textContent=v;e.animate&&e.animate([{transform:'scale(1.6)',transformOrigin:'center',transformBox:'fill-box'},{transform:'scale(1)'}],{duration:600})}};
+function frSet(r,o){const L=SYL;syFr(o,p=>frSet0(r,p))}
+function frSet0(r,o){const sv=sp8(r,'fr1');if(!sv)return;const T=(c,v)=>{const e=sv.querySelector('.'+c);if(e&&v!=null){e.textContent=v;e.animate&&e.animate([{transform:'scale(1.25)',transformOrigin:'center',transformBox:'fill-box'},{transform:'scale(1)'}],{duration:500})}};
   /* 分子、分母都標出數的單位（片、個、枝…）；「分子」「分母」兩個字寫在單位後面 */
   const nm=v=>v===''||/^分[子母]$/.test(v||''),pre=sv.querySelector('.fn').textContent,prd=sv.querySelector('.fd').textContent;
   T('fn',o.n);T('fd',o.d);T('fnu',nm(o.nu)?o.nu:null);T('fdu',nm(o.du)?o.du:null);
@@ -2876,7 +2894,7 @@ const CND='零一二三四五六七八九';
 function cn(n){if(n<10)return CND[n];if(n===10)return '十';if(n<20)return '十'+CND[n-10];const t=Math.floor(n/10),u=n%10;return CND[t]+'十'+(u?CND[u]:'')}
 const rdH=(N,k)=>`<span style="color:#e8590c">${cn(N)}</span><span style="color:#495057">分</span><span style="color:#1c7ed6">之${cn(k)}</span>`;
 const cntTxt=N=>N<=6?[...Array(N)].map((_,i)=>i+1).join('、'):'1、2、3……'+N;
-function frPop(r,c){const e=sp8(r,'fr1')&&sp8(r,'fr1').querySelector('.'+c);if(e&&e.animate)e.animate([{transform:'scale(1.7)',transformOrigin:'center',transformBox:'fill-box'},{transform:'scale(1)'}],{duration:900});lfx('ring')}
+function frPop(r,c){const e=sp8(r,'fr1')&&sp8(r,'fr1').querySelector('.'+c);if(e&&e.animate)e.animate([{transform:'scale(1.28)',transformOrigin:'center',transformBox:'fill-box'},{transform:'scale(1)'}],{duration:900});lfx('ring')}
 function frLine(r){const e=sp8(r,'fr1')&&sp8(r,'fr1').querySelector('.fl');if(!e)return;e.setAttribute('stroke','#e03131');e.setAttribute('stroke-width','9');later(()=>{e.setAttribute('stroke',K9.ink);e.setAttribute('stroke-width','5')},1400);lfx('slide')}
 /* 一盒（一包、一箱）：每一個都畫出來，標號碼 */
 function setFig(o){const N=o.N,c=o.cols||(N<=6?3:N<=8?4:N<=10?5:N<=12?6:N<=20?5:6),rows=Math.ceil(N/c),cw=Math.min(70,340/c),S=Math.min(46,cw*.74),W=c*cw+40,gh=rows*(S+22),H=gh+62;
@@ -3281,10 +3299,10 @@ LS('n2','分母和分子','一張蛋餅平分成4片，1片是多少張蛋餅？
   {t:'這是一張蛋餅。',gap:800,on:r=>{const e=r.querySelector('svg.pg');e&&e.animate&&e.animate([{opacity:0},{opacity:1}],{duration:900})}},
   {t:'把蛋餅平分成4片，每一片都一樣大。',gap:1200,on:r=>pgCut(r,800)},
   ...CNT('數一數，全部有幾片？',4,pgNum),
-  {t:'全部有4片，4寫在下面。',gap:1200,on:r=>{pgPop(r,[0,1,2,3]);later(()=>frSet(r,{d:'4'}),1300)}},
+  {t:'全部有4片，4寫在下面。',gap:1200,on:r=>{pgPop(r,[0,1,2,3]);frSet(r,{d:'4'})}},
   {t:'下面的4，叫做分母。',gap:1100,on:r=>{frSet(r,{du:'分母'});frPop(r,'fd')}},
   {t:'拿出其中的1片。',gap:1300,on:r=>pgOut(r,0)},
-  {t:'其中的1片，1寫在上面。',gap:1100,on:r=>{pgPop(r,[0]);later(()=>frSet(r,{n:'1'}),1100)}},
+  {t:'其中的1片，1寫在上面。',gap:1100,on:r=>{pgPop(r,[0]);frSet(r,{n:'1'})}},
   {t:'上面的1，叫做分子。',gap:1100,on:r=>{frSet(r,{nu:'分子'});frPop(r,'fn')}},
   {t:'中間這一條線，叫做分數線。',gap:1200,on:r=>frLine(r)},
   {t:'這個分數，唸作「四分之一」。',gap:1200,on:(r,eq)=>eq(rdH(4,1))},
@@ -3294,7 +3312,7 @@ LS('n2','分母和分子','一張蛋餅平分成4片，1片是多少張蛋餅？
 /* ---------- 第3段 幾分之幾 ---------- */
 LS('n3a','2片、3片是多少張','一張蛋餅平分成4片，2片是多少張蛋餅？3片呢？',()=>FST(pieG(4,{cap:'1張蛋餅'})),[
   {t:'這張蛋餅，平分成4片。',gap:1300,on:r=>{pgCut(r,450);later(()=>pgNums(r),2000)}},
-  {t:'拿1片，是1個[1/4]張。',gap:1200,on:r=>{pgOut(r,0);later(()=>frSet(r,{n:'1',d:'4'}),900)}},
+  {t:'拿1片，是1個[1/4]張。',gap:1200,on:r=>{pgOut(r,0);frSet(r,{n:'1',d:'4'})}},
   {t:'再拿1片。2片，就是2個[1/4]張。',gap:1200,on:(r,eq)=>{pgOut(r,1);later(()=>pgPop(r,[0,1]),1400)}},
   {t:'2個[1/4]張，寫成[2/4]張。',gap:1300,on:(r,eq)=>{frSet(r,{n:'2'});eq(tokH('2個[1/4]張＝[2/4]張'))}},
   {t:'再拿1片。3片，就是3個[1/4]張。',gap:1200,on:r=>{pgOut(r,2);later(()=>pgPop(r,[0,1,2]),1400)}},
@@ -3309,17 +3327,17 @@ LS('n3b','披薩平分成8片','一個披薩平分成8片，塗色的是其中�
   {t:'這是[3/8]個披薩，唸作「八分之三」。',gap:1500,on:(r,eq)=>eq(rdH(8,3))}]);
 LS('n3d','長方形平分成4塊','這個長方形平分成4塊，塗色的是其中的3塊，是幾分之幾？',()=>FST(barsFig([{n:4,lab:''}])),[
   {t:'換成長方形，想法也一樣。',gap:1000,on:r=>{const e=r.querySelector('svg.bars');e&&e.animate&&e.animate([{opacity:0},{opacity:1}],{duration:900})}},
-  {t:'長方形平分成4塊，分母寫4。',gap:1200,on:r=>{sgFill(r,0,0,4,400,'#fff3bf');later(()=>frSet(r,{d:'4',du:'分母'}),2200)}},
-  {t:'塗色的是其中的3塊，分子寫3。',gap:1200,on:r=>{sgFill(r,0,0,3,500,'#ffa94d');later(()=>frSet(r,{n:'3',nu:'分子'}),2400)}},
+  {t:'長方形平分成4塊，分母寫4。',gap:1200,on:r=>{sgFill(r,0,0,4,400,'#fff3bf');frSet(r,{d:'4',du:'分母'})}},
+  {t:'塗色的是其中的3塊，分子寫3。',gap:1200,on:r=>{sgFill(r,0,0,3,500,'#ffa94d');frSet(r,{n:'3',nu:'分子'})}},
   {t:'這是[3/4]，唸作「四分之三」。',gap:1600,on:(r,eq)=>eq(rdH(4,3))}]);
 /* ---------- 第4段 全部合起來是1 ---------- */
 LS('n4','全部合起來是1','一張蛋餅平分成4片，4片是多少張蛋餅？',()=>FST(pieG(4,{cap:'1張蛋餅'})),[
   {t:'這張蛋餅，平分成4片。',gap:1300,on:r=>{pgCut(r,450);later(()=>pgNums(r),2000)}},
   {t:'把4片全部拿出來。',gap:2000,on:r=>[0,1,2,3].forEach((j,i)=>later(()=>pgOut(r,j),i*700))},
-  {t:'4片，是4個[1/4]張，寫成[4/4]張。',gap:1300,on:(r,eq)=>{pgPop(r,[0,1,2,3]);later(()=>{frSet(r,{n:'4',d:'4'});eq(tokH('4個[1/4]張＝[4/4]張'))},2200)}},
+  {t:'4片，是4個[1/4]張，寫成[4/4]張。',gap:1300,on:(r,eq)=>{pgPop(r,[0,1,2,3]);frSet(r,{n:'4',d:'4'});eq(tokH('4個[1/4]張＝[4/4]張'))}},
   {t:'把4片合起來，就是1整張蛋餅。',gap:1500,on:r=>{pgSplit(r,0);pgQ(r,'.pgo').forEach(c=>c.style.opacity=1)}},
   {t:'所以，[4/4]張就是1張。',gap:1300,on:(r,eq)=>{frPop(r,'fn');frPop(r,'fd');eq(tokH('[4/4]張＝1張'))}},
-  {t:'用除法算算看，4÷4也等於1。',gap:1500,on:(r,eq)=>{pgPop(r,[0,1,2,3]);later(()=>eq(tokH('[4/4]＝4÷4＝1')),1600)}},
+  {t:'用除法算算看，4÷4也等於1。',gap:1500,on:(r,eq)=>{pgPop(r,[0,1,2,3]);eq(tokH('[4/4]＝4÷4＝1'))}},
   {t:'分母和分子一樣，就是全部，就是1。',gap:1600,on:(r,eq)=>eq(KEYQ('分母和分子一樣，就是1'))}]);
 /* ---------- 第5段 一盒裡的分數 ---------- */
 {const o={N:6,B:'盒',s:'個',name:'溜溜球',e:'🪀',cap:'1盒溜溜球'},all=[0,1,2,3,4,5];
@@ -3328,20 +3346,20 @@ LS('n5a','一盒溜溜球','一盒溜溜球有6個，平分給6個小朋友，1�
   {t:'這6個合起來，就是1盒。',gap:1200,on:r=>{itOff(r);frameFlash(r)}},
   {t:'分給6個小朋友，每人1個。',gap:1800,on:r=>{kqSwap(r,MAIN(share39(6,'🪀','溜溜球','1盒溜溜球：6個')));later(()=>shareRun(r,500),400)}},
   {t:'1個溜溜球，是幾盒呢？',gap:PAUSE,on:r=>{kqSwap(r,MAIN(setFig(o)));later(()=>{itDim(r,[0]);itRing(r,0,'#1c7ed6')},300)}},
-  {t:'先看全部。1盒有6個，分母寫6。',gap:1200,on:r=>{itOff(r);itCount(r,0,6,250,'#ffa94d');later(()=>frSet(r,{d:'6',du:'個'}),2400)}},
-  {t:'再看其中的1個，分子寫1。',gap:1200,on:r=>{itOff(r);itDim(r,[0]);itRing(r,0,'#1c7ed6');later(()=>frSet(r,{n:'1',nu:'個'}),1500)}},
+  {t:'先看全部。1盒有6個，分母寫6。',gap:1200,on:r=>{itOff(r);itCount(r,0,6,250,'#ffa94d');frSet(r,{d:'6',du:'個'})}},
+  {t:'再看其中的1個，分子寫1。',gap:1200,on:r=>{itOff(r);itDim(r,[0]);itRing(r,0,'#1c7ed6');frSet(r,{n:'1',nu:'個'})}},
   {t:'全部和其中的，都是用「個」來數。',gap:1200,on:(r,eq)=>{frSet(r,{mk:'✓'});eq('全部：6個　其中的：1個')}},
   {t:'那為什麼答案要寫「盒」呢？',gap:PAUSE,on:(r,eq)=>{frSet(r,{mk:''});eq('❓ 為什麼寫「盒」')}},
   {t:'因為題目問的是「幾盒」，要看1個是這一整盒的多少。',gap:1300,on:r=>{kwMark(kwP(r),'幾盒','kwq');r.querySelectorAll('svg.set .it').forEach(g=>g.style.opacity=1);frameFlash(r);later(()=>frameFlash(r),1800)}},
-  {t:'1個，是這1盒的[1/6]，寫成[1/6]盒。',gap:1400,on:(r,eq)=>{itDim(r,[0]);frSet(r,{nu:'',du:''});later(()=>eq(tokH('1個＝[1/6]盒')),2000)}},
+  {t:'1個，是這1盒的[1/6]，寫成[1/6]盒。',gap:1400,on:(r,eq)=>{itDim(r,[0]);frSet(r,{nu:'',du:''});eq(tokH('1個＝[1/6]盒'))}},
   {t:'記住：用「個」來數，問幾盒，答案寫「盒」。',gap:1600,on:(r,eq)=>eq(KEYQ('用「個」來數，問幾盒，答案寫「盒」'))}])}
 {const o={N:10,B:'盒',s:'個',name:'布丁',e:'🍮',cap:'1盒布丁'};
 LS('n5b','一盒布丁','一盒布丁有10個，大寶吃了其中的3個，是幾盒布丁？',()=>FST(setFig(o)),[
   ...CNT('這一盒布丁，有幾個呢？',10,itMk('#ffa94d')),
-  {t:'1盒有10個，分母寫10。',gap:1200,on:r=>{itOff(r);frameFlash(r);later(()=>frSet(r,{d:'10'}),1200)}},
+  {t:'1盒有10個，分母寫10。',gap:1200,on:r=>{itOff(r);frameFlash(r);frSet(r,{d:'10'})}},
   ...CNT('大寶吃了其中的3個：',3,itMk('#e8590c')),
-  {t:'吃了其中的3個，分子寫3。',gap:1200,on:r=>{itDim(r,[0,1,2]);later(()=>frSet(r,{n:'3'}),1400)}},
-  {t:'題目問幾盒，所以是[3/10]盒。',gap:1500,on:(r,eq)=>{kwMark(kwP(r),'幾盒','kwq');later(()=>eq(tokH('3個＝[3/10]盒')),1500)}},
+  {t:'吃了其中的3個，分子寫3。',gap:1200,on:r=>{itDim(r,[0,1,2]);frSet(r,{n:'3'})}},
+  {t:'題目問幾盒，所以是[3/10]盒。',gap:1500,on:(r,eq)=>{kwMark(kwP(r),'幾盒','kwq');eq(tokH('3個＝[3/10]盒'))}},
   {t:'反過來想。小寶吃了[4/10]盒，是幾個呢？',gap:PAUSE,prob:'一盒布丁有10個，小寶吃了[4/10]盒，是幾個布丁？',on:r=>{itOff(r);frSet(r,{n:'4'})}},
   {t:'分母10，就是1盒有10個。',gap:1200,on:r=>{frPop(r,'fd');itCount(r,0,10,150,'#ffd43b')}},
   ...CNT('分子4，就是其中的4個：',4,itMk('#1c7ed6'),{pon:r=>{itOff(r);frPop(r,'fn')}}),
@@ -3353,18 +3371,18 @@ LS('n5c','小心：和誰比','一盒甜甜圈有6個，哥哥先拿走1個，�
   {t:'妹妹再拿走1個。',gap:1400,on:r=>{itOff(r);dzMove(r,1)}},
   {t:'妹妹拿走的，是[1/6]盒，還是[1/5]盒呢？',gap:PAUSE,on:r=>itRing(r,1,'#1c7ed6')},
   {t:'題目問幾「盒」，要和原來那一整盒比。',gap:1400,on:(r,eq)=>{r.querySelectorAll('svg.dz g.dref rect').forEach(e=>{e.setAttribute('stroke-width',7);later(()=>e.setAttribute('stroke-width',2.5),2600)});lfx('ding');eq('和原來那一整盒比')}},
-  {t:'原來那一整盒有6個，分母寫6。',gap:1200,on:r=>{[0,1,2,3,4,5].forEach((i,j)=>later(()=>lfx('pop',j),j*200));later(()=>frSet(r,{d:'6'}),1700)}},
-  {t:'妹妹拿走其中的1個，分子寫1。',gap:1200,on:r=>{dzRefRing(r,1);later(()=>frSet(r,{n:'1'}),1500)}},
+  {t:'原來那一整盒有6個，分母寫6。',gap:1200,on:r=>{[0,1,2,3,4,5].forEach((i,j)=>later(()=>lfx('pop',j),j*200));frSet(r,{d:'6'})}},
+  {t:'妹妹拿走其中的1個，分子寫1。',gap:1200,on:r=>{dzRefRing(r,1);frSet(r,{n:'1'})}},
   {t:'所以，妹妹拿走的是[1/6]盒。',gap:1300,on:(r,eq)=>eq(tokH('妹妹拿走 [1/6]盒 ✓'))},
-  {t:'[1/5]，是和剩下的5個比。題目沒有這樣問。',gap:1500,on:(r,eq)=>{[1,2,3,4,5].forEach((i,j)=>later(()=>itRing(r,i,'#2b8a3e'),j*200));later(()=>eq(tokH('和剩下的5個比 → [1/5]（題目沒有問）')),1800)}},
+  {t:'[1/5]，是和剩下的5個比。題目沒有這樣問。',gap:1500,on:(r,eq)=>{[1,2,3,4,5].forEach((i,j)=>later(()=>itRing(r,i,'#2b8a3e'),j*200));eq(tokH('和剩下的5個比 → [1/5]（題目沒有問）'))}},
   {t:'記住：問幾盒，就和原來那一整盒比。',gap:1600,on:(r,eq)=>{itOff(r);itRing(r,1,'#1c7ed6');eq(KEYQ('問幾盒，就和原來那一整盒比'))}}]);
 /* ---------- 第6段 數線排一排 ---------- */
 LS('n6','數線排一排','把一條長1公尺的彩帶平分成10段。1段是幾公尺？10段呢？',()=>FST(rlFig(10)),[
   {t:'這條彩帶，長度是1公尺。',gap:1000,on:r=>r.querySelectorAll('svg.rlf .rs').forEach(e=>{e.setAttribute('fill','#ffe3e3');later(()=>e.setAttribute('fill','#fff'),1900)})},
   ...CNT('把彩帶平分成10段。數一數：',10,(r,j)=>{const e=r.querySelector(`svg.rlf .rs[data-j="${j}"]`);if(e){e.setAttribute('fill','#fff3bf');later(()=>e.setAttribute('fill','#fff'),700)}lfx('pop',j)}),
-  {t:'走1段，是[1/10]公尺。',gap:1400,on:(r,eq)=>{rlTo(r,1,10,1);later(()=>frSet(r,{d:'10',n:'1'}),900)}},
-  {t:'再走1段，是[2/10]公尺。',gap:1400,on:r=>{rlTo(r,2,10,1);later(()=>frSet(r,{n:'2'}),900)}},
-  {t:'再走1段，是[3/10]公尺。',gap:1400,on:r=>{rlTo(r,3,10,1);later(()=>frSet(r,{n:'3'}),900)}},
+  {t:'走1段，是[1/10]公尺。',gap:1400,on:(r,eq)=>{rlTo(r,1,10,1);frSet(r,{d:'10',n:'1'})}},
+  {t:'再走1段，是[2/10]公尺。',gap:1400,on:r=>{rlTo(r,2,10,1);frSet(r,{n:'2'})}},
+  {t:'再走1段，是[3/10]公尺。',gap:1400,on:r=>{rlTo(r,3,10,1);frSet(r,{n:'3'})}},
   {t:'每多走1段，分子就多1。',gap:2200,on:(r,eq)=>{eq(KEYQ('每多1段，分子就多1'));[4,5,6].forEach((k,i)=>later(()=>{rlTo(r,k,10,1);frSet(r,{n:String(k)})},600+i*1100))}},
   {t:'一直走到第10段，是[10/10]公尺。',gap:1800,on:r=>[7,8,9,10].forEach((k,i)=>later(()=>{rlTo(r,k,10,1);frSet(r,{n:String(k)})},i*800))},
   {t:'[10/10]公尺，就是整條彩帶，也就是1公尺。',gap:1600,on:(r,eq)=>{const o=r.querySelector('svg.rlf .rone');if(o)o.setAttribute('opacity',1);lfx('ding');eq(tokH('[10/10]公尺＝1公尺'))}}]);
@@ -3411,9 +3429,9 @@ LS('d1','破案四步驟',P1,F,[
   {t:'問「幾盒」，所以答案要寫「盒」。',gap:1300,on:(r,eq)=>{kwMark(kwP(r).querySelector('.kqs')||kwP(r),'幾盒','kwq');lfx('pop');eq(ST(1,'問什麼？幾盒'))}},
   {t:'第2步，找證據。一盒蠟筆有8枝。',gap:1200,on:(r,eq)=>{later(()=>P(r,'一盒蠟筆有8枝','kev'),1400);eq(ST(2,'證據：全部8枝'))}},
   {t:'再找一個證據。用掉其中的3枝。',gap:1200,on:(r,eq)=>{later(()=>P(r,'用掉其中的3枝','kev'),1400);eq(ST(2,'證據：全部8枝、用掉3枝'))}},
-  {t:'第3步，看圖想一想。全部有8枝，分母寫8。',gap:1300,on:(r,eq)=>{eq(ST(3,'看圖想'));later(()=>itCount(r,0,8,200,'#ffa94d'),1500);later(()=>frSet(r,{d:'8'}),3300)}},
-  {t:'用掉3枝，分子寫3。',gap:1300,on:r=>{itOff(r);itCount(r,0,3,350,'#1c7ed6');later(()=>frSet(r,{n:'3'}),1400)}},
-  {t:'第4步，寫答案。妹妹用掉了[3/8]盒蠟筆。',gap:1500,on:(r,eq)=>{itDim(r,[0,1,2]);later(()=>eq(ST(4,'答案：[3/8]盒')),1500)}},
+  {t:'第3步，看圖想一想。全部有8枝，分母寫8。',gap:1300,on:(r,eq)=>{eq(ST(3,'看圖想'));later(()=>itCount(r,0,8,200,'#ffa94d'),1500);frSet(r,{d:'8'})}},
+  {t:'用掉3枝，分子寫3。',gap:1300,on:r=>{itOff(r);itCount(r,0,3,350,'#1c7ed6');frSet(r,{n:'3'})}},
+  {t:'第4步，寫答案。妹妹用掉了[3/8]盒蠟筆。',gap:1500,on:(r,eq)=>{itDim(r,[0,1,2]);eq(ST(4,'答案：[3/8]盒'))}},
   {t:'記住四個步驟：問什麼、找證據、看圖想、寫答案。',gap:1700,on:(r,eq)=>{itOff(r);eq(KEYQ('問什麼→找證據→看圖想→寫答案'))}}]);
 LS('d2','問句換了，答案就換了',P2,()=>FPL(setFig(o)),[
   {t:'故事一樣，這次只換了最後一句。',gap:1200,on:r=>P(r,'盒子裡還剩下幾枝蠟筆','kqs')},
@@ -3430,9 +3448,9 @@ LS('d3','題目沒有直接說',P3,F,[
   {t:'第2步，找證據。全部有8枝。',gap:1300,on:(r,eq)=>{later(()=>P(r,'一盒蠟筆有8枝','kev'),1200);eq(ST(2,'證據：全部8枝'))}},
   {t:'可是，題目只說「還剩下5枝」。',gap:1400,on:(r,eq)=>{later(()=>{P(r,'還剩下5枝','kev');itCount(r,3,8,200,'#2b8a3e')},1000);eq(ST(2,'證據：全部8枝、剩下5枝'))}},
   {t:'第3步，看圖想一想。剩下的不是用掉的，用掉的要自己算。',gap:1300,on:(r,eq)=>{eq(ST(3,'看圖想'));later(()=>itCount(r,0,3,300,'#1c7ed6'),3400)}},
-  {t:'全部有8枝，分母寫8。',gap:1200,on:r=>later(()=>frSet(r,{d:'8'}),1400)},
-  {t:'8減5等於3，用掉3枝，分子寫3。',gap:1400,on:(r,eq)=>{later(()=>frSet(r,{n:'3'}),2600);eq(ST(3,'用掉：8－5＝3枝'))}},
-  {t:'第4步，寫答案。妹妹用掉了[3/8]盒蠟筆。',gap:1500,on:(r,eq)=>{itDim(r,[0,1,2]);later(()=>eq(ST(4,'答案：[3/8]盒')),1500)}},
+  {t:'全部有8枝，分母寫8。',gap:1200,on:r=>frSet(r,{d:'8'})},
+  {t:'8減5等於3，用掉3枝，分子寫3。',gap:1400,on:(r,eq)=>{frSet(r,{n:'3'});eq(ST(3,'用掉：8－5＝3枝'))}},
+  {t:'第4步，寫答案。妹妹用掉了[3/8]盒蠟筆。',gap:1500,on:(r,eq)=>{itDim(r,[0,1,2]);eq(ST(4,'答案：[3/8]盒'))}},
   {t:'小心：不可以直接寫[5/8]盒，5枝是剩下的。',gap:1700,on:(r,eq)=>{itOff(r);itCount(r,3,8,150,'#2b8a3e');eq(tokH('[5/8]盒是剩下的 ✗'))}}]);
 LS('d4','題目很長也不怕',P4,F,[
   {t:'先聽一次題目。'+P4,gap:1200},
@@ -3442,9 +3460,9 @@ LS('d4','題目很長也不怕',P4,F,[
   {t:'第2步，找證據。一盒有8枝。',gap:1300,on:(r,eq)=>{later(()=>P(r,'一盒有8枝','kev'),1300);eq(ST(2,'證據：全部8枝'))}},
   {t:'妹妹用掉3枝。',gap:1300,on:(r,eq)=>{P(r,'用掉3枝','kev');itCount(r,0,3,300,'#1c7ed6');eq(ST(2,'證據：全部8枝、妹妹3枝'))}},
   {t:'哥哥用掉2枝。',gap:1300,on:(r,eq)=>{P(r,'用掉2枝','kev');itCount(r,3,5,300,'#e8590c');eq(ST(2,'證據：全部8枝、妹妹3枝、哥哥2枝'))}},
-  {t:'第3步，看圖想一想。全部有8枝，分母寫8。',gap:1300,on:(r,eq)=>{eq(ST(3,'看圖想'));later(()=>frSet(r,{d:'8'}),3200)}},
-  {t:'3加2等於5，一共5枝，分子寫5。',gap:1400,on:(r,eq)=>{later(()=>frSet(r,{n:'5'}),2400);eq(ST(3,'一共：3＋2＝5枝'))}},
-  {t:'第4步，寫答案。一共用掉了[5/8]盒蠟筆。',gap:1500,on:(r,eq)=>{itDim(r,[0,1,2,3,4]);later(()=>eq(ST(4,'答案：[5/8]盒')),1500)}},
+  {t:'第3步，看圖想一想。全部有8枝，分母寫8。',gap:1300,on:(r,eq)=>{eq(ST(3,'看圖想'));frSet(r,{d:'8'})}},
+  {t:'3加2等於5，一共5枝，分子寫5。',gap:1400,on:(r,eq)=>{frSet(r,{n:'5'});eq(ST(3,'一共：3＋2＝5枝'))}},
+  {t:'第4步，寫答案。一共用掉了[5/8]盒蠟筆。',gap:1500,on:(r,eq)=>{itDim(r,[0,1,2,3,4]);eq(ST(4,'答案：[5/8]盒'))}},
   {t:'題目再長，也是這四個步驟。選一題，試試看！',gap:1700,on:(r,eq)=>{itOff(r);eq(KEYQ('問什麼→找證據→看圖想→寫答案'))}}])}
 LES_SET.dt=['d1','d2','d3','d4'];LES_NAME.dt='小偵探看懂題目';
 
@@ -4271,7 +4289,8 @@ const last=new WeakMap();
 function doEq(box){const el=cur(box),txt=el.textContent;let m=last.get(box);if(!txt.trim()){last.delete(box);return}if(m&&m.txt===txt)return;
   /* 位置以算式框為準，重新算 */
   const b=box.getBoundingClientRect();let old=m?m.o.map(o=>Object.assign({},o,{x:o.x-m.bx+b.left,y:o.y-m.by+b.top,used:0,gone:0})):[];
-  if(el.querySelector('.keyp')){last.set(box,{txt,o:[],bx:b.left,by:b.top});return}
+  /* 分數這一章：算式直接寫出來，不從上一行飛下來 */
+  {last.set(box,{txt,o:[],bx:b.left,by:b.top});return}
   wrap(el);MO.takeRecords();const s=snap(el);morph(old,el);
   last.set(box,{txt,o:s,bx:b.left,by:b.top})}
 
