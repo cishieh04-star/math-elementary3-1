@@ -911,7 +911,7 @@ svg.cut .rl{transition:opacity .5s}
 
  <section class="scr" id="class">
   <div class="bar"><button class="btn" id="clsHome">回首頁</button><span class="sp"></span><button class="btn vbtn"></button></div>
-  <div class="seg" id="clsTabs" style="margin-top:calc(var(--u)*.5)"><button class="btn sel">完整課程</button><button class="btn">數線估一估</button><button class="btn">直式小幫手</button><button class="btn">關鍵字</button></div>
+  <div class="seg" id="clsTabs" style="margin-top:calc(var(--u)*.5)"><button class="btn sel">學觀念</button><button class="btn">數線估一估</button><button class="btn">直式小幫手</button><button class="btn">關鍵字</button><button class="btn">解題教室</button></div>
   <div class="stage" id="clsStage" style="margin-top:calc(var(--u)*.4)"></div>
  </section>
 
@@ -3126,13 +3126,19 @@ const sayE=e=>e.replace(/＋/g,'加').replace(/－/g,'減').replace(/＝/g,'，�
 /* ===== 第1關　千百十一 ===== */
 function A1_place(){let n,D,p;do{n=rnd(1111,9876);D=dgt(n);p=rnd(0,3)}while(D[p]<2);const q=M(`${n}的${PLN[p]}是${D[p]}，代表多少？`,String(D[p]*Math.pow(10,p)),[String(D[p]),String(D[p]*Math.pow(10,(p+1)%4)),String(D[p]*Math.pow(10,(p+2)%4))].filter(x=>x!==String(D[p]*Math.pow(10,p))).slice(0,3),{why:`${PLN[p]}的${D[p]}，是${D[p]}個${UN[p]}，就是${D[p]*Math.pow(10,p)}。`,hint:'看它在哪一位：千位、百位、十位、還是個位？'});
   return TQ(q,numBlk([[n]]),[{t:`${n}：千位是${D[3]}，百位是${D[2]}，十位是${D[1]}，個位是${D[0]}。`,on:(r,eq)=>eq(`${n}＝${D[3]}個千＋${D[2]}個百＋${D[1]}個十＋${D[0]}個一`)},{t:`${PLN[p]}的${D[p]}，是${D[p]}個${UN[p]}，就是${D[p]*Math.pow(10,p)}。`,on:(r,eq)=>{colGlow(r,p);eq(`${D[p]}個${UN[p]}＝<b>${D[p]*Math.pow(10,p)}</b>`)}}])}
+/* 往上數：一段一段跳（2027-01-02） */
+function jumpUp(P){P=P.filter((v,i)=>!i||v!==P[i-1]);const n=P.length-1,w=470/n,X=i=>35+i*w;let s=`<line x1="20" y1="150" x2="520" y2="150" stroke="#1d2b3a" stroke-width="4"/>`;
+  P.forEach((v,i)=>{s+=`<g class="up${i}"><circle cx="${X(i)}" cy="150" r="9" fill="${i===n?'#2b8a3e':'#e8590c'}"/><text x="${X(i)}" y="192" text-anchor="middle" font-size="27" font-weight="900" fill="#1d2b3a">${v}</text></g>`;
+    if(i)s+=`<g class="up${i}" opacity="0" style="transition:opacity .4s"><path d="M${X(i-1)} 140 Q${(X(i-1)+X(i))/2} 30 ${X(i)-4} 138" fill="none" stroke="#1c7ed6" stroke-width="4"/><text x="${(X(i-1)+X(i))/2}" y="66" text-anchor="middle" font-size="30" font-weight="900" fill="#1864ab">＋${v-P[i-1]}</text></g>`});
+  return `<svg viewBox="0 0 540 215" style="width:100%;height:100%">${s}</svg>`}
+const upGo=(r,i)=>r.querySelectorAll('.up'+i).forEach(e=>{e.style.opacity=1});
 function A1_pair(){const T=pick([[1000,[625,375],[817,183],[509,491]],[1500,[700,800],[1250,250],[900,600]],[1000,[452,548],[736,264],[118,882]]]),[S,ok,...ws]=T,o=ok[0];
   const q=ANSN(`${o}加上多少，合起來是${S}？`,S-o,'',{why:`${S}－${o}＝${S-o}。`,hint:`從${o}開始往上數，數到${S}。`});
   const up=Math.ceil(o/100)*100;
-  const L=[];if(up>o)L.push({t:`用往上數的方法：從${o}數到${up}，要加${up-o}。`,on:(r,eq)=>eq(`${o}＋${up-o}＝${up}`)});
-  L.push({t:`從${up}數到${S}，再加${S-up}。`,on:(r,eq)=>eq(`${up}＋${S-up}＝${S}`)});if(up>o)L.push({t:`${up-o}加${S-up}，一共加了${S-o}。`,on:(r,eq)=>eq(`${up-o}＋${S-up}＝<b>${S-o}</b>`)});
+  const L=[];if(up>o)L.push({t:`用往上數的方法：從${o}數到${up}，要加${up-o}。`,on:(r,eq)=>{upGo(r,1);eq(`${o}＋${up-o}＝${up}`)}});
+  L.push({t:`從${up}數到${S}，再加${S-up}。`,on:(r,eq)=>{upGo(r,up>o?2:1);eq(`${up}＋${S-up}＝${S}`)}});if(up>o)L.push({t:`${up-o}加${S-up}，一共加了${S-o}。`,on:(r,eq)=>eq(`${up-o}＋${S-up}＝<b>${S-o}</b>`)});
   L.push({t:`驗算：${o}加${S-o}，等於${S}。`,on:(r,eq)=>eq(`${o}＋${S-o}＝${S} ✔`)});
-  return TQ(q,estFig2(o,100),L)}
+  return TQ(q,jumpUp([o,up,S]),L)}
 function A1_tf(){const L=[['最大的三位數和最小的四位數合起來是1999。',true,'最大的三位數是999，最小的四位數是1000，999＋1000＝1999。'],['用數字卡6、1、2、0排成最大和最小的四位數，兩數相差6084。',false,'最大6210，最小1026（0不能放千位），6210－1026＝5184。'],['5326的3在百位，代表300。',true,'百位的3是3個百，就是300。'],['個位滿10，要換成1個十，往十位進位。',true,'10個一就是1個十。']];const [s,ok,why]=pick(L);return TF(s,ok,why,{fig:numBlk([[1999]])})}
 const LV32_1={id:1,ic:'🧱',name:'千百十一',sub:'認識位值',first:A1_place,mk:[[1,A1_place],[1,A1_place],[1,A1_tf],[2,A1_pair],[2,A1_place],[2,A1_tf],[3,A1_pair],[3,A1_pair],[3,A1_tf]]};
 
@@ -3168,11 +3174,12 @@ function D4_calc(){let a,b;const z=Math.random()<.4;do{a=z?pick([300,400,500,600
   return TQ(q,colVert(a,b,'-'),colSteps(a,b,'-').concat([checkLine(a,b,'-')]))}
 function D4_zero(){const [a,b]=pick([[500,247],[600,215],[700,213],[800,375],[300,166],[407,238],[702,495],[305,149]]),c=Math.ceil(b/10)*10,e=Math.ceil(b/100)*100,q=ANSN(`往上數也可以算：${a}－${b}＝？`,a-b,'',{why:`從${b}往上數到${a}：${c-b}＋${e-c}＋${a-e}＝${a-b}。`,hint:`從${b}開始往上數，數到${a}。`});
   const L=[{t:`減法也可以用往上數：從${b}數到${a}，看看差多少。`,on:(r,eq)=>eq(`${b} → ${a}`)}];
-  if(c>b)L.push({t:`${b}先數到${c}，加${c-b}。`,on:(r,eq)=>eq(`${b}＋${c-b}＝${c}`)});
-  if(e>c)L.push({t:`${c}數到${e}，加${e-c}。`,on:(r,eq)=>eq(`${c}＋${e-c}＝${e}`)});
-  L.push({t:`${e}數到${a}，加${a-e}。`,on:(r,eq)=>eq(`${e}＋${a-e}＝${a}`)});
+  let k=0;const J=()=>{const i=++k;return r=>upGo(r,i)};
+  if(c>b){const g=J();L.push({t:`${b}先數到${c}，加${c-b}。`,on:(r,eq)=>{g(r);eq(`${b}＋${c-b}＝${c}`)}})}
+  if(e>c){const g=J();L.push({t:`${c}數到${e}，加${e-c}。`,on:(r,eq)=>{g(r);eq(`${c}＋${e-c}＝${e}`)}})}
+  {const g=J();L.push({t:`${e}數到${a}，加${a-e}。`,on:(r,eq)=>{g(r);eq(`${e}＋${a-e}＝${a}`)}})}
   L.push({t:`一共加了${[c-b,e-c,a-e].filter(x=>x).join('加')}，等於${a-b}。`,on:(r,eq)=>eq(`${[c-b,e-c,a-e].filter(x=>x).join('＋')}＝<b>${a-b}</b>`)});
-  return TQ(q,colVert(a,b,'-'),L.concat([{t:'用直式算，也是一樣的答案。'}]))}
+  return TQ(q,jumpUp([b,c,e,a]),L)}
 function D4_story(){return storyQ(pick(SUBS.filter(x=>x[0]<1000)),'-')}
 const LV32_4={id:4,ic:'🎒',name:'三位數減法',sub:'不夠減，借1換10',first:D4_calc,mk:[[1,D4_calc],[1,D4_story],[1,D4_calc],[2,D4_zero],[2,D4_story],[2,D4_calc],[3,D4_zero],[3,D4_story],[3,D4_calc]]};
 
@@ -3260,7 +3267,7 @@ function lessonStart(host,opt){
   host.classList.remove('land');
   host.innerHTML=`<div class="les"><div class="les-dots"></div><div class="les-say"></div><div class="les-stage"></div><div class="les-eq"></div><div class="les-q"></div><div class="les-btns"><button class="btn" id="lsSkip">${opt&&opt.cls?'再看一次':'跳過教學'}</button><button class="btn g big" id="lsNext" disabled>下一步</button></div></div>`;
   LES.steps=LES.opt.steps||lessonSteps(LES.opt.kind||1);
-  if(opt&&opt.watch){lq('.les-dots').outerHTML='<div class="les-chap"><select id="lsChap"></select></div>';lq('.les-eq').insertAdjacentHTML('afterend','<div class="les-scrubbox">'+scrubHTML(opt)+'</div>');scrubBind(opt);const sel=lq('#lsChap');sel.innerHTML=opt.chaps.map((c,k)=>`<option value="${c.at}">第${k+1}段　${c.name}</option>`).join('');sel.onchange=()=>{TTS.stop();runLesson(+sel.value)};lq('#lsSkip').textContent='⏮ 上一步'}
+  if(opt&&opt.watch){lq('.les-dots').outerHTML='<div class="les-chap"><select id="lsChap"></select></div>';lq('.les-eq').insertAdjacentHTML('afterend','<div class="les-scrubbox">'+scrubHTML(opt)+'</div>');scrubBind(opt);const sel=lq('#lsChap');sel.innerHTML=opt.chaps.map((c,k)=>`<option value="${c.at}">${c.lab?'':'第'+(k+1)+'段　'}${c.name}</option>`).join('');sel.onchange=()=>{TTS.stop();runLesson(+sel.value)};lq('#lsSkip').textContent='⏮ 上一步'}
   else lq('.les-dots').innerHTML=LES.steps.map(()=>'<i></i>').join('');
   lq('#lsSkip').onclick=()=>{if(!guard(400))return;TTS.stop();if(opt&&opt.watch){runLesson(Math.max(0,LES.cur-1));return}LES.tok++;if(opt&&opt.cls)lessonStart(host,opt);else opt.onDone&&opt.onDone()};
   LES.go=()=>{
@@ -3316,9 +3323,9 @@ function runLesson(i){LES.prob='';{const e=LES.host&&LES.host.querySelector('.le
 
 /* ---- 名師教室：像影片一樣的拉把，拖到想看的地方 ---- */
 function scrubLabel(opt,i){let ci=0;opt.chaps.forEach((c,k)=>{if(c.at<=i)ci=k});const c=opt.chaps[ci],next=opt.chaps[ci+1],tot=(next?next.at:LES.steps.length)-c.at;
-  return {chap:`第${ci+1}段　${c.name}`,step:`第${i-c.at+1}步／共${tot}步`,name:(opt.names&&opt.names[i])||''}}
+  return {chap:`${c.lab?'':'第'+(ci+1)+'段　'}${c.name}`,step:`第${i-c.at+1}步／共${tot}步`,name:(opt.names&&opt.names[i])||''}}
 function scrubHTML(opt){const n=LES.steps.length,pct=k=>n>1?k/(n-1)*100:0;
-  return `<div class="scr-row"><button class="btn scr-arr" id="lsBack" aria-label="往前一步">◀</button><div class="les-scrub"><div class="scr-track"><i class="scr-fill"></i>${opt.chaps.map((c,k)=>`<b class="scr-tick" style="left:${pct(c.at)}%"><span>${k+1}</span></b>`).join('')}</div><input type="range" id="lsScrub" min="0" max="${n-1}" step="1" value="0" aria-label="拖拉選擇要看的地方"><div class="scr-tip" hidden></div></div><button class="btn scr-arr" id="lsFwd" aria-label="往後一步">▶</button></div><div class="scr-help"><span class="scr-now" id="lsNow"></span><span class="scr-how">👆 拖拉圓點，或按 ◀ ▶ 微調，選好就從那裡開始看</span></div>`}
+  return `<div class="scr-row"><button class="btn scr-arr" id="lsBack" aria-label="往前一步">◀</button><div class="les-scrub"><div class="scr-track"><i class="scr-fill"></i>${opt.chaps.map((c,k)=>`<b class="scr-tick" style="left:${pct(c.at)}%"><span>${c.no!=null?c.no||'':k+1}</span></b>`).join('')}</div><input type="range" id="lsScrub" min="0" max="${n-1}" step="1" value="0" aria-label="拖拉選擇要看的地方"><div class="scr-tip" hidden></div></div><button class="btn scr-arr" id="lsFwd" aria-label="往後一步">▶</button></div><div class="scr-help"><span class="scr-now" id="lsNow"></span><span class="scr-how">👆 拖拉圓點，或按 ◀ ▶ 微調，選好就從那裡開始看</span></div>`}
 function scrubTip(opt,v,show){const tip=lq('.scr-tip');if(!tip)return;const n=LES.steps.length;if(!show){tip.hidden=true;return}
   const L=scrubLabel(opt,v);tip.innerHTML=`<b>${L.chap}</b><span>${L.step}${L.name?'：'+L.name:''}</span>`;tip.hidden=false;
   const p=n>1?v/(n-1):0;tip.style.left=`clamp(0px, calc(${p*100}% - ${tip.offsetWidth/2}px), calc(100% - ${tip.offsetWidth}px))`}
@@ -3344,7 +3351,27 @@ const KEYS={ping:'平分，就是每一塊一樣大',eq:'分數一定要平分�
 const keyH=k=>`<span class="keyp">🔑 ${KEYS[k]}</span>`;
 function keyLine(k,pre){return {t:(pre==null?'記住這句重要的話：':pre)+KEYS[k]+'。',gap:1600,on:(r,eq)=>{eq(keyH(k));try{SFX.ok()}catch(e){}}}}
 // 把題目說明的 lines 放到教學畫面上播放
-function lsRun(S,lines,cb){S.sp(lines.map(l=>typeof l==='string'?{t:l}:{t:l.t,gap:l.gap,on:()=>l.on&&l.on(lstg(),S.eq)}),cb)}
+/* ===== 2027-01-02 一句話一個圖：長的說明拆成一句一句；算式跟著聲音出現 ===== */
+let SYL=null,SYQ=[];const SYA=.305,SYB=.55;
+function syParts(t){t=String(t);if(t.length<=26||/^先聽一次題目/.test(t))return [t];const P=[];let d=0,b='';for(let i=0;i<t.length;i++){const c=t[i];b+=c;if('「『（('.includes(c))d++;else if('」』）)'.includes(c))d=Math.max(0,d-1);if(!d&&'。？！'.includes(c)&&!'。？！'.includes(t[i+1]||'')){P.push(b);b=''}}if(b)P.push(b);
+  const R=[];let h='';P.forEach(p=>{p=h+p;h='';if(p.length<9)h=p;else R.push(p)});if(h){if(R.length)R[R.length-1]+=h;else R.push(h)}return R}
+function syRun(x){if(!x.done){x.done=1;try{x.fn()}catch(e){console.error(e)}}}
+function syFlush(k){const q=SYQ;SYQ=[];q.forEach(x=>{if(k==null||x.p<=k)syRun(x);else SYQ.push(x)})}
+function syMs(t){let p='';try{p=String(spoken(t))}catch(e){p=t}const c=(p.match(/[\u4e00-\u9fff]/g)||[]).length,q=(p.match(/[，。、：？！；]/g)||[]).length;let v=1;try{v=window.GVmath?GVmath.rate()||1:1}catch(e){}return (c*SYA+q*SYB+.1)*1000/v}
+function syDo(i,fn){const L=SYL;if(!L||i<=0)return fn();let p=0;L.P.forEach((o,k)=>{if(o<=i)p=k});const x={fn,p,done:0};
+  if(p>L.k){SYQ.push(x);return}const b=L.P[L.k],ms=i<=b?0:syMs(L.t.slice(b,i))-(performance.now()-L.at);if(ms<120)return fn();SYQ.push(x);later(()=>syRun(x),ms)}
+function syPlain(h){const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.fr').forEach(e=>{const i=e.querySelectorAll('i');if(i.length>1)e.textContent=`[${i[0].textContent}/${i[1].textContent}]`});return d.textContent.replace(/\s/g,'').replace(/^[①②③④]/,'')}
+function syEq(t,eq){return h=>{if(!h||typeof h!=='string')return eq(h);const s=syPlain(h);
+  if(s.includes('🔑')){const k=t.search(/[：，]/);return syDo(/^(記住|第.)/.test(t)?k+1:0,()=>eq(h))}
+  const m=s.match(/^(.*)＝([^＝]+)$/);
+  if(m){const R=m[2].replace(/[（(].*$/,'');let q=t.lastIndexOf(R);if(q<0){const n=(R.match(/^[\d.]+/)||[''])[0];if(n){const a=[...t.matchAll(new RegExp('(^|[^\\d.])('+n.replace('.','\\.')+')(?![\\d.])','g'))];if(a.length)q=a[a.length-1].index}}if(q<0)return eq(h);return syDo(q,()=>eq(h))}
+  const u=s.replace(/^.*：/,'').replace(/[（(].*$/,''),P=[s,u,u.split('、').pop(),(u.match(/\[\d+\/\d+\]/)||[''])[0]];for(const p of P){if(!p||p.length<2)continue;const k=t.indexOf(p);if(k>=0)return syDo(k,()=>eq(h))}
+  return eq(h)}}
+/* x={t,gap,on(r,eq)}：拆成一句一句 */
+function sySplit(x,eq){if(typeof x==='string')x={t:x};if(!x||!x.t)return [x];const t=String(x.t),T=x.w?[t]:syParts(t),O=[];let o=0;T.forEach(p=>{O.push(o);o+=p.length});let L=null;
+  return T.map((p,k)=>({t:p,gap:k===T.length-1?x.gap:200,on:(r,e)=>{if(!k){syFlush();SYL=L={t,P:O,k:0,at:performance.now()};const q=eq||e;x.on&&x.on(r,q?syEq(t,q):q)}else if(L){SYL=L;L.k=k;L.at=performance.now();syFlush(k)}}}))}
+const syEnd=cb=>()=>{syFlush();SYL=null;cb&&cb()};
+function lsRun(S,lines,cb){S.sp(lines.flatMap(l=>{const x=typeof l==='string'?{t:l}:l;return sySplit({t:x.t,gap:x.gap,w:x.w,on:x.on&&((r,eq)=>x.on(r,eq))},S.eq).map(y=>({t:y.t,gap:y.gap,on:()=>y.on(lstg(),S.eq)}))}),syEnd(cb))}
 const sumBox=arr=>`<div class="sumb3${arr.length>5?' six':''}">${arr.map((t,i)=>`<div><span>${'①②③④⑤⑥'[i]}</span>${tokH(t).replace(/\*(.+?)\*/g,'<b>$1</b>')}</div>`).join('')}</div>`;
 const sumSay=arr=>arr.map(t=>({t:t.replace(/\*/g,'')}));
 const LSTEP={
@@ -5222,6 +5249,83 @@ function clsTkw(st){
   });
   speakSeq(['關鍵字。題目裡的關鍵字，會告訴我們要怎麼想。點一個關鍵字，聽聽看。']);
 }
+function kwMark(root,word,cls){if(!root||!word)return null;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n,first=null;const hits=[];
+  while((n=w.nextNode())){if(n.parentNode&&n.parentNode.closest&&(n.parentNode.closest('.fr')||n.parentNode.closest('.lpt')))continue;if(n.nodeValue.indexOf(word)>=0)hits.push(n)}
+  hits.forEach(t=>{let s=t.nodeValue,i,frag=document.createDocumentFragment(),last=0;while((i=s.indexOf(word,last))>=0){frag.appendChild(document.createTextNode(s.slice(last,i)));const sp=document.createElement('span');sp.className=cls;sp.textContent=word;frag.appendChild(sp);if(!first)first=sp;last=i+word.length;if(cls==='kqs')break}frag.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(frag,t)});return first}
+const kwP=r=>(r&&r.querySelector&&r.querySelector('.lprob'))||document.querySelector('.les-stage .lprob');
+const lfx=()=>{try{SFX.tap()}catch(e){}};
+const BANK=[[1, A1_place, 1, "8007的千位是8，代表多少？"],[1, A1_place, 2, "4459的千位是4，代表多少？"],[1, A1_place, 3, "7985的十位是8，代表多少？"],[1, A1_place, 4, "1362的百位是3，代表多少？"],[1, A1_place, 5, "3883的個位是3，代表多少？"],[1, A1_place, 6, "1433的十位是3，代表多少？"],[1, A1_place, 7, "1366的個位是6，代表多少？"],[1, A1_place, 9, "7668的百位是6，代表多少？"],[1, A1_tf, 1, "對還是不對？5326的3在百位，代表300。"],[1, A1_tf, 2, "對還是不對？用數字卡6、1、2、0排成最大和最小的四位數，兩數相差6"],[1, A1_tf, 3, "對還是不對？個位滿10，要換成1個十，往十位進位。"],[1, A1_tf, 4, "對還是不對？最大的三位數和最小的四位數合起來是1999。"],[1, A1_pair, 1, "700加上多少，合起來是1500？"],[1, A1_pair, 3, "452加上多少，合起來是1000？"],[2, B2_blk, 1, "看積木算一算：235＋487＝？"],[2, B2_blk, 2, "看積木算一算：365＋745＝？"],[2, B2_calc, 1, "用直式算：608＋614＝？"],[2, B2_calc, 2, "用直式算：443＋849＝？"],[2, B2_story, 1, "賣出628個鮮蝦水餃和476個韭菜水餃，一共賣出多少個？"],[2, B2_story, 2, "水壺289元，手提袋805元，一共花了多少元？"],[2, B2_story, 3, "男生678人，女生586人，全校共有多少人？"],[2, B2_story, 4, "坐火車去臺南，全票891元，孩童票446元，共要付多少元？"],[2, B2_story, 9, "文化幣買書用了270點，看電影用了736點，共用了幾點？"],[3, C3_align, 1, "寫8＋3993的直式，8的個位要對齊哪裡？"],[3, C3_align, 2, "寫5686＋47的直式，47的個位要對齊哪裡？"],[3, C3_calc, 1, "用直式算：4416＋63＝？"],[3, C3_calc, 2, "用直式算：3294＋380＝？"],[3, C3_story, 1, "上衣1685元，裙子1659元，共花了多少元？"],[3, C3_story, 2, "羽球95元，外套比羽球貴1985元，外套多少元？"],[3, C3_story, 3, "存錢筒有3728元，又存入563元，共有多少元？"],[3, C3_story, 4, "孔廟昨天有1227人參觀，今天有878人，兩天共有幾人？"],[3, C3_story, 5, "羽球拍1696元，球鞋2384元，要付多少元？"],[3, C3_story, 8, "布丁有2926票，蝦餅比布丁多75票，蝦餅有幾票？"],[3, C3_story, 9, "海豚玩偶1260元，比小羊玩偶便宜290元，小羊玩偶多少元？"],[3, C3_story, 10, "網路賣出626張門票，現場又賣出4374張，共賣出幾張？"],[3, C3_story, 11, "入園有4825人，還差1175人達成目標，目標是多少人？"],[3, C3_story, 17, "第一週賣出1583本書，第二週賣出1227本，共賣出多少本？"],[3, C3_story, 24, "第一天跑3990公尺，第二天多跑1400公尺，第二天跑多少公尺？"],[3, C3_story, 25, "煙火第一次放1265發，第二次放695發，共放了幾發？"],[3, C3_story, 30, "果汁機1465元，烤箱1249元，共要付多少元？"],[3, C3_story, 31, "梅林鎮4638人，蘭花鎮3875人，兩鎮共有多少人？"],[3, C3_story, 34, "營隊一個人1460元，曉婷和弟弟一起去，要付多少元？"],[3, C3_story, 36, "籃球856元，球鞋1328元，共花了幾元？"],[3, C3_story, 44, "簽名球1323元，棒球衣1699元，一共花了多少元？"],[3, C3_smart, 1, "想一想，快快算：3425＋599＝？"],[3, C3_smart, 2, "想一想，快快算：2356＋998＝？"],[4, D4_calc, 1, "用直式算：880－109＝？"],[4, D4_calc, 2, "用直式算：804－258＝？"],[4, D4_story, 1, "採收300箱百香果，賣出166箱，還剩幾箱？"],[4, D4_story, 2, "全校754人，男生368人，女生有多少人？"],[4, D4_story, 3, "彩帶430公分，用掉258公分，還剩多少公分？"],[4, D4_story, 4, "帶了345元，鑰匙圈花了88元，還剩下多少元？"],[4, D4_story, 5, "帶了520元，彩色筆花了79元，還剩多少元？"],[4, D4_story, 8, "旅遊類書340本，雜誌158本，旅遊類書比雜誌多幾本？"],[4, D4_story, 9, "101高508公尺，……另一座高914公尺，相差幾公尺？"],[4, D4_story, 10, "旅遊指南有462頁，已經看了294頁，還剩幾頁？"],[4, D4_story, 11, "起點到終點635公分，兔子還差147公分，兔子跳了幾公分？"],[4, D4_story, 12, "做288個杯子蛋糕，賣出199個，還剩幾個？"],[4, D4_story, 17, "上衣420元，打折便宜42元，現在賣多少元？"],[4, D4_story, 25, "衣服508元，褲子比衣服便宜139元，褲子多少元？"],[4, D4_story, 30, "男生472人，女生396人，相差多少人？"],[4, D4_story, 34, "800公尺賽跑，已經跑了375公尺，還有多少公尺？"],[4, D4_zero, 1, "往上數也可以算：300－166＝？"],[4, D4_zero, 2, "往上數也可以算：800－375＝？"],[5, E5_calc, 1, "用直式算：6200－1203＝？"],[5, E5_calc, 2, "用直式算：7500－1951＝？"],[5, E5_story, 1, "原價2690元，優惠價1999元，便宜多少元？"],[5, E5_story, 2, "今天2100人，昨天1267人，今天多幾人？"],[5, E5_story, 3, "番茄汁1413瓶，比柳橙汁多184瓶，柳橙汁幾瓶？"],[5, E5_story, 4, "爺爺有3712元，茶具花了1488元，還剩多少元？"],[5, E5_story, 5, "路跑5417人，男生3255人，女生幾人？"],[5, E5_story, 8, "昨天賣3010瓶，今天賣1947瓶，相差幾瓶？"],[5, E5_story, 9, "文化幣1200點，用了350點，還剩幾點？"],[5, E5_story, 10, "上午做4235片蝦餅，下午少做2761片，下午做幾片？"],[5, E5_story, 11, "洋裝2650元，存了1890元，還要存多少元？"],[5, E5_story, 14, "今天生產2562瓶，昨天2376瓶，今天多幾瓶？"],[5, E5_story, 15, "全校1836人，男生829人，女生幾人？"],[5, E5_story, 17, "花生2352公克，米1056公克，相差多少公克？"],[5, E5_story, 25, "書桌5000元，餐桌3672元，相差多少元？"],[5, E5_story, 30, "上星期賣4083張，這星期少894張，這星期賣幾張？"],[5, E5_story, 34, "生產8046件衣服，賣出5493件，還剩幾件？"],[5, E5_err, 1, "對還是不對？500－247＝353，這樣算對嗎？"],[5, E5_err, 2, "對還是不對？3010－1947＝2173，這樣算對嗎？"],[6, F6_op, 9, "思妤有500元，買了247元的拼圖，還剩多少元？要用什麼方法算？"],[6, F6_op, 14, "從家經過郵局774公尺，郵局到公園1639公尺，共走了多少公尺？要用"],[6, F6_op, 22, "每天要走6000步，已經走了2685步，還要走幾步？要用什麼方法算？"],[6, F6_bal, 1, "1953－甲＝2011－乙，甲和乙哪一個比較大？"],[6, F6_bal, 2, "A＋5207＝3098＋B，A和B哪一個比較大？"],[7, G7_round, 1, "6113大約是幾千？"],[7, G7_round, 2, "377大約是幾百？"],[7, G7_round, 3, "4618大約是幾千？"],[7, G7_round, 4, "321大約是幾百？"],[7, G7_calc, 1, "估估看，6920－4001大約是多少？"],[7, G7_calc, 2, "估估看，1910＋3100大約是多少？"],[7, G7_calc, 3, "估估看，7096－1948大約是多少？"],[7, G7_calc, 4, "估估看，618＋792大約是多少？"],[7, G7_enough, 1, "洗髮399元，剪髮799元，曉萱帶了1100元，夠不夠？"],[7, G7_enough, 2, "江叔叔帶了1500元，夠不夠買699元和799元的禮盒？"],[7, G7_enough, 3, "用1000元買599元的汽車和306元的排球，夠不夠？"],[7, G7_enough, 4, "媽媽帶了1500元，夠不夠買805元的衣服和409元的帽子？"],[7, G7_enough, 8, "小琳帶了1200元，夠不夠買699元的裙子和899元的鞋子？"],[7, G7_enough, 9, "美玉帶2000元，買696元、303元、278元的書，夠不夠？"],[7, G7_enough, 30, "姐姐2007元，妹妹1960元，合起來夠不夠買3000元的百科全書？"],[7, G7_check, 1, "對還是不對？不用筆算：2903＋1110＝3013，這個答案對嗎？"],[8, H8_two, 1, "媽媽再長高3公分就有165公分，小寶比媽媽矮85公分，小寶多高？"],[8, H8_two, 2, "樂園原價1199元，恩雅和琪萱兩人原價要付多少？優惠後付1489元，"],[8, H8_two, 3, "甲、乙兩工廠共6000人，乙調445人到甲後兩邊一樣多，乙工廠原本幾"],[8, H8_two, 4, "爸爸買1356元的排汗衫和1528元的運動褲，滿2500元現折200"],[8, H8_two, 5, "馬拉松9637人參加，爸爸第1794名，媽媽落後爸爸2712名，媽媽"],[8, H8_two, 8, "宥廷從家到圖書館375公尺，圖書館到學校1748公尺，直接從家到學校"],[8, H8_two, 9, "臺北101有508公尺，另一座914公尺，再另一座1143公尺，最高"],[8, H8_two, 17, "小寶77公分，爸爸比小寶高96公分，媽媽162公分，爸爸比媽媽高幾公"],[8, H8_est3, 1, "一件毛衣999元，外套比毛衣貴1096元，外套大約是幾千元？"],[8, H8_est3, 2, "咖啡店昨天賣607杯，今天賣592杯，三天想超過2000杯，明天最少"],[8, H8_est3, 3, "碩儀買396元的手鍊後還剩806元，原來大約有多少元？"],[8, H8_est3, 4, "甲袋295個、乙袋302個、丙袋212個花片，三袋合起來大約幾個？"],[8, H8_est3, 9, "妮妮存款8175元，買1899元的積木後，大約還剩多少元？"]];
+/* ===== 2027-01-02 解題教室：把題庫（課本、習作、考卷的題目）一題一題講給孩子聽 ===== */
+STEPNAME.p0='先學破案四步驟';
+const P0T='一盒蠟筆有8枝，妹妹用掉其中的3枝，盒子裡還剩下幾枝蠟筆？';
+function p0Fig(){let s='<rect x="10" y="10" width="360" height="190" rx="16" fill="#fff4e6" stroke="#e8590c" stroke-width="3"/>';for(let i=0;i<8;i++){const x=55+90*(i%4),y=58+92*Math.floor(i/4);s+=`<g class="p0i" data-i="${i}" style="transition:opacity .6s"><circle class="p0r" cx="${x}" cy="${y}" r="34" fill="none" stroke="#2b8a3e" stroke-width="4" opacity="0" style="transition:opacity .3s"/><text x="${x}" y="${y+14}" text-anchor="middle" font-size="42">🖍️</text><text x="${x}" y="${y+36}" text-anchor="middle" font-size="19" font-weight="900" fill="#c92a2a" stroke="#fff" stroke-width="4" paint-order="stroke">${i+1}</text></g>`}
+  return `<svg viewBox="0 0 380 246" style="width:100%;height:100%;max-height:100%">${s}<text x="190" y="234" text-anchor="middle" font-size="24" font-weight="900" fill="#e8590c">1盒蠟筆：8枝</text></svg>`}
+LSTEP.p0={f:S=>{const P=(w,c)=>{kwMark(kwP(lstg()),w,c);lfx()},ST=(n,t)=>`<b>${'①②③④'[n-1]}</b> ${tokH(t)}`,it=(a,b,f)=>{for(let i=a;i<b;i++)later(()=>{const g=lstg()&&lstg().querySelector(`.p0i[data-i="${i}"]`);if(g)f(g);lfx()},(i-a)*400)};S.prob(P0T);S.stage(`<div class="kqf" style="height:100%;width:100%">${p0Fig()}</div>`);
+  lsRun(S,[{t:'小偵探，題目看不懂，不用怕。',gap:700},{t:'跟著四個步驟走，就能破案。',gap:900},{t:P0T,gap:1200,w:1},
+  {t:'第1步，問什麼？先看最後一句。',gap:1100,on:(r,eq)=>{P('盒子裡還剩下幾枝蠟筆','kqs');eq(ST(1,'問什麼？'))}},
+  {t:'問「還剩下幾枝」，答案要寫「枝」。',gap:1300,on:(r,eq)=>{const p=kwP(r);kwMark(p.querySelector('.kqs')||p,'還剩下幾枝','kwq');lfx();eq(ST(1,'問什麼？還剩下幾枝'))}},
+  {t:'第2步，找證據。一盒有8枝。',gap:1200,on:(r,eq)=>{later(()=>P('一盒蠟筆有8枝','kev'),1500);eq(ST(2,'證據：全部8枝'))}},
+  {t:'再找一個證據。用掉其中的3枝。',gap:1200,on:(r,eq)=>{later(()=>P('用掉其中的3枝','kev'),1400);eq(ST(2,'證據：全部8枝、用掉3枝'))}},
+  {t:'第3步，看圖想一想。用掉3枝，就拿走3枝。',gap:1600,on:(r,eq)=>{later(()=>it(0,3,g=>g.style.opacity=.15),1900);eq(ST(3,'看圖想'))}},
+  {t:'8減3等於5，還有5枝。',gap:1400,on:(r,eq)=>{it(3,8,g=>g.querySelector('.p0r').setAttribute('opacity',1));eq(ST(3,'8－3＝5'))}},
+  {t:'第4步，寫答案。還剩下5枝蠟筆。',gap:1400,on:(r,eq)=>eq(ST(4,'答案：5枝'))},
+  {t:'記住四個步驟：問什麼、找證據、看圖想、寫答案。',gap:1700,on:(r,eq)=>eq('<span class="keyp">🔑 問什麼→找證據→看圖想→寫答案</span>')}],()=>S.ready())}};
+
+const SVW='小偵探';
+{const _sb=spoken;spoken=function(s){return String(_sb(s)).replace(/常高/g,'掌高').replace(/的長大約/g,'的常大約')}}
+/* 每次都要生出同一題：用固定的亂數 */
+function bkSeed(s){let a=s*7919+13;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function bkQ(n){const [lv,fn,s]=BANK[n-1],R=Math.random;Math.random=bkSeed(s);try{const q=fn(),T=q.teach?q.teach():bkTF(q);return {q,T,lv}}finally{Math.random=R}}
+/* 對還是不對：像寫黑板一樣，一行一行檢查，最後蓋上○或✗ */
+function bkTF(q){const ok=q.ans===0,w=String(q.why||'').replace(/^(不對|對)。/,''),L=w.split(/(?<=[。；])|，(?=[^，。；]{0,18}[＝＋])/).map(x=>x.replace(/[，。；]$/,'').trim()).filter(Boolean),keep=/角角/.test(document.title)&&q.fig;
+  return {fig:keep?q.fig:`<div class="bkW">${L.map((x,i)=>`<div data-i="${i}">${tokH(x)}</div>`).join('')}<b class="bkS ${ok?'y':'n'}">${ok?'○ 對':'✗ 不對'}</b></div>`,items:()=>L.map((x,i)=>({t:x+'。',gap:1200,on:(r,eq)=>{const e=r.querySelector(`.bkW [data-i="${i}"]`);if(e){e.classList.add('on');if(i===L.length-1)later(()=>{const b=r.querySelector('.bkS');if(b)b.classList.add('on')},1500)}else eq(tokH(x))}}))}}
+const bkTx=s=>String(s==null?'':s).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]*>/g,'').trim();
+function bkAns(q){if(q.type==='tf')return q.ans===0?'這句話是對的':'這句話不對';
+  if(q.type==='cmp'||(!q.opts&&q.left))return ({'>':'大於','<':'小於','=':'等於'})[q.ans]||String(q.ans);
+  if(q.opts){const o=q.opts[q.ans],t=typeof o==='string'?o:(o&&(o.t||o.say))||'',x=bkTx(t);return x?(/^[＞＜＝]$/.test(x)?{'＞':'大於','＜':'小於','＝':'等於'}[x]:x):`第${q.ans+1}個`}
+  const B=q.blanks||[];return (q.tpl||[{b:0}]).map(p=>typeof p==='string'?p:p.fr?((p.fr.w?B[p.fr.w.b]!=null?B[p.fr.w.b]:p.fr.w:'')+`[${p.fr.n&&p.fr.n.b!=null?B[p.fr.n.b]:p.fr.n}/${p.fr.d&&p.fr.d.b!=null?B[p.fr.d.b]:p.fr.d}]`):p.b!=null?B[p.b]:'').join('').replace(/^＝/,'').trim()}
+/* 題目拆開：最後問什麼、有哪些證據 */
+function bkCut(st){st=bkTx(st);if(st.length<14||/^(下面|這個|藏寶圖|幾點|用直式算|按照順序|數線上|想一想，|看積木|往上數|估估看|對還是不對|比一比|拆開來算|看硬幣圖|寫.*直式)/.test(st)||/[○→]/.test(st))return null;
+  const S=st.replace(/（[^）]*）/g,m=>m.replace(/[，。？]/g,'、')).split(/(?<=[。？！])/).filter(Boolean);let qi=-1;S.forEach((s,i)=>{if(/？/.test(s))qi=i});if(qi<0)return null;
+  const ask=[],ev=[];S.forEach(s=>{const C=s.replace(/[。？！]$/,'').split(/[，；]/).filter(Boolean),isQ=/？$/.test(s);if(isQ){let k=C.length-1;while(k>0&&!/幾|多少|多[長高重遠久大寬厚]|哪|嗎|夠不夠|誰|什麼|怎麼/.test(C[k]))k--;C.forEach((c,i)=>{if(i===k)ask.push(c);else ev.push(c)})}else ev.push(...C)});
+  const E=ev.map(x=>x.trim()).filter(x=>x.length>=3&&(/[\d]|倍/.test(x)||(x.length>=8&&/一樣|相同|平分|剛好|一半|半年|全部|每/.test(x))));if(ask.length===1){const m=ask[0].match(/^[^\d]{0,8}\d+[^\d，]{1,3}?(?=要|共|一共|總|大約|合|夠|可|最|存|吃|載|放|有|能|後|$)/)||ask[0].match(/^(一個星期|半年|一年|一打)/);if(m&&m[0].length<ask[0].length-1&&!E.some(x=>x.includes(m[0])))E.push(m[0])}if(!ask.length||!E.length)return null;return {ask,ev:E.slice(0,4)}}
+function bkOpt(q){if(!q.opts||q.type==='tf'||q.opts.some(o=>typeof o!=='string'&&o.html))return '';const L=q.opts.map(o=>bkTx(typeof o==='string'?o:o.t));if(L.some(x=>!x)||L.every(x=>/^[＞＜＝]$/.test(x)))return '';const z=L.join('、');return z.length>42?'':z}
+/* 唸題目：符號換成聽得懂的話 */
+const bkTwo=t=>String(t).replace(/(^|[^\d.])2(?=[副頂件包層節])/g,'$1兩');
+const bkSay=s=>bkTwo(bkTx(s)).replace(/英文記成mm/,'英文記成兩個小寫的m').replace(/……/g,'').replace(/101(?=高|有)/g,'一零一').replace(/買2頂/g,'買兩頂').replace(/（(用最[^）]*|填[^）]*)）/g,'，$1').replace(/，？$/,'？').replace(/[\s　]*→[\s　]*/g,'、').replace(/（[\s　]*[？?][\s　]*）/g,'問號').replace(/（[\s　]+）/g,'括號').replace(/[\s　]*○[\s　]*裡/g,'圈圈裡').replace(/[\s　]+○[\s　]+/g,'，圈圈，').replace(/^按照順序(.*)問號$/,'按照順序$1問號。');
+const bkFix=(t,st)=>String(t).replace(/^一份是([\d.]+)([^，]*)，有(\d+)份，也就是[^，]*有\d+個，/,'一共有$3個$1$2，').replace(/^畫線段圖：全部是(\d+)，拿走(\d+)，剩下的部分用減法/,(m,a,b)=>/相差|差多少|多幾|多多少|便宜多少|貴多少|少多少|比[^，]*(多|少|高|矮|貴|便宜|長|短|遠|重)/.test(st||'')?`畫線段圖：把${a}和${b}比一比，相差的部分用減法`:m).replace(/^[^，。]{4,14}寫成數字是(\d+)。/,'先把國字寫成數字，是$1。').replace(/(^|，)(\d+毫米)是\2(?=[，。])/g,'$1$2不用換');
+const bkBoard=d=>`<div class="evb"><div class="evh">🕵️ ${SVW}證據板</div><div class="evr evt">① 問什麼：？</div>${d.ev.map((e,j)=>`<div class="evr eve" data-j="${j}">② 證據${j+1}：？</div>`).join('')}</div>`;
+function bkSet(sel,t){const e=document.querySelector('.les-stage .evb '+sel);if(!e)return;e.innerHTML=t;e.classList.add('on');if(e.animate)e.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:500});lfx()}
+function bkFig(T,q){const O=q.opts&&q.opts.some(o=>typeof o!=='string'&&o.html)&&!/bkO/.test(T.fig)?`<div class="bkO">${q.opts.map((o,i)=>`<div data-i="${i}"><i>${i+1}</i>${o.html||tokH(o.t)}</div>`).join('')}</div>`:'';return O?`<div class="bkC">${O}<div class="bkG">${T.fig}</div></div>`:T.fig}
+function bkRun(n,S){const {q,T}=bkQ(n),d=bkCut(q.stem),op=bkOpt(q),an=bkAns(q),P=(w,c)=>()=>{const p=kwP(lstg());if(p){kwMark(p,w,c);lfx()}};
+  S.prob(bkTx(q.stem)+(op?`\n（選項：${op}）`:''));S.stage(`<div class="bkF${d?'':' on'}">${d?bkBoard(d):bkFig(T,q)}</div>`);
+  lstg().classList.toggle('lgp',bkTx(q.stem).length+op.length>52);
+  const F=lstg().querySelector('.bkF')||lstg(),show=()=>{if(!F.classList.contains('on')){F.classList.add('on');F.innerHTML=bkFig(T,q);try{typeof fitFig==='function'&&F.querySelectorAll('.fitfig').forEach(fitFig)}catch(e){}}};
+  const it=(T.items(F,S.eq)||[]).flat(4).map(x=>typeof x==='string'?{t:x}:x).filter(x=>x&&x.t),L=[{t:bkSay(q.stem),gap:1000,w:1}];if(op&&op.length<=40)L.push({t:`選項有：${op}。`,gap:700});
+  if(d)L.push({t:`${SVW}，我們來破案！第1步，問什麼？「${bkSay(d.ask.join('？'))}？」`,gap:1200,on:()=>{d.ask.forEach((a,i)=>later(P(a,'kqs'),i*700));bkSet('.evt','① 問什麼：'+tokH(d.ask.join('？')+'？'))}},{t:`第2步，找證據。我們要找${d.ev.length}個證據。`,gap:700},
+    ...d.ev.map((e,j)=>({t:`證據${j+1}：「${bkSay(e)}」。`,gap:900,on:()=>{P(e,'kev')();bkSet(`.eve[data-j="${j}"]`,`② 證據${j+1}：${tokH(e)}`)}})),{t:'第3步，看圖想一想。',gap:900,on:show});
+  else L.push({t:'我們看圖，一步一步想。',gap:700,on:show});
+  let fin=null;if(it.length>1)for(let i=it.length-1;i>=it.length-2&&i>0;i--)if(/^(答案是|答：)[^，。]*。$/.test(it[i].t)){fin=it.splice(i,1)[0];break}
+  it.forEach(x=>L.push({t:bkFix(x.t,q.stem),gap:x.gap,on:x.on&&((r,e)=>{show();x.on(r,e)})}));
+  L.push({t:q.type==='tf'?`所以，${an}。`:`${d?'第4步，寫答案：':'所以，答案是'}${/^[不沒]/.test(an)?'「'+an+'」':an}。`,gap:1500,on:()=>{show();try{fin&&fin.on&&fin.on(F,S.eq)}catch(e){}const o=F.querySelectorAll('.bkO>div')[q.ans];if(o)o.classList.add('ok');S.eq(`<span class="bkA">${d?'④ ':''}答案：${tokH(an)}</span>`);lfx()}});
+  lsRun(S,L,()=>S.ready())}
+LES_SET.kw=BANK.map((b,i)=>{const id='b'+(i+1);STEPNAME[id]=b[3];LSTEP[id]={f:S=>bkRun(i+1,S)};return id});
+const SVG_=[];BANK.forEach((b,i)=>{const nm=(LV.find(l=>l.id===b[0])||{}).name||'';let g=SVG_.find(x=>x[0]===nm);if(!g)SVG_.push(g=[nm,[]]);g[1].push(i+1)});
+const SVT=id=>String(STEPNAME[id]||'');let svG=-1;
+function nextCard(a,b,t,sc){return S=>{S.prob('');S.stage(`<div class="chapcard" style="gap:.5em"><b>${a}</b><small>${b}</small><button class="btn g" id="segAll" style="font-size:calc(var(--u)*1.2)">${t} ▶</button></div>`);
+  const x=document.getElementById('segAll');if(x)x.onclick=()=>{TTS.stop();CLS.scene=sc;svG=-1;renderClass()};S.sp([{t:`${a}。${b}。`}],()=>{const n=lq('#lsNext');if(n)n.disabled=true})}}
+function clsSolve(st,quiet){st.classList.add('free');const R=L=>L.length>1?`${L[0]}～${L[L.length-1]}題`:`第${L[0]}題`;
+  if(svG<0){st.innerHTML=`<div class="svx"><div class="svh">🕵️ 解題教室：先選一組</div><button class="btn g sv0" id="sv0">先學破案四步驟 ▶</button><div class="svgs">${SVG_.map(([t,L],g)=>`<button class="svgb g${g%6}" data-g="${g}"><b>${t}</b><small>${R(L)}</small></button>`).join('')}</div></div>`;
+    $('#sv0').onclick=()=>{if(!guard(300))return;solveOne(0)};$$('.svgb',st).forEach(b=>b.onclick=()=>{if(!guard(300))return;svG=+b.dataset.g;clsSolve(st)});if(!quiet)speakSeq(['解題教室。第一次來，先學破案四步驟。學過了，就選一組題目。']);return}
+  const [t,L]=SVG_[svG];st.innerHTML=`<div class="svx"><div class="svh"><button class="btn b svback" id="svUp">◀ 換一組</button> ${t}</div><div class="svl">${L.map(n=>`<button class="svb" data-n="${n}"><i>${n}</i><span>${SVT(LES_SET.kw[n-1])}</span></button>`).join('')}</div></div>`;
+  $('#svUp').onclick=()=>{TTS.stop();svG=-1;clsSolve(st,1)};$$('.svb',st).forEach(b=>b.onclick=()=>{if(!guard(300))return;solveOne(+b.dataset.n)});if(!quiet)speakSeq([`${t}。按題目的編號。`])}
+function solveOne(n){TTS.stop();const st=$('#clsStage'),id=n?LES_SET.kw[n-1]:'p0',nx=n?(n<BANK.length?n+1:0):1;if(n)svG=SVG_.findIndex(x=>x[1].includes(n));st.classList.remove('free');st.innerHTML='<div class="lesbox"></div>';
+  const end=S=>{if(n)later(()=>{try{SFX.solved();confetti(26)}catch(e){}},200);S.prob('');S.stage(`<div class="chapcard" style="gap:.6em"><b>${n?`第${n}題，破案了！`:'四個步驟學會了！'}</b>${nx?`<button class="btn g" id="svNx" style="font-size:calc(var(--u)*1.2)">看第${nx}題 ▶</button>`:''}<button class="btn b" id="svBk" style="font-size:calc(var(--u)*1.2)">選別的題目</button></div>`);
+    const a=$('#svNx'),b=$('#svBk');if(a)a.onclick=()=>solveOne(nx);if(b)b.onclick=()=>{TTS.stop();clsSolve(st)};S.sp([{t:n?'破案了！還想看哪一題呢？':'四個步驟學會了！選一題來看。'}],()=>{const q=lq('#lsNext');if(q)q.disabled=true})};
+  const nm=n?'':SVT(id),W=f=>f;
+  lessonStart($('.lesbox',st),{cls:true,watch:true,steps:[W(S=>LSTEP[id].f(S)),W(end)],chaps:[{at:0,name:n?`第${n}題`:nm,no:n,lab:1}],names:[n?`第${n}題`:nm,'破案了']});
+  const c=$('.les-chap',st);if(c){c.insertAdjacentHTML('afterbegin','<button class="btn b svback" id="svBack">◀ 看題號</button>');$('#svBack').onclick=()=>{TTS.stop();clsSolve(st)}}}
+function openClassAt(n){openClass();if(n){svG=-1;CLS.scene=n;renderClass()}}
 function openClass(){go('class');CLS.scene=0;renderClass()}
 function clsUnpause(){document.body.classList.remove('sp-paused');if(window.SP2&&SP2.paused){SP2.paused=false;clearInterval(SP2.iv);window.spSync2&&spSync2()}if(window.SP2&&SP2.frz){SP2.frz=false;CLK.paused=false;CLK.pend=[]}}
 function renderClass(){
@@ -5229,7 +5333,7 @@ function renderClass(){
   $$('#clsTabs .btn').forEach((b,i)=>b.classList.toggle('sel',i===CLS.scene));
   try{lessonStop()}catch(e){}TTS.stop();
   const st=$('#clsStage');st.classList.remove('free');
-  if(CLS.scene===0)clsLesson(st);else if(CLS.scene===1)clsRoll(st);else if(CLS.scene===2)clsFan(st);else clsTkw(st);
+  if(CLS.scene===4)clsSolve(st);else if(CLS.scene===0)clsLesson(st);else if(CLS.scene===1)clsRoll(st);else if(CLS.scene===2)clsFan(st);else clsTkw(st);
 }
 function clsLesson(st){
   const L=CLS_CH,steps=[],chaps=[],names=[];
@@ -5240,7 +5344,7 @@ function clsLesson(st){
         S.sp([{t:n===0?'歡迎來到名師教室。今天我們從千、百、十、一開始，一步一步學四位數的加減。':''},{t:`第${n+1}段，${LES_NAME[k]}。`,gap:1400}].filter(x=>x.t),()=>f(S))};
       g.q=f.q;steps.push(g)})});
   st.innerHTML='<div class="lesbox"></div>';
-  lessonStart($('.lesbox',st),{cls:true,watch:true,steps,chaps,names});
+  lessonStart($('.lesbox',st),{cls:true,watch:true,steps:steps.concat([nextCard('觀念學完了','接著，到解題教室，跟小偵探一起破案','去解題教室',4)]),chaps,names:names.concat(['學完了'])});
 }
 /* 切蛋糕：分子、分母、切細 */
 function clsCut(st){
@@ -5341,7 +5445,7 @@ function askExit(){
 function init(){
   initCover();
   $$('.vbtn').forEach(b=>b.onclick=e=>{e.stopPropagation();toggleVoice()});syncVoice();
-  $('#dkClass').onclick=()=>{if(guard(350))openClass()};
+  $('#dkClass').onclick=()=>{if(guard(350))openClass()};setTimeout(()=>{const w=$('#home .mstBig');if(!w||$('#dkSolve'))return;w.insertAdjacentHTML('afterend','<div class="mst2"><button class="btn" id="dkSolve">🕵️ 解題教室<small>課本、考卷的題目，一題一題破案</small></button></div>');$('#dkSolve').onclick=()=>{if(guard(350))openClassAt(4)}},60);
   $('#dkGroup').onclick=()=>{if(guard(350))openGroupSetup()};
   $('#dkDaily').onclick=()=>{if(guard(350))startDaily()};
   $('#dkSet').onclick=()=>{if(guard(350))openSettings()};
@@ -6022,6 +6126,7 @@ const last=new WeakMap();
 function doEq(box){const el=cur(box),txt=el.textContent;let m=last.get(box);if(!txt.trim()){last.delete(box);return}if(m&&m.txt===txt)return;
   /* 位置以算式框為準，重新算 */
   const b=box.getBoundingClientRect();let old=m?m.o.map(o=>Object.assign({},o,{x:o.x-m.bx+b.left,y:o.y-m.by+b.top,used:0,gone:0})):[];
+  {last.set(box,{txt,o:[],bx:b.left,by:b.top});return}
   wrap(el);MO.takeRecords();const s=snap(el);morph(old,el);
   last.set(box,{txt,o:s,bx:b.left,by:b.top})}
 
@@ -6195,5 +6300,48 @@ if(typeof TTS==='object'&&TTS.one){const o0=TTS.one,s0=TTS.stop;TTS.one=function
 document.head.insertAdjacentHTML('beforeend',`<style>#gcombo{position:fixed;left:50%;top:9%;transform:translate(-50%,0) scale(.3);opacity:0;pointer-events:none;z-index:9999;background:linear-gradient(#fff3bf,#ffd43b);border:3px solid #f08c00;border-radius:1em;padding:.15em .8em;font-weight:900;font-size:clamp(20px,4.6vmin,40px);color:#862e00;white-space:nowrap;box-shadow:0 4px 0 #e67700}#gcombo b{font-size:1.35em;color:#e03131}#gcombo.hot{background:linear-gradient(#ffe066,#ff922b);border-color:#e03131}#gcombo.go{animation:gcb 1.25s both}@keyframes gcb{0%{opacity:0;transform:translate(-50%,0) scale(.3)}18%{opacity:1;transform:translate(-50%,0) scale(1.18)}30%{transform:translate(-50%,0) scale(1)}80%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(.9)}}</style>`);
 })();
 </script>
+<style id="solve9">
+#clsTabs .btn:nth-child(1){order:-2}#clsTabs .btn:nth-child(5){order:-1}
+#home .mst2{display:flex;width:min(94%,42em);margin:0 auto calc(var(--u)*.2);flex:0 0 auto}
+#home .mst2 .btn{flex:1;min-height:0;padding:.3em .3em;font-size:calc(var(--u)*1.05);font-weight:900;display:flex;flex-wrap:wrap;gap:0 .5em;align-items:center;justify-content:center;line-height:1.2;background:linear-gradient(#b2f2bb,#69db7c);color:#0b3d1a;box-shadow:0 .18em 0 #37a34a}
+#home .mst2 small{font-size:.72em;font-weight:700}
+.svx{display:flex;flex-direction:column;gap:calc(var(--u)*.22);width:100%;height:100%;min-height:0;justify-content:space-between;overflow-y:auto}
+.svh{font-size:calc(var(--u)*1.1);font-weight:900;text-align:center;color:#1d2b3a}
+.sv0{align-self:center;padding:.2em 1em!important;font-size:calc(var(--u)*1)!important;min-height:0!important}
+.svg_{background:#fff;border-radius:calc(var(--u)*.6);padding:calc(var(--u)*.15) calc(var(--u)*.45) calc(var(--u)*.22);border-left:calc(var(--u)*.35) solid #f08c00;flex:1 0 auto;display:flex;flex-direction:column}
+.svg_.g1{border-color:#1c7ed6}.svg_.g2{border-color:#2b8a3e}.svg_.g3{border-color:#e03131}.svg_.g4{border-color:#7048e8}.svg_.g5{border-color:#0c8599}
+.svg_>b{font-size:calc(var(--u)*.88);font-weight:900;color:#1d2b3a}
+.svg_>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*.26);margin-top:calc(var(--u)*.1);flex:1}
+.svb{display:flex;align-items:center;gap:.3em;border:2px solid #f0c040;background:#fff9db;border-radius:.6em;padding:.05em .3em;font:inherit;font-weight:900;font-size:calc(var(--u)*.74);color:#1d2b3a;text-align:left;cursor:pointer;min-height:calc(var(--u)*1.72);line-height:1.1}
+.svb i{font-style:normal;flex:none;width:1.7em;height:1.7em;border-radius:50%;background:#e8590c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.02em}
+@media (min-aspect-ratio:13/10){.svg_{flex-direction:row;align-items:center;gap:calc(var(--u)*.5)}.svg_>b{width:7.4em;flex:none}.svg_>div{flex:1;grid-template-columns:repeat(6,minmax(0,1fr))}}
+.svback{flex:none;padding:.15em .6em!important;font-size:calc(var(--u)*.85)!important;min-height:0!important;white-space:nowrap}
+.kqw .kq39 div.ans4{display:block!important;opacity:1!important;background:#ebfbee!important;border:2px solid #2b8a3e!important;color:#1d2b3a!important;border-radius:.6em;padding:.1em .6em;font-size:1.2em;line-height:1.35}
+.les .les-stage.lgp>.lprob{font-size:calc(var(--u)*.8)!important;line-height:1.3}
+.les-eq .keyp{font-size:.86em;text-wrap:balance;max-width:100%}
+</style>
+<style id="bank0102">
+.svgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*.5);flex:1;min-height:0}
+.svgb{font:inherit;font-weight:900;border:0;border-left:calc(var(--u)*.4) solid #f08c00;border-radius:calc(var(--u)*.6);background:#fff;color:#1d2b3a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15em;cursor:pointer;box-shadow:0 .18em 0 #dee2e6;min-height:calc(var(--u)*2.6);padding:.2em}
+.svgb b{font-size:calc(var(--u)*1.12);line-height:1.15}.svgb small{font-size:calc(var(--u)*.85);color:#495057;font-weight:700}
+.svgb.g1{border-color:#1c7ed6}.svgb.g2{border-color:#2b8a3e}.svgb.g3{border-color:#e03131}.svgb.g4{border-color:#7048e8}.svgb.g5{border-color:#0c8599}
+@media (min-aspect-ratio:13/10){.svgs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.svl{display:grid;grid-auto-rows:max-content;grid-template-columns:minmax(0,1fr);gap:calc(var(--u)*.3);overflow-y:auto;flex:1;min-height:0;align-content:start;padding-bottom:.4em}
+@media (min-aspect-ratio:13/10){.svl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.svl .svb{font-size:calc(var(--u)*.88);line-height:1.25;padding:.2em .4em;min-height:calc(var(--u)*2)}.svl .svb span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.svh .svback{vertical-align:middle;margin-right:.4em}
+.bkF{width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center}.bkF.on>*{max-width:100%;max-height:100%}.bkF.on>svg{width:100%;height:100%}
+.bkC{display:flex;flex-direction:column;gap:.3em;width:100%;height:100%;min-height:0}.bkO{display:flex;gap:.4em;justify-content:center;flex:0 0 38%}.bkO>div{position:relative;flex:1;max-width:9em;border:3px solid #ced4da;border-radius:.5em;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}.bkO svg{width:100%;height:100%}.bkO i{position:absolute;left:.2em;top:.1em;font-style:normal;font-weight:900;color:#e8590c}.bkO .ok{border-color:#2b8a3e;background:#ebfbee;box-shadow:0 0 0 3px #8ce99a}.bkG{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.lprob{white-space:pre-line}
+.evb{display:flex;flex-direction:column;gap:.3em;width:100%;max-width:36em;max-height:100%;overflow-y:auto;font-weight:900;font-size:calc(var(--u)*.95);margin:auto}@media (max-width:700px){.evb{font-size:calc(var(--u)*1.05)}}
+.evh{color:#5f3dc4;font-size:1.15em;text-align:center}.evr{background:#fff;border:2px dashed #ced4da;border-radius:.5em;padding:.22em .6em;line-height:1.3;color:#adb5bd;transition:all .4s}.evr.on{border-style:solid;border-color:#f08c00;color:#1d2b3a;background:#fff9db}.evt.on{border-color:#e03131;background:#ffe3e3}
+.lprob .kqs{background:#ffe3e3;border-bottom:4px solid #e03131;border-radius:.2em}.lprob .kev{background:#d3f9d8;border-bottom:4px solid #2b8a3e;border-radius:.2em}
+.bkA{display:inline-block;background:#ebfbee;border:2px solid #2b8a3e;border-radius:.5em;padding:.05em .7em}
+.bkW{display:flex;flex-direction:column;gap:.45em;align-items:center;justify-content:center;width:100%;height:100%;font-weight:900;font-size:calc(var(--u)*1.25);line-height:1.35;text-align:center}.bkW div{opacity:0;transform:translateY(.4em);transition:all .5s;background:#fff;border:2px solid #ced4da;border-radius:.5em;padding:.2em .8em;max-width:96%}.bkW div.on{opacity:1;transform:none}.bkW .bkS{opacity:0;transform:scale(2.2);transition:all .35s;font-size:1.5em;border:4px solid;border-radius:.4em;padding:.05em .6em;margin-top:.2em}.bkW .bkS.on{opacity:1;transform:rotate(-4deg)}.bkS.y{color:#2b8a3e;background:#ebfbee}.bkS.n{color:#e03131;background:#fff5f5}
+.bkF>.agrow{position:static;width:100%;height:100%;padding:0}
+@media (max-aspect-ratio:1/1){.bkF>.agrow:has(>svg:nth-child(2):last-child){flex-direction:column;align-items:center}.bkF>.agrow:has(>svg:nth-child(2):last-child)>svg{width:100%!important;height:auto;flex:1 1 0;min-height:0}.bkF>.agrow:has(>svg:nth-child(2):last-child)>svg.vert{flex:1.5 1 0}
+.bkF>.agrow:has(>svg:nth-child(3)){flex-wrap:wrap;align-content:center;gap:.3em 2%}.bkF>.agrow:has(>svg:nth-child(3))>svg{flex:0 0 48%!important;width:48%!important;height:48%!important;min-width:0}.bkF>.agrow:has(>svg:nth-child(5))>svg{height:31%!important}}
+.les .les-stage.lgp>.lprob{font-size:calc(var(--u)*.86)!important;line-height:1.3}
+</style>
 </body>
 </html>
